@@ -14,7 +14,7 @@ class UlearnToolWindowFactory : ToolWindowFactory {
         val tabs: List<UlearnTab> = listOf(
             AccountTab(project, toolWindow.disposable),
             CoursesTab(project),
-            PracticeTab(project, toolWindow.disposable)
+            PracticeTab(project)
         )
         val contentFactory = ContentFactory.getInstance()
         for (tab in tabs) {

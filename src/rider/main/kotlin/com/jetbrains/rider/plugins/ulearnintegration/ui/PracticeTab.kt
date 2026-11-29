@@ -1,9 +1,9 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.ide.BrowserUtil
-import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.StringUtil
+import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.dsl.builder.AlignX
@@ -12,10 +12,11 @@ import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.PracticeInfo
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnAuthService
+import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
 import java.awt.CardLayout
+import java.awt.event.HierarchyEvent
 import java.net.URI
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -24,25 +25,20 @@ import javax.swing.JPanel
 import javax.swing.event.HyperlinkEvent
 import javax.swing.text.html.HTMLDocument
 
-/**
- * Вкладка с текстом практики, выбранной в текущем solution (файл .ulearn).
- *
- * parent: Disposable, с жизненным циклом которого связана подписка на смену пользователя
- * (как у AccountTab, сюда передаётся toolWindow.disposable).
- */
-class PracticeTab(
-    private val project: Project,
-    parent: Disposable
-) : UlearnTab {
+/** Вкладка с текстом практики, выбранной в текущем solution (файл .ulearn). */
+class PracticeTab(private val project: Project) : UlearnTab {
 
-    override val title: String = "Текст практики"
+    override val title: String = "Задание"
 
     override fun createComponent(): JComponent = component
 
-    private val titleLabel = JBLabel().apply {
-        font = JBFont.h3().asBold()
+    private val titleLabel = JBLabel().apply { font = JBFont.h3().asBold() }
+
+    // Пометка «показана сохранённая версия»: появляется, когда обновить не удалось
+    private val noteLabel = JBLabel("Не удалось обновить: показана сохранённая версия").apply {
+        foreground = JBColor.GRAY
+        isVisible = false
     }
-    private val refreshButton = JButton("Обновить")
 
     private val messageLabel = JBLabel().apply { isAllowAutoWrapping = true }
     private val retryButton = JButton("Повторить")
@@ -76,7 +72,7 @@ class PracticeTab(
         add(JPanel(BorderLayout()).apply {
             border = JBUI.Borders.empty(6, 8)
             add(titleLabel, BorderLayout.CENTER)
-            add(refreshButton, BorderLayout.EAST)
+            add(noteLabel, BorderLayout.SOUTH)
         }, BorderLayout.NORTH)
         add(cards, BorderLayout.CENTER)
     }
@@ -84,49 +80,64 @@ class PracticeTab(
     // Номер последнего запроса: ответы на устаревшие запросы игнорируем.
     private var requestId = 0
 
+    // Показан ли сейчас настоящий текст практики (а не сообщение)
+    private var hasContent = false
+
+    // HTML, который сейчас в панели: если новый такой же, текст не трогаем (сохраняется прокрутка)
+    private var shownHtml: String? = null
+
     init {
-        refreshButton.addActionListener { load(refresh = true) }
-        retryButton.addActionListener { load(refresh = true) }
+        retryButton.addActionListener { load() }
+
+        // Загружаем каждый раз, когда вкладка становится видимой на экране
+        component.addHierarchyListener { e ->
+            val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
+            if (showingChanged && component.isShowing) load()
+        }
 
         showMessage("Загрузка…")
+    }
 
-        // Подписка срабатывает сразу с текущим значением, поэтому отдельный первый запрос не нужен.
-        UlearnAuthService.getInstance(project).onUserChanged(parent) { user ->
-            requestId++   // результаты запросов для прежнего пользователя больше не нужны
-            if (user == null) {
-                refreshButton.isEnabled = false
-                showMessage("Войдите в аккаунт на вкладке «Аккаунт», чтобы увидеть текст практики.")
-            } else {
-                refreshButton.isEnabled = true
-                load(refresh = false)
+    private fun load() {
+        val id = ++requestId
+        // Если текст уже на экране, не заменяем его надписью «Загрузка…»
+        if (!hasContent) showMessage("Загрузка…")
+
+        val service = UlearnPracticeService.getInstance(project)
+        service.loadPractice(refresh = true) { fresh ->
+            if (id != requestId) return@loadPractice
+
+            if (fresh.isSuccess) {
+                handle(fresh, stale = false)
+                return@loadPractice
+            }
+            // Обновить не вышло: просим то, что есть в кэше бэкенда
+            service.loadPractice(refresh = false) { cached ->
+                if (id != requestId) return@loadPractice
+                handle(cached, stale = true)
             }
         }
     }
 
-    private fun load(refresh: Boolean) {
-        val id = ++requestId
-        refreshButton.isEnabled = false
-        showMessage("Загрузка…")
-
-        UlearnPracticeService.getInstance(project).loadPractice(refresh) { response ->
-            if (id != requestId) return@loadPractice   // пришёл ответ на устаревший запрос
-
-            refreshButton.isEnabled = true
-            val practice = response.practice
-            when {
-                !response.isSuccess -> showMessage(
-                    "Не удалось загрузить практику.\n${response.message}",
-                    canRetry = true
-                )
-
-                practice == null -> showMessage(response.message)   // в solution нет файла .ulearn
-                else -> showPractice(practice)
+    private fun handle(response: PracticeResponse, stale: Boolean) {
+        val practice = response.practice
+        when {
+            response.isSuccess && practice != null -> {
+                showPractice(practice)
+                noteLabel.isVisible = stale
             }
+
+            response.isSuccess -> showMessage(response.message)   // в solution нет файла .ulearn
+            hasContent -> noteLabel.isVisible = true              // оставляем то, что на экране
+            else -> showMessage("Не удалось загрузить практику.\n${response.message}", canRetry = true)
         }
     }
 
     private fun showMessage(text: String, canRetry: Boolean = false) {
+        hasContent = false
+        shownHtml = null
         titleLabel.text = ""
+        noteLabel.isVisible = false
         messageLabel.text = "<html>${StringUtil.escapeXmlEntities(text).replace("\n", "<br>")}</html>"
         retryButton.isVisible = canRetry
         cardLayout.show(cards, MESSAGE)
@@ -134,17 +145,21 @@ class PracticeTab(
 
     private fun showPractice(practice: PracticeInfo) {
         titleLabel.text = practice.title
+        hasContent = true
 
-        // Относительные ссылки и картинки из HTML Ulearn разрешаем относительно сайта.
-        (practicePane.document as HTMLDocument).base = URI(BASE_URL).toURL()
-        practicePane.text = buildHtml(practice)
-        practicePane.caretPosition = 0   // иначе JEditorPane прокручивается в конец текста
-
+        val html = buildHtml(practice)
+        if (html != shownHtml) {
+            // Относительные ссылки и картинки из HTML Ulearn разрешаем относительно сайта.
+            (practicePane.document as HTMLDocument).base = URI(BASE_URL).toURL()
+            practicePane.text = html
+            practicePane.caretPosition = 0   // иначе JEditorPane прокручивается в конец текста
+            shownHtml = html
+        }
         cardLayout.show(cards, CONTENT)
     }
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
-        append("<html><body>")
+        append("<html><head><style>").append(CSS).append("</style></head><body>")
         append(practice.html)
         if (practice.hints.isNotEmpty()) {
             append("<h3>Подсказки</h3><ol>")
@@ -158,5 +173,14 @@ class PracticeTab(
         const val MESSAGE = "message"
         const val CONTENT = "content"
         const val BASE_URL = "https://ulearn.me/"
+
+        // Только отступы: цвета и шрифты остаются от темы IDE.
+        // Swing понимает урезанный CSS, часть правил может молча не сработать.
+        const val CSS = """
+            p  { margin-top: 0px; margin-bottom: 10px; }
+            li { margin-bottom: 4px; }
+            h1, h2, h3 { margin-top: 14px; margin-bottom: 6px; }
+            pre { margin-top: 4px; margin-bottom: 10px; padding: 6px; }
+        """
     }
 }
