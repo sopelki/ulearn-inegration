@@ -108,7 +108,8 @@ class PracticeTab(private val project: Project) : UlearnTab {
     /** Идёт по дереву view, вычисляя область каждого потомка так же, как при отрисовке. */
     private fun findImageSrc(view: View, alloc: Shape, p: Point): String? {
         if (view is ImageView) {
-            return if (alloc.bounds.contains(p)) {
+            val bounds = (view as? FitImageView)?.drawnBounds(alloc) ?: alloc.bounds
+            return if (bounds.contains(p)) {
                 view.element.attributes.getAttribute(HTML.Attribute.SRC) as? String
             } else null
         }

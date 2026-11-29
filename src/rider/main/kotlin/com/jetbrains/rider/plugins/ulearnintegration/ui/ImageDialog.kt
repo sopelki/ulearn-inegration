@@ -23,7 +23,7 @@ class ImageDialog(project: Project, private val image: BufferedImage) : DialogWr
         val maxHeight = JBUI.scale(800)
         return JBScrollPane(JLabel(ImageIcon(image))).apply {
             preferredSize =
-                Dimension(minOf((image.width * 1.05).toInt(), maxWidth), minOf((image.height * 1.1).toInt(), maxHeight))
+                Dimension(minOf((image.width * 1.01).toInt(), maxWidth), minOf((image.height * 1.01).toInt(), maxHeight))
         }
     }
 }

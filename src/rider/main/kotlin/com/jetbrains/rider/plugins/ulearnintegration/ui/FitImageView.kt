@@ -2,10 +2,7 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.ExtendableHTMLViewFactory
-import java.awt.Graphics
-import java.awt.Graphics2D
-import java.awt.RenderingHints
-import java.awt.Shape
+import java.awt.*
 import javax.swing.text.Element
 import javax.swing.text.StyleConstants
 import javax.swing.text.View
@@ -13,13 +10,25 @@ import javax.swing.text.html.HTML
 import javax.swing.text.html.ImageView
 
 /** Картинка шире MAX_IMAGE_WIDTH уменьшается до неё с сохранением пропорций. Остальные не меняются. */
-private class FitImageView(elem: Element) : ImageView(elem) {
+internal class FitImageView(elem: Element) : ImageView(elem) {
 
     /** Коэффициент масштаба. Зависит только от исходной ширины картинки, не от размера вкладки. */
     private fun scale(): Float {
         val naturalWidth = super.getPreferredSpan(X_AXIS)
         val max = JBUIScale.scale(MAX_IMAGE_WIDTH)
         return if (naturalWidth > max) max / naturalWidth else 1f
+    }
+
+    /** Прямоугольник, который картинка занимает на экране. Совпадает с тем, что рисует paint. */
+    fun drawnBounds(a: Shape): Rectangle {
+        val r = a.bounds
+        val s = scale()
+        if (image == null || s >= 1f) return r
+        return Rectangle(
+            r.x, r.y,
+            (super.getPreferredSpan(X_AXIS) * s).toInt(),
+            (super.getPreferredSpan(Y_AXIS) * s).toInt()
+        )
     }
 
     override fun getPreferredSpan(axis: Int): Float =
@@ -32,28 +41,24 @@ private class FitImageView(elem: Element) : ImageView(elem) {
         super.getMaximumSpan(axis) * scale()
 
     override fun paint(g: Graphics, a: Shape) {
-        val scale = scale()
         val img = image
-        if (img == null || scale >= 1f) {
+        if (img == null || scale() >= 1f) {
             super.paint(g, a)
             return
         }
-        val rect = a.bounds
-        val w = (super.getPreferredSpan(X_AXIS) * scale).toInt()
-        val h = (super.getPreferredSpan(Y_AXIS) * scale).toInt()
-
+        val rect = drawnBounds(a)
         val g2 = g.create() as Graphics2D
         try {
             g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
-            g2.drawImage(img, rect.x, rect.y, w, h, null)
+            g2.drawImage(img, rect.x, rect.y, rect.width, rect.height, null)
         } finally {
             g2.dispose()
         }
     }
 
     private companion object {
-        const val MAX_IMAGE_WIDTH = 600f   // максимальная ширина картинки в логических пикселях
+        const val MAX_IMAGE_WIDTH = 575f
     }
 }
 
