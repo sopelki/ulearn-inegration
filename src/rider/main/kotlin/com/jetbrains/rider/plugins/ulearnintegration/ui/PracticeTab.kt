@@ -16,11 +16,8 @@ import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
 import java.awt.CardLayout
-import java.awt.event.ComponentAdapter
-import java.awt.event.ComponentEvent
 import java.awt.event.HierarchyEvent
 import java.net.URI
-import javax.swing.BorderFactory
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
@@ -55,9 +52,11 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
     // JEditorPane не выполняет скрипты из HTML, поэтому безопасен для текста с сервера.
     private val practicePane = JEditorPane().apply {
-        editorKit = HTMLEditorKitBuilder().build()
+        editorKit = HTMLEditorKitBuilder()
+            .withViewFactoryExtensions(FitImagesExtension)
+            .build()
         isEditable = false
-        border = JBUI.Borders.empty(4, 8)
+        border = JBUI.Borders.empty(4, SIDE_PADDING)
         addHyperlinkListener { e ->
             if (e.eventType == HyperlinkEvent.EventType.ACTIVATED) {
                 e.url?.let { BrowserUtil.browse(it) }
@@ -65,21 +64,9 @@ class PracticeTab(private val project: Project) : UlearnTab {
         }
     }
 
-    private val scrollPane = JBScrollPane(practicePane).apply {
-        border = JBUI.Borders.empty()
-        viewport.addComponentListener(object : ComponentAdapter() {
-            override fun componentResized(e: ComponentEvent) = updateTextMargins(viewport.width)
-        })
-    }
-
-    /** Ширина текста не больше MAX_TEXT_WIDTH: всё, что шире, уходит в правый отступ. */
-    private fun updateTextMargins(viewWidth: Int) {
-        val side = JBUI.scale(SIDE_PADDING)
-        val maxWidth = JBUI.scale(MAX_TEXT_WIDTH)
-        val right = maxOf(side, viewWidth - side - maxWidth)
-        val top = JBUI.scale(4)
-        practicePane.border = BorderFactory.createEmptyBorder(top, side, top, right)
-    }
+    private val scrollPane = JBScrollPane(
+        WidthLimitedPanel(practicePane, JBUI.scale(MAX_TEXT_WIDTH + 2 * SIDE_PADDING))
+    ).apply { border = JBUI.Borders.empty() }
 
     private val cardLayout = CardLayout()
     private val cards = JPanel(cardLayout).apply {
@@ -178,11 +165,11 @@ class PracticeTab(private val project: Project) : UlearnTab {
     }
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
-        append("<html><head><style>").append(PracticeHtml.css()).append("</style></head><body>")
+        append("<html><head><style>").append(PracticeHtml.css(practicePane.background)).append("</style></head><body>")
         append(PracticeHtml.prepare(practice.html))
         if (practice.hints.isNotEmpty()) {
             append("<h3>Подсказки</h3><ol>")
-            practice.hints.forEach { append("<li>").append(PracticeHtml.prepare(it)).append("</li>") }
+            practice.hints.forEach { append("<li>").append(PracticeHtml.prepareHint(it)).append("</li>") }
             append("</ol>")
         }
         append("</body></html>")
