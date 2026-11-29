@@ -17,20 +17,23 @@ namespace ReSharperPlugin.UlearnIntegration.Application.ApiClients;
 
 public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapter) : IPracticeApiClient
 {
-    private static readonly Regex SolutionFileRegex = new(@"[\w.\-]+\.cs\b", RegexOptions.Compiled);
+    private static readonly Regex solutionFileRegex = new(@"[\w.\-]+\.cs\b", RegexOptions.Compiled);
+
     public async Task<SlideDto> GetSlideDetailsAsync(string courseId, string slideId, CancellationToken ct)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
             throw new InvalidOperationException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
-        
+
         var requestInfo = apiClient.Slides[courseId][slideGuid].ToGetRequestInformation();
 
         using var stream = await RetryPolicy.ExecuteAsync(() =>
-            requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct)
-        );
+            requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct));
 
         if (stream == null)
-            throw new InvalidOperationException($"Не удалось получить данные практики '{slideId}' для курса '{courseId}'.");
+        {
+            throw new InvalidOperationException(
+                $"Не удалось получить данные практики '{slideId}' для курса '{courseId}'.");
+        }
 
         using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
         var root = doc.RootElement;
@@ -64,7 +67,7 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
                     case "code":
                         AppendCode(html, GetString(block, "code"));
                         break;
-                    
+
                     case "exercise":
                         solutionFileName ??= ExtractSolutionFileName(GetString(block, "exerciseInitialCode"));
                         break;
@@ -81,8 +84,7 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         //     html.AppendLine($"<p><i>В слайде нет блоков, которые можно показать (типы блоков: {types}).</i></p>");
         // }
 
-        return new SlideDto(
-            slideId,
+        return new SlideDto(slideId,
             GetString(root, "title") ?? "Без названия",
             html.ToString(),
             hints,
@@ -149,7 +151,7 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         if (string.IsNullOrEmpty(initialCode))
             return null;
 
-        var match = SolutionFileRegex.Match(initialCode);
+        var match = solutionFileRegex.Match(initialCode);
         return match.Success ? match.Value : null;
     }
 }
