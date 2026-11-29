@@ -16,8 +16,11 @@ import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
 import java.awt.CardLayout
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
 import java.awt.event.HierarchyEvent
 import java.net.URI
+import javax.swing.BorderFactory
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
@@ -47,7 +50,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
         row { cell(messageLabel).align(AlignX.FILL) }
         row { cell(retryButton) }
     }.apply {
-        border = JBUI.Borders.empty(8)
+        border = JBUI.Borders.empty(8, SIDE_PADDING)
     }
 
     // JEditorPane не выполняет скрипты из HTML, поэтому безопасен для текста с сервера.
@@ -62,15 +65,31 @@ class PracticeTab(private val project: Project) : UlearnTab {
         }
     }
 
+    private val scrollPane = JBScrollPane(practicePane).apply {
+        border = JBUI.Borders.empty()
+        viewport.addComponentListener(object : ComponentAdapter() {
+            override fun componentResized(e: ComponentEvent) = updateTextMargins(viewport.width)
+        })
+    }
+
+    /** Ширина текста не больше MAX_TEXT_WIDTH: всё, что шире, уходит в правый отступ. */
+    private fun updateTextMargins(viewWidth: Int) {
+        val side = JBUI.scale(SIDE_PADDING)
+        val maxWidth = JBUI.scale(MAX_TEXT_WIDTH)
+        val right = maxOf(side, viewWidth - side - maxWidth)
+        val top = JBUI.scale(4)
+        practicePane.border = BorderFactory.createEmptyBorder(top, side, top, right)
+    }
+
     private val cardLayout = CardLayout()
     private val cards = JPanel(cardLayout).apply {
         add(messagePanel, MESSAGE)
-        add(JBScrollPane(practicePane).apply { border = JBUI.Borders.empty() }, CONTENT)
+        add(scrollPane, CONTENT)
     }
 
     private val component: JComponent = JPanel(BorderLayout()).apply {
         add(JPanel(BorderLayout()).apply {
-            border = JBUI.Borders.empty(6, 8)
+            border = JBUI.Borders.empty(6, SIDE_PADDING)
             add(titleLabel, BorderLayout.CENTER)
             add(noteLabel, BorderLayout.SOUTH)
         }, BorderLayout.NORTH)
@@ -173,5 +192,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
         const val MESSAGE = "message"
         const val CONTENT = "content"
         const val BASE_URL = "https://ulearn.me/"
+        const val SIDE_PADDING = 16      // отступ от края вкладки до текста
+        const val MAX_TEXT_WIDTH = 620   // максимальная ширина строки текста
     }
 }
