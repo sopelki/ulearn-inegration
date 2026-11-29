@@ -50,11 +50,8 @@ class PracticeTab(private val project: Project) : UlearnTab {
         border = JBUI.Borders.empty(8, SIDE_PADDING)
     }
 
-    // JEditorPane не выполняет скрипты из HTML, поэтому безопасен для текста с сервера.
-    private val practicePane = JEditorPane().apply {
-        editorKit = HTMLEditorKitBuilder()
-            .withViewFactoryExtensions(FitImagesExtension)
-            .build()
+    private val practicePane: JEditorPane = JEditorPane().apply {
+        editorKit = HTMLEditorKitBuilder().withViewFactoryExtensions(FitImagesExtension).build()
         isEditable = false
         border = JBUI.Borders.empty(4, SIDE_PADDING)
         addHyperlinkListener { e ->
