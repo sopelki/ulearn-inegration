@@ -4,6 +4,7 @@ using System.IO;
 using System.Net;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Kiota.Abstractions;
@@ -16,6 +17,7 @@ namespace ReSharperPlugin.UlearnIntegration.Application.ApiClients;
 
 public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapter) : IPracticeApiClient
 {
+    private static readonly Regex SolutionFileRegex = new(@"[\w.\-]+\.cs\b", RegexOptions.Compiled);
     public async Task<SlideDto> GetSlideDetailsAsync(string courseId, string slideId, CancellationToken ct)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
@@ -35,6 +37,7 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
 
         var html = new StringBuilder();
         var hints = new List<string>();
+        string solutionFileName = null;
         // ReSharper disable once CollectionNeverQueried.Local
         var blockTypes = new List<string>();
 
@@ -61,6 +64,10 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
                     case "code":
                         AppendCode(html, GetString(block, "code"));
                         break;
+                    
+                    case "exercise":
+                        solutionFileName ??= ExtractSolutionFileName(GetString(block, "exerciseInitialCode"));
+                        break;
                 }
 
                 hints.AddRange(GetStringArray(block, "renderedHints"));
@@ -78,7 +85,8 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
             slideId,
             GetString(root, "title") ?? "Без названия",
             html.ToString(),
-            hints);
+            hints,
+            solutionFileName);
     }
 
     private static void AppendHtml(StringBuilder html, string content)
@@ -134,5 +142,14 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         }
 
         return result;
+    }
+
+    private static string ExtractSolutionFileName(string initialCode)
+    {
+        if (string.IsNullOrEmpty(initialCode))
+            return null;
+
+        var match = SolutionFileRegex.Match(initialCode);
+        return match.Success ? match.Value : null;
     }
 }

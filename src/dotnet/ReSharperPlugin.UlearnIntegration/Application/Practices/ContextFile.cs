@@ -1,4 +1,4 @@
-namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Storage;
+namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 public class PracticeContextFile
 {
     public int Version { get; set; }

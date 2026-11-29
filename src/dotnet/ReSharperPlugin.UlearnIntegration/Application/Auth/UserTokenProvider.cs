@@ -10,7 +10,8 @@ using JetBrains.Application;
 using Microsoft.Kiota.Abstractions.Authentication;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 
-namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Tokens;
+namespace ReSharperPlugin.UlearnIntegration.Application.Auth;
+
 
 [ShellComponent]
 public class UserTokenProvider: IAccessTokenProvider, ITokenStorage

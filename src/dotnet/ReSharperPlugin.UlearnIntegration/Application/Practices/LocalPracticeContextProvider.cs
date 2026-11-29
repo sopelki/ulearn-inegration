@@ -4,9 +4,9 @@ using System.Text.Json;
 using JetBrains.Application.Parts;
 using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
-using ReSharperPlugin.UlearnIntegration.Application.Practices;
+using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
-namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Storage;
+namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
 [SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class LocalPracticeContextProvider(ISolution solution): IPracticeContextProvider

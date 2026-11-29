@@ -1,5 +1,7 @@
-using ReSharperPlugin.UlearnIntegration.Application.Practices;
 
+
+
+using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 

@@ -18,7 +18,6 @@ using ReSharperPlugin.UlearnIntegration.Application.Auth;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
-using ReSharperPlugin.UlearnIntegration.Infrastructure.Tokens;
 using UlearnApi.Client;
 using Unit = JetBrains.Core.Unit;
 
