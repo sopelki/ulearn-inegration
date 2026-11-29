@@ -2,6 +2,7 @@ package com.jetbrains.rider.plugins.ulearnintegration
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
@@ -33,9 +34,7 @@ class UlearnAuthService(private val project: Project) : Disposable {
             }
 
             // Возвращаем результат в UI-поток
-            ApplicationManager.getApplication().invokeLater {
-                onResult(response)
-            }
+            ApplicationManager.getApplication().invokeLater({ onResult(response) }, ModalityState.any())
         }
     }
 
@@ -48,7 +47,7 @@ class UlearnAuthService(private val project: Project) : Disposable {
         Disposer.register(parent) { nested.terminate() }
 
         project.solution.ulearnModel.currentUser.advise(nested) { user ->
-            ApplicationManager.getApplication().invokeLater { listener(user) }
+            ApplicationManager.getApplication().invokeLater({ listener(user) }, ModalityState.any())
         }
     }
 
