@@ -159,11 +159,11 @@ class PracticeTab(private val project: Project) : UlearnTab {
     }
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
-        append("<html><head><style>").append(CSS).append("</style></head><body>")
-        append(practice.html)
+        append("<html><head><style>").append(PracticeHtml.css()).append("</style></head><body>")
+        append(PracticeHtml.prepare(practice.html))
         if (practice.hints.isNotEmpty()) {
             append("<h3>Подсказки</h3><ol>")
-            practice.hints.forEach { append("<li>").append(it).append("</li>") }
+            practice.hints.forEach { append("<li>").append(PracticeHtml.prepare(it)).append("</li>") }
             append("</ol>")
         }
         append("</body></html>")
@@ -173,14 +173,5 @@ class PracticeTab(private val project: Project) : UlearnTab {
         const val MESSAGE = "message"
         const val CONTENT = "content"
         const val BASE_URL = "https://ulearn.me/"
-
-        // Только отступы: цвета и шрифты остаются от темы IDE.
-        // Swing понимает урезанный CSS, часть правил может молча не сработать.
-        const val CSS = """
-            p  { margin-top: 0px; margin-bottom: 10px; }
-            li { margin-bottom: 4px; }
-            h1, h2, h3 { margin-top: 14px; margin-bottom: 6px; }
-            pre { margin-top: 4px; margin-bottom: 10px; padding: 6px; }
-        """
     }
 }
