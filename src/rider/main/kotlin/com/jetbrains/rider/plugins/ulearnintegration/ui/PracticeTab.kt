@@ -1,6 +1,7 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.ide.BrowserUtil
+import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.JBColor
@@ -18,11 +19,15 @@ import java.awt.BorderLayout
 import java.awt.CardLayout
 import java.awt.event.HierarchyEvent
 import java.net.URI
+import java.net.URL
+import javax.imageio.ImageIO
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JPanel
 import javax.swing.event.HyperlinkEvent
+import javax.swing.text.StyleConstants
+import javax.swing.text.html.HTML
 import javax.swing.text.html.HTMLDocument
 
 /** Вкладка с текстом практики, выбранной в текущем solution (файл .ulearn). */
@@ -55,9 +60,11 @@ class PracticeTab(private val project: Project) : UlearnTab {
         isEditable = false
         border = JBUI.Borders.empty(4, SIDE_PADDING)
         addHyperlinkListener { e ->
-            if (e.eventType == HyperlinkEvent.EventType.ACTIVATED) {
-                e.url?.let { BrowserUtil.browse(it) }
-            }
+            if (e.eventType != HyperlinkEvent.EventType.ACTIVATED) return@addHyperlinkListener
+            val url = e.url ?: return@addHyperlinkListener
+            // Клик по картинке внутри ссылки: открываем её, иначе ведём себя как раньше
+            val clickedImage = e.sourceElement?.attributes?.getAttribute(StyleConstants.NameAttribute) == HTML.Tag.IMG
+            if (clickedImage) openImage(url) else BrowserUtil.browse(url)
         }
     }
 
@@ -163,13 +170,33 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
         append("<html><head><style>").append(PracticeHtml.css(practicePane.background)).append("</style></head><body>")
-        append(PracticeHtml.prepare(practice.html))
+        append(wrapImagesInLinks(PracticeHtml.prepare(practice.html)))
         if (practice.hints.isNotEmpty()) {
             append("<h3>Подсказки</h3><ol>")
             practice.hints.forEach { append("<li>").append(PracticeHtml.prepareHint(it)).append("</li>") }
             append("</ol>")
         }
         append("</body></html>")
+    }
+
+    /** Оборачивает каждый <img> в ссылку на его src, чтобы по клику можно было открыть картинку. */
+    private fun wrapImagesInLinks(html: String): String {
+        val imgTag = Regex("<img\\b[^>]*>", RegexOption.IGNORE_CASE)
+        val src = Regex("\\ssrc\\s*=\\s*[\"']?([^\"'\\s>]+)", RegexOption.IGNORE_CASE)
+        return imgTag.replace(html) { m ->
+            val url = src.find(m.value)?.groupValues?.get(1) ?: return@replace m.value
+            "<a href=\"${StringUtil.escapeXmlEntities(url)}\">${m.value}</a>"
+        }
+    }
+
+    /** Загружает картинку в фоне и показывает в диалоге. Если формат не читается, открываем в браузере. */
+    private fun openImage(url: URL) {
+        ApplicationManager.getApplication().executeOnPooledThread {
+            val image = runCatching { ImageIO.read(url) }.getOrNull()
+            ApplicationManager.getApplication().invokeLater {
+                if (image != null) ImageDialog(project, image).show() else BrowserUtil.browse(url)
+            }
+        }
     }
 
     private companion object {
