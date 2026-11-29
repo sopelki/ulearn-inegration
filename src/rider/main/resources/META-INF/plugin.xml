@@ -27,6 +27,12 @@
                 displayName="Ulearn"
                 instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnConfigurable"/>
 
+        <projectConfigurable
+                parentId="ulearn.settings"
+                id="ulearn.account"
+                displayName="Аккаунт"
+                instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnAccountConfigurable"/>
+
         <openapi.vcs.ui.cloneDialog.VcsCloneDialogExtension
                 implementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnCloneDialogExtension"/>
     </extensions>
