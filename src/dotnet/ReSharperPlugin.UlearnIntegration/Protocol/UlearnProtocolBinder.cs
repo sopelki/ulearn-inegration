@@ -47,7 +47,7 @@ public class UlearnProtocolBinder
         this.locks = locks;
         this.tokenStorage = tokenStorage;
 
-        var authProvider = new BaseBearerTokenAuthenticationProvider((UserTokenProvider)tokenStorage);
+        var authProvider = new BaseBearerTokenAuthenticationProvider(new StoredTokenProvider(tokenStorage));
 
         var httpClient = new HttpClient();
         lifetime.AddDispose(httpClient);

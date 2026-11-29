@@ -1,8 +1,12 @@
 using System;
+using System.Net.Http;
 using System.Threading.Tasks;
+using Microsoft.Kiota.Abstractions;
 
 namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 
+
+//TODO: норм ли что тут kiota и http и что делать с 403
 public static class RetryPolicy
 {
     private const int DefaultMaxRetries = 3;
@@ -21,7 +25,7 @@ public static class RetryPolicy
             {
                 return await action();
             }
-            catch (Exception) when (attempt < maxRetries)
+            catch (Exception ex) when (attempt < maxRetries && IsTransient(ex))
             {
                 attempt++;
                 var delay = TimeSpan.FromSeconds(Math.Pow(ExponentialStep, attempt - 1) * baseDelaySeconds);
@@ -29,4 +33,12 @@ public static class RetryPolicy
             }
         }
     }
+
+    private static bool IsTransient(Exception ex) => ex switch
+    {
+        ApiException api => api.ResponseStatusCode is >= 500 or 408 or 429 or 403,
+        HttpRequestException => true,
+        TaskCanceledException { InnerException: TimeoutException } => true,
+        _ => false
+    };
 }

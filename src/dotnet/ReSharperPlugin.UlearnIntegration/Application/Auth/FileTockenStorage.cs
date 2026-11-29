@@ -14,7 +14,7 @@ namespace ReSharperPlugin.UlearnIntegration.Application.Auth;
 
 
 [ShellComponent]
-public class UserTokenProvider: IAccessTokenProvider, ITokenStorage
+public class FileTokenStorage: ITokenStorage
 {
     private readonly string tokenDirectory;
     private readonly string tokenFilePath;
@@ -24,30 +24,15 @@ public class UserTokenProvider: IAccessTokenProvider, ITokenStorage
     
     private DateTime? cachedStamp;
     
-    public UserTokenProvider()
+    public FileTokenStorage()
     {
         var appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
         tokenDirectory = Path.Combine(appData, "UlearnIntegrationRider");
         tokenFilePath = Path.Combine(tokenDirectory, "auth_token.dat");
     }
     
-    public AllowedHostsValidator AllowedHostsValidator { get; } =
-        new(["ulearn.me", "api.ulearn.me"]);
-    
     private static bool IsWindows => RuntimeInformation.IsOSPlatform(OSPlatform.Windows);
-
     public Task<string> GetTokenAsync(CancellationToken ct = default) => Task.FromResult(GetToken());
-    
-    public Task<string> GetAuthorizationTokenAsync(
-        Uri uri,
-        Dictionary<string, object> additionalAuthenticationContext = null,
-        CancellationToken cancellationToken = default)
-    {
-        if (!AllowedHostsValidator.IsUrlHostValid(uri))
-            throw new ArgumentException($"The uri {uri} is not valid.");
-        
-        return Task.FromResult(GetToken());
-    }
     
     private string GetToken()
     {
