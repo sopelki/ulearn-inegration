@@ -44,7 +44,7 @@ class PracticeTab(
     }
     private val refreshButton = JButton("Обновить")
 
-    private val messageLabel = JBLabel().apply { setAllowAutoWrapping(true) }
+    private val messageLabel = JBLabel().apply { isAllowAutoWrapping = true }
     private val retryButton = JButton("Повторить")
 
     private val messagePanel: JComponent = panel {
@@ -114,7 +114,11 @@ class PracticeTab(
             refreshButton.isEnabled = true
             val practice = response.practice
             when {
-                !response.isSuccess -> showMessage("Не удалось загрузить практику.\n${response.message}", canRetry = true)
+                !response.isSuccess -> showMessage(
+                    "Не удалось загрузить практику.\n${response.message}",
+                    canRetry = true
+                )
+
                 practice == null -> showMessage(response.message)   // в solution нет файла .ulearn
                 else -> showPractice(practice)
             }
