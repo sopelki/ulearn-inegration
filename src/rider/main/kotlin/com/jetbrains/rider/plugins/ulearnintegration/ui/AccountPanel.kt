@@ -8,10 +8,12 @@ import java.awt.CardLayout
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-class AccountTab(private val project: Project, private val parent: Disposable) : UlearnTab {
-    override val title = "Аккаунт"
+/** Форма входа или профиль, в зависимости от того, кто вошёл. */
+class AccountPanel(project: Project, parent: Disposable) {
 
-    override fun createComponent(): JComponent {
+    val component: JComponent
+
+    init {
         val loginPanel = LoginPanel(project)
         val profilePanel = ProfilePanel(project)
 
@@ -31,6 +33,7 @@ class AccountTab(private val project: Project, private val parent: Disposable) :
             }
         }
 
-        return JPanel(BorderLayout()).apply { add(cardsPanel, BorderLayout.NORTH) }
+        // NORTH, чтобы содержимое не растягивалось на всю высоту страницы
+        component = JPanel(BorderLayout()).apply { add(cardsPanel, BorderLayout.NORTH) }
     }
 }
