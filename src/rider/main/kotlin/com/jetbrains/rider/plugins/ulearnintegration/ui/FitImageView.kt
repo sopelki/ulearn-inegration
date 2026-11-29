@@ -3,6 +3,8 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.ExtendableHTMLViewFactory
 import java.awt.Graphics
+import java.awt.Graphics2D
+import java.awt.RenderingHints
 import java.awt.Shape
 import javax.swing.text.Element
 import javax.swing.text.StyleConstants
@@ -39,11 +41,19 @@ private class FitImageView(elem: Element) : ImageView(elem) {
         val rect = a.bounds
         val w = (super.getPreferredSpan(X_AXIS) * scale).toInt()
         val h = (super.getPreferredSpan(Y_AXIS) * scale).toInt()
-        g.drawImage(img, rect.x, rect.y, w, h, null)
+
+        val g2 = g.create() as Graphics2D
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
+            g2.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
+            g2.drawImage(img, rect.x, rect.y, w, h, null)
+        } finally {
+            g2.dispose()
+        }
     }
 
     private companion object {
-        const val MAX_IMAGE_WIDTH = 575f   // максимальная ширина картинки в логических пикселях
+        const val MAX_IMAGE_WIDTH = 600f   // максимальная ширина картинки в логических пикселях
     }
 }
 
