@@ -1,5 +1,6 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
+import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.ExtendableHTMLViewFactory
 import java.awt.Graphics
 import java.awt.Shape
@@ -9,33 +10,40 @@ import javax.swing.text.View
 import javax.swing.text.html.HTML
 import javax.swing.text.html.ImageView
 
-/** Картинка, которая не шире доступной области: большие уменьшаются с сохранением пропорций. */
+/** Картинка шире MAX_IMAGE_WIDTH уменьшается до неё с сохранением пропорций. Остальные не меняются. */
 private class FitImageView(elem: Element) : ImageView(elem) {
 
-    /** Коэффициент масштабирования: 1 — без изменений, меньше 1 — уменьшение. */
-    private fun fitScale(): Float {
-        val naturalWidth = super.getPreferredSpan(View.X_AXIS)
-        val c = container ?: return 1f
-        val max = (c.width - c.insets.left - c.insets.right).toFloat()
-        // Ширина ещё неизвестна или картинка помещается: оставляем как есть
-        if (max <= 0f || naturalWidth <= max) return 1f
-        return max / naturalWidth
+    /** Коэффициент масштаба. Зависит только от исходной ширины картинки, не от размера вкладки. */
+    private fun scale(): Float {
+        val naturalWidth = super.getPreferredSpan(X_AXIS)
+        val max = JBUIScale.scale(MAX_IMAGE_WIDTH)
+        return if (naturalWidth > max) max / naturalWidth else 1f
     }
 
     override fun getPreferredSpan(axis: Int): Float =
-        super.getPreferredSpan(axis) * fitScale()
+        super.getPreferredSpan(axis) * scale()
+
+    override fun getMinimumSpan(axis: Int): Float =
+        super.getMinimumSpan(axis) * scale()
+
+    override fun getMaximumSpan(axis: Int): Float =
+        super.getMaximumSpan(axis) * scale()
 
     override fun paint(g: Graphics, a: Shape) {
-        val scale = fitScale()
+        val scale = scale()
         val img = image
         if (img == null || scale >= 1f) {
             super.paint(g, a)
             return
         }
         val rect = a.bounds
-        val w = (super.getPreferredSpan(View.X_AXIS) * scale).toInt()
-        val h = (super.getPreferredSpan(View.Y_AXIS) * scale).toInt()
+        val w = (super.getPreferredSpan(X_AXIS) * scale).toInt()
+        val h = (super.getPreferredSpan(Y_AXIS) * scale).toInt()
         g.drawImage(img, rect.x, rect.y, w, h, null)
+    }
+
+    private companion object {
+        const val MAX_IMAGE_WIDTH = 575f   // максимальная ширина картинки в логических пикселях
     }
 }
 
