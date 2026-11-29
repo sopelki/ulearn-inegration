@@ -15,9 +15,10 @@ import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
-import java.awt.BorderLayout
-import java.awt.CardLayout
+import java.awt.*
 import java.awt.event.HierarchyEvent
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.net.URI
 import java.net.URL
 import javax.imageio.ImageIO
@@ -26,9 +27,11 @@ import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JPanel
 import javax.swing.event.HyperlinkEvent
-import javax.swing.text.StyleConstants
+import javax.swing.plaf.basic.BasicTextUI
+import javax.swing.text.View
 import javax.swing.text.html.HTML
 import javax.swing.text.html.HTMLDocument
+import javax.swing.text.html.ImageView
 
 /** Вкладка с текстом практики, выбранной в текущем solution (файл .ulearn). */
 class PracticeTab(private val project: Project) : UlearnTab {
@@ -55,17 +58,65 @@ class PracticeTab(private val project: Project) : UlearnTab {
         border = JBUI.Borders.empty(8, SIDE_PADDING)
     }
 
+    private var hoveringImage = false
+
     private val practicePane: JEditorPane = JEditorPane().apply {
         editorKit = HTMLEditorKitBuilder().withViewFactoryExtensions(FitImagesExtension).build()
         isEditable = false
         border = JBUI.Borders.empty(4, SIDE_PADDING)
+        caret.blinkRate = 0
         addHyperlinkListener { e ->
-            if (e.eventType != HyperlinkEvent.EventType.ACTIVATED) return@addHyperlinkListener
-            val url = e.url ?: return@addHyperlinkListener
-            // Клик по картинке внутри ссылки: открываем её, иначе ведём себя как раньше
-            val clickedImage = e.sourceElement?.attributes?.getAttribute(StyleConstants.NameAttribute) == HTML.Tag.IMG
-            if (clickedImage) openImage(url) else BrowserUtil.browse(url)
+            if (e.eventType == HyperlinkEvent.EventType.ACTIVATED) {
+                e.url?.let { BrowserUtil.browse(it) }
+            }
         }
+        addMouseListener(object : MouseAdapter() {
+            override fun mouseClicked(e: MouseEvent) {
+                if (e.button != MouseEvent.BUTTON1) return
+                imageUrlAt(e.point)?.let { openImage(it) }
+            }
+        })
+        addMouseMotionListener(object : MouseAdapter() {
+            override fun mouseMoved(e: MouseEvent) {
+                val over = imageUrlAt(e.point) != null
+                if (over == hoveringImage) return
+                hoveringImage = over
+                e.component.cursor = Cursor.getPredefinedCursor(
+                    if (over) Cursor.HAND_CURSOR else Cursor.TEXT_CURSOR
+                )
+            }
+        })
+    }
+
+    /** Адрес картинки под точкой (в координатах practicePane) или null. */
+    private fun imageUrlAt(p: Point): URL? {
+        val ui = practicePane.ui as? BasicTextUI ?: return null
+        val root = ui.getRootView(practicePane) ?: return null
+        val insets = practicePane.insets
+        val alloc = Rectangle(
+            insets.left, insets.top,
+            practicePane.width - insets.left - insets.right,
+            practicePane.height - insets.top - insets.bottom
+        )
+        val src = findImageSrc(root, alloc, p) ?: return null
+        return runCatching {
+            val base = (practicePane.document as HTMLDocument).base.toURI()
+            base.resolve(src).toURL()
+        }.getOrNull()
+    }
+
+    /** Идёт по дереву view, вычисляя область каждого потомка так же, как при отрисовке. */
+    private fun findImageSrc(view: View, alloc: Shape, p: Point): String? {
+        if (view is ImageView) {
+            return if (alloc.bounds.contains(p)) {
+                view.element.attributes.getAttribute(HTML.Attribute.SRC) as? String
+            } else null
+        }
+        for (i in 0 until view.viewCount) {
+            val childAlloc = view.getChildAllocation(i, alloc) ?: continue
+            findImageSrc(view.getView(i), childAlloc, p)?.let { return it }
+        }
+        return null
     }
 
     private val scrollPane = JBScrollPane(
@@ -170,23 +221,13 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
         append("<html><head><style>").append(PracticeHtml.css(practicePane.background)).append("</style></head><body>")
-        append(wrapImagesInLinks(PracticeHtml.prepare(practice.html)))
+        append(PracticeHtml.prepare(practice.html))
         if (practice.hints.isNotEmpty()) {
             append("<h3>Подсказки</h3><ol>")
             practice.hints.forEach { append("<li>").append(PracticeHtml.prepareHint(it)).append("</li>") }
             append("</ol>")
         }
         append("</body></html>")
-    }
-
-    /** Оборачивает каждый <img> в ссылку на его src, чтобы по клику можно было открыть картинку. */
-    private fun wrapImagesInLinks(html: String): String {
-        val imgTag = Regex("<img\\b[^>]*>", RegexOption.IGNORE_CASE)
-        val src = Regex("\\ssrc\\s*=\\s*[\"']?([^\"'\\s>]+)", RegexOption.IGNORE_CASE)
-        return imgTag.replace(html) { m ->
-            val url = src.find(m.value)?.groupValues?.get(1) ?: return@replace m.value
-            "<a href=\"${StringUtil.escapeXmlEntities(url)}\">${m.value}</a>"
-        }
     }
 
     /** Загружает картинку в фоне и показывает в диалоге. Если формат не читается, открываем в браузере. */
