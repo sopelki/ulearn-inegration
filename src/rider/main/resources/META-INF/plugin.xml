@@ -23,12 +23,16 @@
 
         <applicationConfigurable
                 parentId="tools"
-                id="ulearn.settings"
+                id="ulearn"
                 displayName="Ulearn"
+                instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnConfigurableGroup"/>
+        <applicationConfigurable
+                parentId="ulearn"
+                id="ulearn.settings"
+                displayName="Курсы"
                 instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnConfigurable"/>
-
         <projectConfigurable
-                parentId="ulearn.settings"
+                parentId="ulearn"
                 id="ulearn.account"
                 displayName="Аккаунт"
                 instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnAccountConfigurable"/>
