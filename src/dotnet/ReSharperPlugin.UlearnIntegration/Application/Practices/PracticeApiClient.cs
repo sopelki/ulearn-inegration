@@ -84,11 +84,14 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         //     html.AppendLine($"<p><i>В слайде нет блоков, которые можно показать (типы блоков: {types}).</i></p>");
         // }
 
+        var maxScore = GetInt(root, "maxScore");
+
         return new SlideDto(slideId,
             GetString(root, "title") ?? "Без названия",
             html.ToString(),
             hints,
-            solutionFileName);
+            solutionFileName,
+            maxScore);
     }
 
     private static void AppendCode(StringBuilder html, string code)
@@ -138,6 +141,14 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
 
     private static string GetString(JsonElement obj, string name)
         => Find(obj, name) is { ValueKind: JsonValueKind.String } element ? element.GetString() : null;
+
+    private static int GetInt(JsonElement obj, string name, int defaultValue = 0)
+    {
+        if (Find(obj, name) is { ValueKind: JsonValueKind.Number } element
+            && element.TryGetInt32(out var value)) return value;
+
+        return defaultValue;
+    }
 
     private static List<string> GetStringArray(JsonElement obj, string name)
     {

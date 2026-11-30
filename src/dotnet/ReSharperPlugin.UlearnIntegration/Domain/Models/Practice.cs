@@ -8,7 +8,8 @@ public class Practice(
     string courseId,
     string htmlContent,
     IReadOnlyList<string> hints,
-    string solutionFileName)
+    string solutionFileName,
+    int maxScore)
 {
     public string CourseId { get; } = courseId;
     public IReadOnlyList<string> Hints { get; } = hints;
@@ -16,4 +17,5 @@ public class Practice(
     public string Id { get; } = id;
     public string SolutionFileName { get; } = solutionFileName;
     public string Title { get; } = title;
+    public int MaxScore { get; } = maxScore;
 }

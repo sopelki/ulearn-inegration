@@ -110,7 +110,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     private fun submit() {
         val current = practice ?: return
-
         busy = true
         updateButton()
         clearResult()
@@ -120,11 +119,11 @@ class SubmitTab(private val project: Project) : UlearnTab {
         UlearnPracticeService.getInstance(project).submitSolution(current.courseId, current.id) { response ->
             busy = false
             updateButton()
-            showResult(response)
+            showResult(response, current.maxScore)
         }
     }
 
-    private fun showResult(response: SubmitResponse) {
+    private fun showResult(response: SubmitResponse, maxScore: Int) {
         val submission = response.submission
         when {
             !response.isSuccess -> showStatus(
@@ -136,11 +135,16 @@ class SubmitTab(private val project: Project) : UlearnTab {
             )
 
             else -> {
+                val score = formatScore(submission.score, maxScore)
                 val waiting = if (submission.waitingForManualChecking) " · ждёт проверки преподавателем" else ""
-                showStatus(error = false, status = "Баллы: ${submission.score}$waiting", details = submission.message)
+                showStatus(error = false, status = "Баллы: $score$waiting", details = submission.message)
             }
         }
     }
+
+    /** Например, "10/10". Если максимум неизвестен (0), показываем только баллы. */
+    private fun formatScore(score: Int, maxScore: Int): String =
+        if (maxScore > 0) "$score/$maxScore" else "$score"
 
     private fun showStatus(error: Boolean, status: String, details: String) {
         statusLabel.icon = if (error) AllIcons.General.Error else AllIcons.General.Information

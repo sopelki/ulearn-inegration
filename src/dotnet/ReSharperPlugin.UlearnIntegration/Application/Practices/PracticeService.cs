@@ -35,7 +35,7 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
         var slide = await apiClient.GetSlideDetailsAsync(context.CourseId, context.SlideId, ct);
         cachedContext = context;
         cachedPractice = new Practice(slide.Id, slide.Title, context.CourseId, slide.Html, slide.Hints,
-            slide.SolutionFileName);
+            slide.SolutionFileName, slide.MaxScore);
         return cachedPractice;
     }
 }

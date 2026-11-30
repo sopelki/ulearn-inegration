@@ -1,5 +1,4 @@
 using System;
-using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -92,7 +91,7 @@ public class UlearnProtocolBinder
                 return new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null);
 
             var info = new PracticeInfo(practice.Id, practice.Title, practice.CourseId, practice.HtmlContent,
-                practice.Hints.ToArray(), practice.SolutionFileName);
+                [.. practice.Hints], practice.SolutionFileName, practice.MaxScore);
             return new PracticeResponse(true, "", info);
         }
         catch (OperationCanceledException)

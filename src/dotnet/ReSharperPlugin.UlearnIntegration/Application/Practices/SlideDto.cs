@@ -7,11 +7,13 @@ public sealed record SlideDto(
     string Title,
     string Html,
     IReadOnlyList<string> Hints,
-    string SolutionFileName)
+    string SolutionFileName,
+    int MaxScore)
 {
     public IReadOnlyList<string> Hints { get; } = Hints;
     public string Html { get; } = Html;
     public string Title { get; } = Title;
     public string Id { get; } = Id;
     public string SolutionFileName { get; } = SolutionFileName;
+    public int MaxScore { get; } = MaxScore;
 }

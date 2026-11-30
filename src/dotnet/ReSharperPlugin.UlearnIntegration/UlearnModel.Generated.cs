@@ -99,7 +99,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => 5488890415982688815L;
+    protected override long SerializationHash => 7048908863195728072L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -345,6 +345,7 @@ namespace JetBrains.Rider.Model
     [NotNull] public string Html {get; private set;}
     [NotNull] public string[] Hints {get; private set;}
     [CanBeNull] public string SolutionFileName {get; private set;}
+    public int MaxScore {get; private set;}
     
     //private fields
     //primary constructor
@@ -354,7 +355,8 @@ namespace JetBrains.Rider.Model
       [NotNull] string courseId,
       [NotNull] string html,
       [NotNull] string[] hints,
-      [CanBeNull] string solutionFileName
+      [CanBeNull] string solutionFileName,
+      int maxScore
     )
     {
       if (id == null) throw new ArgumentNullException("id");
@@ -369,10 +371,11 @@ namespace JetBrains.Rider.Model
       Html = html;
       Hints = hints;
       SolutionFileName = solutionFileName;
+      MaxScore = maxScore;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct([NotNull] out string id, [NotNull] out string title, [NotNull] out string courseId, [NotNull] out string html, [NotNull] out string[] hints, [CanBeNull] out string solutionFileName)
+    public void Deconstruct([NotNull] out string id, [NotNull] out string title, [NotNull] out string courseId, [NotNull] out string html, [NotNull] out string[] hints, [CanBeNull] out string solutionFileName, out int maxScore)
     {
       id = Id;
       title = Title;
@@ -380,6 +383,7 @@ namespace JetBrains.Rider.Model
       html = Html;
       hints = Hints;
       solutionFileName = SolutionFileName;
+      maxScore = MaxScore;
     }
     //statics
     
@@ -391,7 +395,8 @@ namespace JetBrains.Rider.Model
       var html = reader.ReadString();
       var hints = ReadStringArray(ctx, reader);
       var solutionFileName = ReadStringNullable(ctx, reader);
-      var _result = new PracticeInfo(id, title, courseId, html, hints, solutionFileName);
+      var maxScore = reader.ReadInt();
+      var _result = new PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore);
       return _result;
     };
     public static CtxReadDelegate<string[]> ReadStringArray = JetBrains.Rd.Impl.Serializers.ReadString.Array();
@@ -405,6 +410,7 @@ namespace JetBrains.Rider.Model
       writer.Write(value.Html);
       WriteStringArray(ctx, writer, value.Hints);
       WriteStringNullable(ctx, writer, value.SolutionFileName);
+      writer.Write(value.MaxScore);
     };
     public static  CtxWriteDelegate<string[]> WriteStringArray = JetBrains.Rd.Impl.Serializers.WriteString.Array();
     public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
@@ -425,7 +431,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return Id == other.Id && Title == other.Title && CourseId == other.CourseId && Html == other.Html && Hints.SequenceEqual(other.Hints) && Equals(SolutionFileName, other.SolutionFileName);
+      return Id == other.Id && Title == other.Title && CourseId == other.CourseId && Html == other.Html && Hints.SequenceEqual(other.Hints) && Equals(SolutionFileName, other.SolutionFileName) && MaxScore == other.MaxScore;
     }
     //hash code trait
     public override int GetHashCode()
@@ -438,6 +444,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + Html.GetHashCode();
         hash = hash * 31 + Hints.ContentHashCode();
         hash = hash * 31 + (SolutionFileName != null ? SolutionFileName.GetHashCode() : 0);
+        hash = hash * 31 + MaxScore.GetHashCode();
         return hash;
       }
     }
@@ -452,6 +459,7 @@ namespace JetBrains.Rider.Model
         printer.Print("html = "); Html.PrintEx(printer); printer.Println();
         printer.Print("hints = "); Hints.PrintEx(printer); printer.Println();
         printer.Print("solutionFileName = "); SolutionFileName.PrintEx(printer); printer.Println();
+        printer.Print("maxScore = "); MaxScore.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -466,7 +474,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:54</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:55</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -549,7 +557,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:58</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:59</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -652,7 +660,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:37</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:38</p>
   /// </summary>
   public sealed class SubmissionInfo : IPrintable, IEquatable<SubmissionInfo>
   {
@@ -753,7 +761,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:49</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:50</p>
   /// </summary>
   public sealed class SubmitRequest : IPrintable, IEquatable<SubmitRequest>
   {
@@ -847,7 +855,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:43</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:44</p>
   /// </summary>
   public sealed class SubmitResponse : IPrintable, IEquatable<SubmitResponse>
   {
