@@ -1,8 +1,8 @@
 using System;
+using System.IO;
 using System.Linq;
 using JetBrains.Application.Parts;
 using JetBrains.ProjectModel;
-using Microsoft.IO;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
@@ -10,35 +10,42 @@ namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 [SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvider
 {
-    private static readonly string[] IgnoredDirectories = ["bin", "obj", ".git", ".idea", ".vs"];
-    
+    private static readonly string[] ignoredDirectories = ["bin", "obj", ".git", ".idea", ".vs"];
+
     public string ReadSolutionFile(string fileName)
     {
         var root = solution.SolutionDirectory.FullPath;
 
         var matches = Directory
-            .EnumerateFiles(root, fileName, new EnumerationOptions { RecurseSubdirectories = true })
+            .EnumerateFiles(root, fileName, SearchOption.AllDirectories)
             .Where(path => !IsInIgnoredDirectory(root, path))
             .Take(2)
             .ToList();
 
-        if (matches.Count == 0)
-            throw new InvalidOperationException($"В solution не найден файл {fileName}.");
-
-        if (matches.Count > 1)
-            throw new InvalidOperationException(
-                $"В solution несколько файлов {fileName}: {Path.GetRelativePath(root, matches[0])}, " +
-                $"{Path.GetRelativePath(root, matches[1])}. Оставьте один.");
+        switch (matches.Count)
+        {
+            case 0: throw new InvalidOperationException($"В solution не найден файл {fileName}.");
+            case > 1:
+                throw new InvalidOperationException(
+                    $"В solution несколько файлов {fileName}: {GetRelativePath(root, matches[0])}, " +
+                    $"{GetRelativePath(root, matches[1])}. Оставьте один.");
+        }
 
         var code = File.ReadAllText(matches[0]);
-        if (string.IsNullOrWhiteSpace(code))
-            throw new InvalidOperationException($"Файл {fileName} пустой.");
-
-        return code;
+        return string.IsNullOrWhiteSpace(code) ? throw new InvalidOperationException($"Файл {fileName} пустой.") : code;
     }
-    
+
+    private static string GetRelativePath(string root, string path)
+    {
+        var normalizedRoot = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                             + Path.DirectorySeparatorChar;
+        return path.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase)
+            ? path.Substring(normalizedRoot.Length)
+            : path;
+    }
+
     private static bool IsInIgnoredDirectory(string root, string path) =>
-        (Path.GetDirectoryName(Path.GetRelativePath(root, path)) ?? string.Empty)
-        .Split(Path.DirectorySeparatorChar)
-        .Any(part => IgnoredDirectories.Contains(part, StringComparer.OrdinalIgnoreCase));
+        (Path.GetDirectoryName(GetRelativePath(root, path)) ?? "")
+        .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+        .Any(part => ignoredDirectories.Contains(part, StringComparer.OrdinalIgnoreCase));
 }

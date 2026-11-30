@@ -5,11 +5,11 @@ using System.Threading;
 using System.Threading.Tasks;
 using JetBrains.Application.Parts;
 using JetBrains.Application.Threading;
-using JetBrains.ProjectModel;
-using JetBrains.Rider.Model;
 using JetBrains.Lifetimes;
+using JetBrains.ProjectModel;
 using JetBrains.Rd.Tasks;
 using JetBrains.ReSharper.Feature.Services.Protocol;
+using JetBrains.Rider.Model;
 using Microsoft.Kiota.Abstractions;
 using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
@@ -27,17 +27,6 @@ namespace ReSharperPlugin.UlearnIntegration.Protocol;
 [SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class UlearnProtocolBinder
 {
-    private const string UserAgent =
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
-    private readonly UlearnModel model;
-    private readonly LoginService loginService;
-    private readonly ITokenStorage tokenStorage;
-    private readonly IAuthApiClient authApiClient;
-    private readonly IShellLocks locks;
-    private readonly Lifetime lifetime;
-    private readonly PracticeService practiceService;
-    private readonly SubmissionService submissionService;
-
     public UlearnProtocolBinder(
         ISolution solution,
         Lifetime lifetime,
@@ -61,10 +50,10 @@ public class UlearnProtocolBinder
 
         authApiClient = new AuthApiClient(apiClient);
         loginService = new LoginService(authApiClient, tokenStorage);
-        
+
         var practiceApiClient = new PracticeApiClient(apiClient, requestAdapter);
         practiceService = new PracticeService(contextProvider, practiceApiClient);
-        
+
         var submissionApiClient = new SubmissionApiClient(apiClient);
         submissionService = new SubmissionService(practiceService, solutionFileProvider, submissionApiClient);
 
@@ -74,9 +63,71 @@ public class UlearnProtocolBinder
         model.Logout.Set((_, _) => HandleLogoutAsync());
         model.GetPractice.Set((reqLifetime, request) => HandleGetPracticeAsync(request, reqLifetime));
         model.SubmitSolution.Set((reqLifetime, request) => HandleSubmitAsync(request, reqLifetime));
-        
-        _ = RestoreSessionAsync();
 
+        _ = RestoreSessionAsync();
+    }
+
+    private const string UserAgent =
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+    private readonly IAuthApiClient authApiClient;
+    private readonly Lifetime lifetime;
+    private readonly IShellLocks locks;
+    private readonly LoginService loginService;
+    private readonly UlearnModel model;
+    private readonly PracticeService practiceService;
+    private readonly SubmissionService submissionService;
+    private readonly ITokenStorage tokenStorage;
+
+    private async Task<PracticeResponse> HandleGetPracticeAsync(PracticeRequest request, Lifetime reqLifetime)
+    {
+        var ct = reqLifetime.ToCancellationToken();
+
+        try
+        {
+            var practice = request.Refresh
+                ? await practiceService.RefreshPracticeAsync(ct)
+                : await practiceService.GetPracticeAsync(ct);
+
+            if (practice == null)
+                return new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null);
+
+            var info = new PracticeInfo(practice.Id, practice.Title, practice.CourseId, practice.HtmlContent,
+                practice.Hints.ToArray(), practice.SolutionFileName);
+            return new PracticeResponse(true, "", info);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return new PracticeResponse(false, ex.Message, null);
+        }
+    }
+
+    private async Task<LoginResponse> HandleLoginAsync(LoginRequest request, Lifetime reqLifetime)
+    {
+        var ct = reqLifetime.ToCancellationToken();
+
+        try
+        {
+            var userProfile = await loginService.ExecuteAsync(request.Login, request.Password, ct);
+            var userInfo = new UserInfo(userProfile.Id, userProfile.Name, userProfile.Login);
+            locks.ExecuteOrQueue(lifetime, "Ulearn.SetUser", () => { model.CurrentUser.Value = userInfo; });
+
+            return new LoginResponse(true, "Успешный вход");
+        }
+        catch (Exception ex)
+        {
+            return new LoginResponse(false, ex.Message);
+        }
+    }
+
+    private async Task<Unit> HandleLogoutAsync()
+    {
+        await tokenStorage.ClearTokenAsync(lifetime);
+        locks.ExecuteOrQueue(lifetime, "Ulearn.ClearUser", () => { model.CurrentUser.Value = null; });
+        return Unit.Instance;
     }
 
     private async Task<SubmitResponse> HandleSubmitAsync(SubmitRequest request, Lifetime reqLifetime)
@@ -87,7 +138,7 @@ public class UlearnProtocolBinder
         {
             var result = await submissionService.SubmitAsync(request.CourseId, request.SlideId, ct);
             var info = new SubmissionInfo(result.Message, result.Score, result.WaitingForManualChecking);
-            return new SubmitResponse(true, string.Empty, info);
+            return new SubmitResponse(true, "", info);
         }
         catch (OperationCanceledException)
         {
@@ -118,57 +169,6 @@ public class UlearnProtocolBinder
         catch (Exception)
         {
             // ignored
-        }
-    }
-
-    private async Task<LoginResponse> HandleLoginAsync(LoginRequest request, Lifetime reqLifetime)
-    {
-        var ct = reqLifetime.ToCancellationToken();
-
-        try
-        {
-            var userProfile = await loginService.ExecuteAsync(request.Login, request.Password, ct);
-            var userInfo = new UserInfo(userProfile.Id, userProfile.Name, userProfile.Login);
-            locks.ExecuteOrQueue(lifetime, "Ulearn.SetUser", () => { model.CurrentUser.Value = userInfo; });
-
-            return new LoginResponse(true, "Успешный вход");
-        }
-        catch (Exception ex)
-        {
-            return new LoginResponse(false, ex.Message);
-        }
-    }
-    
-    private async Task<Unit> HandleLogoutAsync()
-    {
-        await tokenStorage.ClearTokenAsync(lifetime);
-        locks.ExecuteOrQueue(lifetime, "Ulearn.ClearUser", () => { model.CurrentUser.Value = null; });
-        return Unit.Instance;
-    }
-    
-    private async Task<PracticeResponse> HandleGetPracticeAsync(PracticeRequest request, Lifetime reqLifetime)
-    {
-        var ct = reqLifetime.ToCancellationToken();
-
-        try
-        {
-            var practice = request.Refresh
-                ? await practiceService.RefreshPracticeAsync(ct)
-                : await practiceService.GetPracticeAsync(ct);
-
-            if (practice == null)
-                return new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null);
-
-            var info = new PracticeInfo(practice.Id, practice.Title, practice.CourseId, practice.HtmlContent, practice.Hints.ToArray(), practice.SolutionFileName);
-            return new PracticeResponse(true, string.Empty, info);
-        }
-        catch (OperationCanceledException)
-        {
-            throw;
-        }
-        catch (Exception ex)
-        {
-            return new PracticeResponse(false, ex.Message, null);
         }
     }
 }

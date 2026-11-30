@@ -9,7 +9,7 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
 [SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
-public class LocalPracticeContextProvider(ISolution solution): IPracticeContextProvider
+public class LocalPracticeContextProvider(ISolution solution) : IPracticeContextProvider
 {
     private const string ContextFileName = ".ulearn";
 
@@ -23,8 +23,7 @@ public class LocalPracticeContextProvider(ISolution solution): IPracticeContextP
         PracticeContextFile context;
         try
         {
-            context = JsonSerializer.Deserialize<PracticeContextFile>(
-                File.ReadAllText(jsonFilePath),
+            context = JsonSerializer.Deserialize<PracticeContextFile>(File.ReadAllText(jsonFilePath),
                 new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
         }
         catch (JsonException ex)
@@ -34,7 +33,7 @@ public class LocalPracticeContextProvider(ISolution solution): IPracticeContextP
 
         if (context == null || string.IsNullOrEmpty(context.CourseId) || string.IsNullOrEmpty(context.SlideId))
             throw new InvalidOperationException("Файл конфигурации практики поврежден.");
-        
+
         if (context.Version != 1)
             throw new InvalidOperationException($"Неподдерживаемая версия файла: {context.Version}.");
 

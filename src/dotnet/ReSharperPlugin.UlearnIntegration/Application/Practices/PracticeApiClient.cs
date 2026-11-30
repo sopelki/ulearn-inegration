@@ -91,6 +91,12 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
             solutionFileName);
     }
 
+    private static void AppendCode(StringBuilder html, string code)
+    {
+        if (!string.IsNullOrWhiteSpace(code))
+            html.AppendLine($"<pre><code>{WebUtility.HtmlEncode(code)}</code></pre>");
+    }
+
     private static void AppendHtml(StringBuilder html, string content)
     {
         if (!string.IsNullOrEmpty(content))
@@ -106,10 +112,13 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         }
     }
 
-    private static void AppendCode(StringBuilder html, string code)
+    private static string ExtractSolutionFileName(string initialCode)
     {
-        if (!string.IsNullOrWhiteSpace(code))
-            html.AppendLine($"<pre><code>{WebUtility.HtmlEncode(code)}</code></pre>");
+        if (string.IsNullOrEmpty(initialCode))
+            return null;
+
+        var match = solutionFileRegex.Match(initialCode);
+        return match.Success ? match.Value : null;
     }
 
     // Поиск свойства без учёта регистра.
@@ -144,14 +153,5 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         }
 
         return result;
-    }
-
-    private static string ExtractSolutionFileName(string initialCode)
-    {
-        if (string.IsNullOrEmpty(initialCode))
-            return null;
-
-        var match = solutionFileRegex.Match(initialCode);
-        return match.Success ? match.Value : null;
     }
 }

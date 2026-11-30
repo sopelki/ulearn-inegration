@@ -11,7 +11,7 @@ public class LoginService(IAuthApiClient authApiClient, ITokenStorage tokenStora
     {
         var token = await authApiClient.LoginAsync(login, password, ct);
         await tokenStorage.SaveTokenAsync(token, ct);
-        
+
         var accountInfo = await authApiClient.GetAccountInfoAsync(ct);
         return new UserProfile(accountInfo.Id, accountInfo.Login, accountInfo.Name);
     }

@@ -9,9 +9,10 @@ using UlearnApi.Client.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 
-public class SubmissionApiClient(ApiClient apiClient): ISubmissionApiClient
+public class SubmissionApiClient(ApiClient apiClient) : ISubmissionApiClient
 {
-    public async Task<SubmissionDto> SubmitAsync(string courseId, string slideId, string solution, CancellationToken ct = default)
+    public async Task<SubmissionDto> SubmitAsync(string courseId, string slideId, string solution,
+        CancellationToken ct = default)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
             throw new InvalidOperationException("wrong slideId");
@@ -19,15 +20,14 @@ public class SubmissionApiClient(ApiClient apiClient): ISubmissionApiClient
         try
         {
             var response = await apiClient.Slides[courseId][slideGuid].Exercise.Submit
-                .PostAsync(
-                    new RunSolutionParameters { Solution = solution },
+                .PostAsync(new RunSolutionParameters { Solution = solution },
                     requestConfiguration => { requestConfiguration.QueryParameters.Language = 1; },
-                    cancellationToken: ct);
+                    ct);
             if (response == null)
                 throw new InvalidOperationException("Сервер Ulearn не вернул результат проверки.");
 
             var score = response.Score;
-            return new SubmissionDto(response.Message ?? string.Empty, score ?? 0,
+            return new SubmissionDto(response.Message ?? "", score ?? 0,
                 response.WaitingForManualChecking == true);
         }
         catch (ApiException ex) when (ex.ResponseStatusCode == 401)

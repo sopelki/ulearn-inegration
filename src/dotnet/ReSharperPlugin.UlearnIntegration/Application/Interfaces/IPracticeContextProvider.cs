@@ -1,6 +1,3 @@
-
-
-
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Interfaces;

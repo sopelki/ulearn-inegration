@@ -1,7 +1,13 @@
 using System.Collections.Generic;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
-public sealed record SlideDto(string Id, string Title, string Html, IReadOnlyList<string> Hints, string SolutionFileName)
+
+public sealed record SlideDto(
+    string Id,
+    string Title,
+    string Html,
+    IReadOnlyList<string> Hints,
+    string SolutionFileName)
 {
     public IReadOnlyList<string> Hints { get; } = Hints;
     public string Html { get; } = Html;

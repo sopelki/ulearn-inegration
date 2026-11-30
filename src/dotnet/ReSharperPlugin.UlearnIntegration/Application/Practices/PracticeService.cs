@@ -15,9 +15,9 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
         var context = contextProvider.GetSelectedPracticeContext();
         if (context == null) return null;
 
-        if (cachedPractice != null 
-            && cachedContext != null 
-            && cachedContext.CourseId == context.CourseId 
+        if (cachedPractice != null
+            && cachedContext != null
+            && cachedContext.CourseId == context.CourseId
             && cachedContext.SlideId == context.SlideId)
             return cachedPractice;
 
@@ -34,7 +34,8 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
     {
         var slide = await apiClient.GetSlideDetailsAsync(context.CourseId, context.SlideId, ct);
         cachedContext = context;
-        cachedPractice = new Practice(slide.Id, slide.Title, context.CourseId, slide.Html, slide.Hints, slide.SolutionFileName);
+        cachedPractice = new Practice(slide.Id, slide.Title, context.CourseId, slide.Html, slide.Hints,
+            slide.SolutionFileName);
         return cachedPractice;
     }
 }

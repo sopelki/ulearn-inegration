@@ -5,17 +5,16 @@ using Microsoft.Kiota.Abstractions;
 
 namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 
-
 //TODO: норм ли что тут kiota и http и что делать с 403
 public static class RetryPolicy
 {
-    private const int DefaultMaxRetries = 3;
     private const int DefaultBaseDelaySeconds = 2;
+    private const int DefaultMaxRetries = 3;
     private const int ExponentialStep = 3;
-    
+
     public static async Task<T> ExecuteAsync<T>(
-        Func<Task<T>> action, 
-        int maxRetries = DefaultMaxRetries, 
+        Func<Task<T>> action,
+        int maxRetries = DefaultMaxRetries,
         int baseDelaySeconds = DefaultBaseDelaySeconds)
     {
         var attempt = 0;
