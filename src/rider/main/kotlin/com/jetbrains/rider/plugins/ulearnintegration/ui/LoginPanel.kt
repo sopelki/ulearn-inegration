@@ -80,6 +80,7 @@ class LoginPanel(private val project: Project) {
         statusLabel.icon = null
         statusLabel.text = ""
         clearOutline()
+        hideSpinner()
     }
 
     private fun clearOutline() {
@@ -110,9 +111,11 @@ class LoginPanel(private val project: Project) {
         statusLabel.icon = null
         statusLabel.text = ""
         loginField.addExtension(spinnerExtension)
+        showSpinner()
 
         UlearnAuthService.getInstance(project).login(login, password) { response ->
             loginButton.isEnabled = true
+            hideSpinner()
             loginField.removeExtension(spinnerExtension)
 
             // При успехе ничего не делаем: AccountTab сам переключится на профиль, когда придёт обновление currentUser.
@@ -128,5 +131,16 @@ class LoginPanel(private val project: Project) {
     private fun showErrorNotification(message: String) {
         NotificationGroupManager.getInstance().getNotificationGroup("Ulearn Notifications")
             .createNotification("Ошибка авторизации Ulearn", message, NotificationType.ERROR).notify(project)
+    }
+
+    private fun showSpinner() {
+        loginField.addExtension(spinnerExtension)
+        loginField.revalidate()
+        loginField.repaint()
+    }
+
+    private fun hideSpinner() {
+        loginField.removeExtension(spinnerExtension)
+        loginField.repaint()
     }
 }
