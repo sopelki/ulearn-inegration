@@ -5,12 +5,14 @@ import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.content.ContentFactory
 import com.jetbrains.rider.plugins.ulearnintegration.ui.CoursesTab
-import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.PracticeTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.SubmitTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
 
 class UlearnToolWindowFactory : ToolWindowFactory {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
+        toolWindow.setTitleActions(listOf(UlearnOpenSettingsAction()))
+
         val tabs: List<UlearnTab> = listOf(
             PracticeTab(project),
             CoursesTab(project),
