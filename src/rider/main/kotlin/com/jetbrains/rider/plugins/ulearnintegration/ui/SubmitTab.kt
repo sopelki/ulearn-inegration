@@ -3,10 +3,12 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.project.Project
 import com.intellij.ui.AnimatedIcon
+import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
+import com.intellij.ui.dsl.builder.BottomGap
 import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
@@ -16,6 +18,7 @@ import com.jetbrains.rd.ide.model.SubmitResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
+import javax.swing.BorderFactory
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
@@ -30,18 +33,32 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private val titleLabel = JBLabel().apply { font = JBFont.h3().asBold() }
     private val fileLabel = JBLabel().apply { foreground = JBColor.GRAY }
     private val submitButton = JButton("Отправить решение").apply { isEnabled = false }
-    private val statusLabel = JBLabel()
+    private val statusLabel = JBLabel().apply {
+        iconTextGap = JBUI.scale(8)
+        border = JBUI.Borders.empty(0, 0, 24, 0)
+    }
 
     private val resultArea = JBTextArea().apply {
         isEditable = false
+        isFocusable = false
         lineWrap = true
         wrapStyleWord = true
+        background = JBColor.lazy {
+            ColorUtil.mix(UIUtil.getPanelBackground(), UIUtil.getLabelForeground(), 0.03)
+        }
         border = JBUI.Borders.empty(4)
     }
 
+    private val resultContainer: JComponent = JPanel(BorderLayout()).apply {
+        isOpaque = false
+        border = JBUI.Borders.empty(0, SIDE_PADDING)
+        add(resultArea, BorderLayout.NORTH)
+    }
+
+
     private val header: JComponent = panel {
         row { cell(titleLabel) }
-        row { cell(fileLabel) }
+        row { cell(fileLabel) }.bottomGap(BottomGap.MEDIUM)
         row {
             cell(submitButton)
             cell(statusLabel)
@@ -50,8 +67,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     private val component: JComponent = JPanel(BorderLayout()).apply {
         add(header, BorderLayout.NORTH)
-        add(JBScrollPane(resultArea).apply { border = JBUI.Borders.empty(0, SIDE_PADDING) }, BorderLayout.CENTER)
-    }
+        add(resultContainer, BorderLayout.CENTER)    }
 
     // Практика, которую вкладка показывает и которую отправит
     private var practice: PracticeInfo? = null
