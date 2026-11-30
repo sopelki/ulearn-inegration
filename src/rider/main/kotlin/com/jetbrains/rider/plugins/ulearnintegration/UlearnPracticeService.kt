@@ -10,6 +10,9 @@ import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rd.ide.model.ulearnModel
 import com.jetbrains.rd.util.lifetime.LifetimeDefinition
 import com.jetbrains.rider.projectView.solution
+import com.intellij.openapi.fileEditor.FileDocumentManager
+import com.jetbrains.rd.ide.model.SubmitRequest
+import com.jetbrains.rd.ide.model.SubmitResponse
 
 @Service(Service.Level.PROJECT)
 class UlearnPracticeService(private val project: Project) : Disposable {
@@ -32,6 +35,32 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             }
 
             // Возвращаем результат в UI-поток
+            ApplicationManager.getApplication().invokeLater {
+                onResult(response)
+            }
+        }
+    }
+    
+    /**
+     * Отправляет решение на проверку в Ulearn.
+     * courseId и slideId: практика, которую сейчас показывает вкладка (бэкенд сверит её с .ulearn).
+     */
+    fun submitSolution(courseId: String, slideId: String, onResult: (SubmitResponse) -> Unit) {
+        // Несохранённый текст живёт в памяти редактора, а C# читает файл с диска: сначала сохраняем
+        ApplicationManager.getApplication().invokeAndWait {
+            FileDocumentManager.getInstance().saveAllDocuments()
+        }
+
+        val model = project.solution.ulearnModel
+        val lifetime = lifetimeDef.lifetime
+
+        model.submitSolution.start(lifetime, SubmitRequest(courseId, slideId)).result.advise(lifetime) { rdResult ->
+            val response = try {
+                rdResult.unwrap()
+            } catch (e: Throwable) {
+                SubmitResponse(false, e.message ?: "Неизвестная ошибка", null)
+            }
+
             ApplicationManager.getApplication().invokeLater {
                 onResult(response)
             }

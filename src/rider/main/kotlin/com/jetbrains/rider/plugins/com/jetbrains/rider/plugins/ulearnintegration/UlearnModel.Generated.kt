@@ -22,6 +22,7 @@ class UlearnModel private constructor(
     private val _login: RdCall<LoginRequest, LoginResponse>,
     private val _logout: RdCall<Unit, Unit>,
     private val _getPractice: RdCall<PracticeRequest, PracticeResponse>,
+    private val _submitSolution: RdCall<SubmitRequest, SubmitResponse>,
     private val _currentUser: RdProperty<UserInfo?>
 ) : RdExtBase() {
     //companion
@@ -34,6 +35,9 @@ class UlearnModel private constructor(
             serializers.register(LazyCompanionMarshaller(RdId(-8252191941719026313), classLoader, "com.jetbrains.rd.ide.model.LoginResponse"))
             serializers.register(LazyCompanionMarshaller(RdId(18648563943500), classLoader, "com.jetbrains.rd.ide.model.UserInfo"))
             serializers.register(LazyCompanionMarshaller(RdId(-1352383038155647940), classLoader, "com.jetbrains.rd.ide.model.PracticeInfo"))
+            serializers.register(LazyCompanionMarshaller(RdId(-6506040661374780147), classLoader, "com.jetbrains.rd.ide.model.SubmissionInfo"))
+            serializers.register(LazyCompanionMarshaller(RdId(-6506040719832526996), classLoader, "com.jetbrains.rd.ide.model.SubmitResponse"))
+            serializers.register(LazyCompanionMarshaller(RdId(-2590097323055602172), classLoader, "com.jetbrains.rd.ide.model.SubmitRequest"))
             serializers.register(LazyCompanionMarshaller(RdId(-1154032705506742207), classLoader, "com.jetbrains.rd.ide.model.PracticeRequest"))
             serializers.register(LazyCompanionMarshaller(RdId(1118474276763028687), classLoader, "com.jetbrains.rd.ide.model.PracticeResponse"))
         }
@@ -43,7 +47,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = 5358335340757540966L
+        const val serializationHash = 5488890415982688815L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -53,6 +57,7 @@ class UlearnModel private constructor(
     val login: IRdCall<LoginRequest, LoginResponse> get() = _login
     val logout: IRdCall<Unit, Unit> get() = _logout
     val getPractice: IRdCall<PracticeRequest, PracticeResponse> get() = _getPractice
+    val submitSolution: IRdCall<SubmitRequest, SubmitResponse> get() = _submitSolution
     val currentUser: IProperty<UserInfo?> get() = _currentUser
     //methods
     //initializer
@@ -64,6 +69,7 @@ class UlearnModel private constructor(
         bindableChildren.add("login" to _login)
         bindableChildren.add("logout" to _logout)
         bindableChildren.add("getPractice" to _getPractice)
+        bindableChildren.add("submitSolution" to _submitSolution)
         bindableChildren.add("currentUser" to _currentUser)
     }
     
@@ -73,6 +79,7 @@ class UlearnModel private constructor(
         RdCall<LoginRequest, LoginResponse>(LoginRequest, LoginResponse),
         RdCall<Unit, Unit>(FrameworkMarshallers.Void, FrameworkMarshallers.Void),
         RdCall<PracticeRequest, PracticeResponse>(PracticeRequest, PracticeResponse),
+        RdCall<SubmitRequest, SubmitResponse>(SubmitRequest, SubmitResponse),
         RdProperty<UserInfo?>(null, __UserInfoNullableSerializer)
     )
     
@@ -85,6 +92,7 @@ class UlearnModel private constructor(
             print("login = "); _login.print(printer); println()
             print("logout = "); _logout.print(printer); println()
             print("getPractice = "); _getPractice.print(printer); println()
+            print("submitSolution = "); _submitSolution.print(printer); println()
             print("currentUser = "); _currentUser.print(printer); println()
         }
         printer.print(")")
@@ -95,6 +103,7 @@ class UlearnModel private constructor(
             _login.deepClonePolymorphic(),
             _logout.deepClonePolymorphic(),
             _getPractice.deepClonePolymorphic(),
+            _submitSolution.deepClonePolymorphic(),
             _currentUser.deepClonePolymorphic()
         )
     }
@@ -242,8 +251,10 @@ data class LoginResponse (
 data class PracticeInfo (
     val id: String,
     val title: String,
+    val courseId: String,
     val html: String,
-    val hints: Array<String>
+    val hints: Array<String>,
+    val solutionFileName: String?
 ) : IPrintable {
     //companion
     
@@ -255,16 +266,20 @@ data class PracticeInfo (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): PracticeInfo  {
             val id = buffer.readString()
             val title = buffer.readString()
+            val courseId = buffer.readString()
             val html = buffer.readString()
             val hints = buffer.readArray {buffer.readString()}
-            return PracticeInfo(id, title, html, hints)
+            val solutionFileName = buffer.readNullable { buffer.readString() }
+            return PracticeInfo(id, title, courseId, html, hints, solutionFileName)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeInfo)  {
             buffer.writeString(value.id)
             buffer.writeString(value.title)
+            buffer.writeString(value.courseId)
             buffer.writeString(value.html)
             buffer.writeArray(value.hints) { buffer.writeString(it) }
+            buffer.writeNullable(value.solutionFileName) { buffer.writeString(it) }
         }
         
         
@@ -282,8 +297,10 @@ data class PracticeInfo (
         
         if (id != other.id) return false
         if (title != other.title) return false
+        if (courseId != other.courseId) return false
         if (html != other.html) return false
         if (!(hints contentDeepEquals other.hints)) return false
+        if (solutionFileName != other.solutionFileName) return false
         
         return true
     }
@@ -292,8 +309,10 @@ data class PracticeInfo (
         var __r = 0
         __r = __r*31 + id.hashCode()
         __r = __r*31 + title.hashCode()
+        __r = __r*31 + courseId.hashCode()
         __r = __r*31 + html.hashCode()
         __r = __r*31 + hints.contentDeepHashCode()
+        __r = __r*31 + if (solutionFileName != null) solutionFileName.hashCode() else 0
         return __r
     }
     //pretty print
@@ -302,8 +321,10 @@ data class PracticeInfo (
         printer.indent {
             print("id = "); id.print(printer); println()
             print("title = "); title.print(printer); println()
+            print("courseId = "); courseId.print(printer); println()
             print("html = "); html.print(printer); println()
             print("hints = "); hints.print(printer); println()
+            print("solutionFileName = "); solutionFileName.print(printer); println()
         }
         printer.print(")")
     }
@@ -314,7 +335,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:35]
+ * #### Generated from [UlearnIntegrationModel.main.kt:54]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -373,7 +394,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:39]
+ * #### Generated from [UlearnIntegrationModel.main.kt:58]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -434,6 +455,213 @@ data class PracticeResponse (
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
             print("practice = "); practice.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:37]
+ */
+data class SubmissionInfo (
+    val message: String,
+    val score: Int,
+    val waitingForManualChecking: Boolean
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SubmissionInfo> {
+        override val _type: KClass<SubmissionInfo> = SubmissionInfo::class
+        override val id: RdId get() = RdId(-6506040661374780147)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SubmissionInfo  {
+            val message = buffer.readString()
+            val score = buffer.readInt()
+            val waitingForManualChecking = buffer.readBool()
+            return SubmissionInfo(message, score, waitingForManualChecking)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmissionInfo)  {
+            buffer.writeString(value.message)
+            buffer.writeInt(value.score)
+            buffer.writeBool(value.waitingForManualChecking)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SubmissionInfo
+        
+        if (message != other.message) return false
+        if (score != other.score) return false
+        if (waitingForManualChecking != other.waitingForManualChecking) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + message.hashCode()
+        __r = __r*31 + score.hashCode()
+        __r = __r*31 + waitingForManualChecking.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SubmissionInfo (")
+        printer.indent {
+            print("message = "); message.print(printer); println()
+            print("score = "); score.print(printer); println()
+            print("waitingForManualChecking = "); waitingForManualChecking.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:49]
+ */
+data class SubmitRequest (
+    val courseId: String,
+    val slideId: String
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SubmitRequest> {
+        override val _type: KClass<SubmitRequest> = SubmitRequest::class
+        override val id: RdId get() = RdId(-2590097323055602172)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SubmitRequest  {
+            val courseId = buffer.readString()
+            val slideId = buffer.readString()
+            return SubmitRequest(courseId, slideId)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmitRequest)  {
+            buffer.writeString(value.courseId)
+            buffer.writeString(value.slideId)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SubmitRequest
+        
+        if (courseId != other.courseId) return false
+        if (slideId != other.slideId) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + courseId.hashCode()
+        __r = __r*31 + slideId.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SubmitRequest (")
+        printer.indent {
+            print("courseId = "); courseId.print(printer); println()
+            print("slideId = "); slideId.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:43]
+ */
+data class SubmitResponse (
+    val isSuccess: Boolean,
+    val message: String,
+    val submission: SubmissionInfo?
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SubmitResponse> {
+        override val _type: KClass<SubmitResponse> = SubmitResponse::class
+        override val id: RdId get() = RdId(-6506040719832526996)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SubmitResponse  {
+            val isSuccess = buffer.readBool()
+            val message = buffer.readString()
+            val submission = buffer.readNullable { SubmissionInfo.read(ctx, buffer) }
+            return SubmitResponse(isSuccess, message, submission)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmitResponse)  {
+            buffer.writeBool(value.isSuccess)
+            buffer.writeString(value.message)
+            buffer.writeNullable(value.submission) { SubmissionInfo.write(ctx, buffer, it) }
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SubmitResponse
+        
+        if (isSuccess != other.isSuccess) return false
+        if (message != other.message) return false
+        if (submission != other.submission) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + isSuccess.hashCode()
+        __r = __r*31 + message.hashCode()
+        __r = __r*31 + if (submission != null) submission.hashCode() else 0
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SubmitResponse (")
+        printer.indent {
+            print("isSuccess = "); isSuccess.print(printer); println()
+            print("message = "); message.print(printer); println()
+            print("submission = "); submission.print(printer); println()
         }
         printer.print(")")
     }

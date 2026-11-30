@@ -17,6 +17,7 @@ using ReSharperPlugin.UlearnIntegration.Application.ApiClients;
 using ReSharperPlugin.UlearnIntegration.Application.Auth;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
+using ReSharperPlugin.UlearnIntegration.Application.Submission;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 using UlearnApi.Client;
 using Unit = JetBrains.Core.Unit;
@@ -35,13 +36,15 @@ public class UlearnProtocolBinder
     private readonly IShellLocks locks;
     private readonly Lifetime lifetime;
     private readonly PracticeService practiceService;
+    private readonly SubmissionService submissionService;
 
     public UlearnProtocolBinder(
         ISolution solution,
         Lifetime lifetime,
         IShellLocks locks,
         ITokenStorage tokenStorage,
-        IPracticeContextProvider contextProvider)
+        IPracticeContextProvider contextProvider,
+        ISolutionFileProvider solutionFileProvider)
     {
         this.lifetime = lifetime;
         this.locks = locks;
@@ -61,15 +64,39 @@ public class UlearnProtocolBinder
         
         var practiceApiClient = new PracticeApiClient(apiClient, requestAdapter);
         practiceService = new PracticeService(contextProvider, practiceApiClient);
+        
+        var submissionApiClient = new SubmissionApiClient(apiClient);
+        submissionService = new SubmissionService(practiceService, solutionFileProvider, submissionApiClient);
 
         model = solution.GetProtocolSolution().GetUlearnModel();
 
         model.Login.Set((reqLifetime, request) => HandleLoginAsync(request, reqLifetime));
         model.Logout.Set((_, _) => HandleLogoutAsync());
         model.GetPractice.Set((reqLifetime, request) => HandleGetPracticeAsync(request, reqLifetime));
+        model.SubmitSolution.Set((reqLifetime, request) => HandleSubmitAsync(request, reqLifetime));
         
         _ = RestoreSessionAsync();
 
+    }
+
+    private async Task<SubmitResponse> HandleSubmitAsync(SubmitRequest request, Lifetime reqLifetime)
+    {
+        var ct = reqLifetime.ToCancellationToken();
+
+        try
+        {
+            var result = await submissionService.SubmitAsync(request.CourseId, request.SlideId, ct);
+            var info = new SubmissionInfo(result.Message, result.Score, result.WaitingForManualChecking);
+            return new SubmitResponse(true, string.Empty, info);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return new SubmitResponse(false, ex.Message, null);
+        }
     }
 
     private async Task RestoreSessionAsync()
@@ -132,7 +159,7 @@ public class UlearnProtocolBinder
             if (practice == null)
                 return new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null);
 
-            var info = new PracticeInfo(practice.Id, practice.Title, practice.HtmlContent, practice.Hints.ToArray());
+            var info = new PracticeInfo(practice.Id, practice.Title, practice.CourseId, practice.HtmlContent, practice.Hints.ToArray(), practice.SolutionFileName);
             return new PracticeResponse(true, string.Empty, info);
         }
         catch (OperationCanceledException)

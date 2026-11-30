@@ -45,12 +45,14 @@ namespace JetBrains.Rider.Model
     [NotNull] public IRdEndpoint<LoginRequest, LoginResponse> Login => _Login;
     [NotNull] public IRdEndpoint<Unit, Unit> Logout => _Logout;
     [NotNull] public IRdEndpoint<PracticeRequest, PracticeResponse> GetPractice => _GetPractice;
+    [NotNull] public IRdEndpoint<SubmitRequest, SubmitResponse> SubmitSolution => _SubmitSolution;
     [NotNull] public IViewableProperty<UserInfo> CurrentUser => _CurrentUser;
     
     //private fields
     [NotNull] private readonly RdCall<LoginRequest, LoginResponse> _Login;
     [NotNull] private readonly RdCall<Unit, Unit> _Logout;
     [NotNull] private readonly RdCall<PracticeRequest, PracticeResponse> _GetPractice;
+    [NotNull] private readonly RdCall<SubmitRequest, SubmitResponse> _SubmitSolution;
     [NotNull] private readonly RdProperty<UserInfo> _CurrentUser;
     
     //primary constructor
@@ -58,23 +60,27 @@ namespace JetBrains.Rider.Model
       [NotNull] RdCall<LoginRequest, LoginResponse> login,
       [NotNull] RdCall<Unit, Unit> logout,
       [NotNull] RdCall<PracticeRequest, PracticeResponse> getPractice,
+      [NotNull] RdCall<SubmitRequest, SubmitResponse> submitSolution,
       [NotNull] RdProperty<UserInfo> currentUser
     )
     {
       if (login == null) throw new ArgumentNullException("login");
       if (logout == null) throw new ArgumentNullException("logout");
       if (getPractice == null) throw new ArgumentNullException("getPractice");
+      if (submitSolution == null) throw new ArgumentNullException("submitSolution");
       if (currentUser == null) throw new ArgumentNullException("currentUser");
       
       _Login = login;
       _Logout = logout;
       _GetPractice = getPractice;
+      _SubmitSolution = submitSolution;
       _CurrentUser = currentUser;
       _CurrentUser.OptimizeNested = true;
       _CurrentUser.ValueCanBeNull = true;
       BindableChildren.Add(new KeyValuePair<string, object>("login", _Login));
       BindableChildren.Add(new KeyValuePair<string, object>("logout", _Logout));
       BindableChildren.Add(new KeyValuePair<string, object>("getPractice", _GetPractice));
+      BindableChildren.Add(new KeyValuePair<string, object>("submitSolution", _SubmitSolution));
       BindableChildren.Add(new KeyValuePair<string, object>("currentUser", _CurrentUser));
     }
     //secondary constructor
@@ -83,6 +89,7 @@ namespace JetBrains.Rider.Model
       new RdCall<LoginRequest, LoginResponse>(LoginRequest.Read, LoginRequest.Write, LoginResponse.Read, LoginResponse.Write),
       new RdCall<Unit, Unit>(JetBrains.Rd.Impl.Serializers.ReadVoid, JetBrains.Rd.Impl.Serializers.WriteVoid, JetBrains.Rd.Impl.Serializers.ReadVoid, JetBrains.Rd.Impl.Serializers.WriteVoid),
       new RdCall<PracticeRequest, PracticeResponse>(PracticeRequest.Read, PracticeRequest.Write, PracticeResponse.Read, PracticeResponse.Write),
+      new RdCall<SubmitRequest, SubmitResponse>(SubmitRequest.Read, SubmitRequest.Write, SubmitResponse.Read, SubmitResponse.Write),
       new RdProperty<UserInfo>(ReadUserInfoNullable, WriteUserInfoNullable)
     ) {}
     //deconstruct trait
@@ -92,7 +99,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => 5358335340757540966L;
+    protected override long SerializationHash => 5488890415982688815L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -116,6 +123,7 @@ namespace JetBrains.Rider.Model
         printer.Print("login = "); _Login.PrintEx(printer); printer.Println();
         printer.Print("logout = "); _Logout.PrintEx(printer); printer.Println();
         printer.Print("getPractice = "); _GetPractice.PrintEx(printer); printer.Println();
+        printer.Print("submitSolution = "); _SubmitSolution.PrintEx(printer); printer.Println();
         printer.Print("currentUser = "); _CurrentUser.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
@@ -333,36 +341,45 @@ namespace JetBrains.Rider.Model
     //public fields
     [NotNull] public string Id {get; private set;}
     [NotNull] public string Title {get; private set;}
+    [NotNull] public string CourseId {get; private set;}
     [NotNull] public string Html {get; private set;}
     [NotNull] public string[] Hints {get; private set;}
+    [CanBeNull] public string SolutionFileName {get; private set;}
     
     //private fields
     //primary constructor
     public PracticeInfo(
       [NotNull] string id,
       [NotNull] string title,
+      [NotNull] string courseId,
       [NotNull] string html,
-      [NotNull] string[] hints
+      [NotNull] string[] hints,
+      [CanBeNull] string solutionFileName
     )
     {
       if (id == null) throw new ArgumentNullException("id");
       if (title == null) throw new ArgumentNullException("title");
+      if (courseId == null) throw new ArgumentNullException("courseId");
       if (html == null) throw new ArgumentNullException("html");
       if (hints == null) throw new ArgumentNullException("hints");
       
       Id = id;
       Title = title;
+      CourseId = courseId;
       Html = html;
       Hints = hints;
+      SolutionFileName = solutionFileName;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct([NotNull] out string id, [NotNull] out string title, [NotNull] out string html, [NotNull] out string[] hints)
+    public void Deconstruct([NotNull] out string id, [NotNull] out string title, [NotNull] out string courseId, [NotNull] out string html, [NotNull] out string[] hints, [CanBeNull] out string solutionFileName)
     {
       id = Id;
       title = Title;
+      courseId = CourseId;
       html = Html;
       hints = Hints;
+      solutionFileName = SolutionFileName;
     }
     //statics
     
@@ -370,21 +387,27 @@ namespace JetBrains.Rider.Model
     {
       var id = reader.ReadString();
       var title = reader.ReadString();
+      var courseId = reader.ReadString();
       var html = reader.ReadString();
       var hints = ReadStringArray(ctx, reader);
-      var _result = new PracticeInfo(id, title, html, hints);
+      var solutionFileName = ReadStringNullable(ctx, reader);
+      var _result = new PracticeInfo(id, title, courseId, html, hints, solutionFileName);
       return _result;
     };
     public static CtxReadDelegate<string[]> ReadStringArray = JetBrains.Rd.Impl.Serializers.ReadString.Array();
+    public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
     
     public static CtxWriteDelegate<PracticeInfo> Write = (ctx, writer, value) => 
     {
       writer.Write(value.Id);
       writer.Write(value.Title);
+      writer.Write(value.CourseId);
       writer.Write(value.Html);
       WriteStringArray(ctx, writer, value.Hints);
+      WriteStringNullable(ctx, writer, value.SolutionFileName);
     };
     public static  CtxWriteDelegate<string[]> WriteStringArray = JetBrains.Rd.Impl.Serializers.WriteString.Array();
+    public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
     
     //constants
     
@@ -402,7 +425,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return Id == other.Id && Title == other.Title && Html == other.Html && Hints.SequenceEqual(other.Hints);
+      return Id == other.Id && Title == other.Title && CourseId == other.CourseId && Html == other.Html && Hints.SequenceEqual(other.Hints) && Equals(SolutionFileName, other.SolutionFileName);
     }
     //hash code trait
     public override int GetHashCode()
@@ -411,8 +434,10 @@ namespace JetBrains.Rider.Model
         var hash = 0;
         hash = hash * 31 + Id.GetHashCode();
         hash = hash * 31 + Title.GetHashCode();
+        hash = hash * 31 + CourseId.GetHashCode();
         hash = hash * 31 + Html.GetHashCode();
         hash = hash * 31 + Hints.ContentHashCode();
+        hash = hash * 31 + (SolutionFileName != null ? SolutionFileName.GetHashCode() : 0);
         return hash;
       }
     }
@@ -423,8 +448,10 @@ namespace JetBrains.Rider.Model
       using (printer.IndentCookie()) {
         printer.Print("id = "); Id.PrintEx(printer); printer.Println();
         printer.Print("title = "); Title.PrintEx(printer); printer.Println();
+        printer.Print("courseId = "); CourseId.PrintEx(printer); printer.Println();
         printer.Print("html = "); Html.PrintEx(printer); printer.Println();
         printer.Print("hints = "); Hints.PrintEx(printer); printer.Println();
+        printer.Print("solutionFileName = "); SolutionFileName.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -439,7 +466,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:35</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:54</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -522,7 +549,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:39</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:58</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -611,6 +638,304 @@ namespace JetBrains.Rider.Model
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("practice = "); Practice.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:37</p>
+  /// </summary>
+  public sealed class SubmissionInfo : IPrintable, IEquatable<SubmissionInfo>
+  {
+    //fields
+    //public fields
+    [NotNull] public string Message {get; private set;}
+    public int Score {get; private set;}
+    public bool WaitingForManualChecking {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public SubmissionInfo(
+      [NotNull] string message,
+      int score,
+      bool waitingForManualChecking
+    )
+    {
+      if (message == null) throw new ArgumentNullException("message");
+      
+      Message = message;
+      Score = score;
+      WaitingForManualChecking = waitingForManualChecking;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct([NotNull] out string message, out int score, out bool waitingForManualChecking)
+    {
+      message = Message;
+      score = Score;
+      waitingForManualChecking = WaitingForManualChecking;
+    }
+    //statics
+    
+    public static CtxReadDelegate<SubmissionInfo> Read = (ctx, reader) => 
+    {
+      var message = reader.ReadString();
+      var score = reader.ReadInt();
+      var waitingForManualChecking = reader.ReadBool();
+      var _result = new SubmissionInfo(message, score, waitingForManualChecking);
+      return _result;
+    };
+    
+    public static CtxWriteDelegate<SubmissionInfo> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.Message);
+      writer.Write(value.Score);
+      writer.Write(value.WaitingForManualChecking);
+    };
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((SubmissionInfo) obj);
+    }
+    public bool Equals(SubmissionInfo other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return Message == other.Message && Score == other.Score && WaitingForManualChecking == other.WaitingForManualChecking;
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + Score.GetHashCode();
+        hash = hash * 31 + WaitingForManualChecking.GetHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("SubmissionInfo (");
+      using (printer.IndentCookie()) {
+        printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("score = "); Score.PrintEx(printer); printer.Println();
+        printer.Print("waitingForManualChecking = "); WaitingForManualChecking.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:49</p>
+  /// </summary>
+  public sealed class SubmitRequest : IPrintable, IEquatable<SubmitRequest>
+  {
+    //fields
+    //public fields
+    [NotNull] public string CourseId {get; private set;}
+    [NotNull] public string SlideId {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public SubmitRequest(
+      [NotNull] string courseId,
+      [NotNull] string slideId
+    )
+    {
+      if (courseId == null) throw new ArgumentNullException("courseId");
+      if (slideId == null) throw new ArgumentNullException("slideId");
+      
+      CourseId = courseId;
+      SlideId = slideId;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct([NotNull] out string courseId, [NotNull] out string slideId)
+    {
+      courseId = CourseId;
+      slideId = SlideId;
+    }
+    //statics
+    
+    public static CtxReadDelegate<SubmitRequest> Read = (ctx, reader) => 
+    {
+      var courseId = reader.ReadString();
+      var slideId = reader.ReadString();
+      var _result = new SubmitRequest(courseId, slideId);
+      return _result;
+    };
+    
+    public static CtxWriteDelegate<SubmitRequest> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.CourseId);
+      writer.Write(value.SlideId);
+    };
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((SubmitRequest) obj);
+    }
+    public bool Equals(SubmitRequest other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return CourseId == other.CourseId && SlideId == other.SlideId;
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + CourseId.GetHashCode();
+        hash = hash * 31 + SlideId.GetHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("SubmitRequest (");
+      using (printer.IndentCookie()) {
+        printer.Print("courseId = "); CourseId.PrintEx(printer); printer.Println();
+        printer.Print("slideId = "); SlideId.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:43</p>
+  /// </summary>
+  public sealed class SubmitResponse : IPrintable, IEquatable<SubmitResponse>
+  {
+    //fields
+    //public fields
+    public bool IsSuccess {get; private set;}
+    [NotNull] public string Message {get; private set;}
+    [CanBeNull] public SubmissionInfo Submission {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public SubmitResponse(
+      bool isSuccess,
+      [NotNull] string message,
+      [CanBeNull] SubmissionInfo submission
+    )
+    {
+      if (message == null) throw new ArgumentNullException("message");
+      
+      IsSuccess = isSuccess;
+      Message = message;
+      Submission = submission;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out SubmissionInfo submission)
+    {
+      isSuccess = IsSuccess;
+      message = Message;
+      submission = Submission;
+    }
+    //statics
+    
+    public static CtxReadDelegate<SubmitResponse> Read = (ctx, reader) => 
+    {
+      var isSuccess = reader.ReadBool();
+      var message = reader.ReadString();
+      var submission = ReadSubmissionInfoNullable(ctx, reader);
+      var _result = new SubmitResponse(isSuccess, message, submission);
+      return _result;
+    };
+    public static CtxReadDelegate<SubmissionInfo> ReadSubmissionInfoNullable = SubmissionInfo.Read.NullableClass();
+    
+    public static CtxWriteDelegate<SubmitResponse> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.IsSuccess);
+      writer.Write(value.Message);
+      WriteSubmissionInfoNullable(ctx, writer, value.Submission);
+    };
+    public static  CtxWriteDelegate<SubmissionInfo> WriteSubmissionInfoNullable = SubmissionInfo.Write.NullableClass();
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((SubmitResponse) obj);
+    }
+    public bool Equals(SubmitResponse other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Submission, other.Submission);
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + IsSuccess.GetHashCode();
+        hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + (Submission != null ? Submission.GetHashCode() : 0);
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("SubmitResponse (");
+      using (printer.IndentCookie()) {
+        printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
+        printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("submission = "); Submission.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }

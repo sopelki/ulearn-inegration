@@ -25,7 +25,7 @@ public static class RetryPolicy
             {
                 return await action();
             }
-            catch (Exception ex) when (attempt < maxRetries && IsTransient(ex))
+            catch (Exception ex) when (attempt < maxRetries) // && IsTransient(ex))
             {
                 attempt++;
                 var delay = TimeSpan.FromSeconds(Math.Pow(ExponentialStep, attempt - 1) * baseDelaySeconds);

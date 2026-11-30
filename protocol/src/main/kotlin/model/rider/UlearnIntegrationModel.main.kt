@@ -28,8 +28,27 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val PracticeInfo = structdef {
         field("id", string)
         field("title", string)
+        field("courseId", string)
         field("html", string)
         field("hints", array(string))
+        field("solutionFileName", string.nullable)
+    }
+    
+    private val SubmissionInfo = structdef {
+        field("message", string)
+        field("score", int)
+        field("waitingForManualChecking", bool)
+    }
+    
+    private val SubmitResponse = structdef {
+        field("isSuccess", bool)
+        field("message", string)
+        field("submission", SubmissionInfo.nullable)
+    }
+    
+    private val SubmitRequest = structdef {
+        field("courseId", string)
+        field("slideId", string)
     }
     
     private val PracticeRequest = structdef {
@@ -46,6 +65,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         call("login", LoginRequest, LoginResponse)
         call("logout", void, void)
         call("getPractice", PracticeRequest, PracticeResponse)
+        call("submitSolution", SubmitRequest, SubmitResponse)
         property("currentUser", UserInfo.nullable)
     }
 }
