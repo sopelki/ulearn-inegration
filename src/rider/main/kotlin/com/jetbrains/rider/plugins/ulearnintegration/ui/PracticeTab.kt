@@ -40,7 +40,12 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
     override fun createComponent(): JComponent = component
 
-    private val titleLabel = JBLabel().apply { font = JBFont.h3().asBold() }
+    private val titleLabel = JBLabel().apply {
+        font = JBFont.h3().asBold()
+//        border = JBUI.Borders.emptyBottom(5)
+        border = JBUI.Borders.empty(6, 0, 5, 0)
+    }
+
 
     // Пометка «показана сохранённая версия»: появляется, когда обновить не удалось
     private val noteLabel = JBLabel("Не удалось обновить: показана сохранённая версия").apply {

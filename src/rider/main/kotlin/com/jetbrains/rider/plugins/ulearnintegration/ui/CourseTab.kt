@@ -31,7 +31,7 @@ class CoursesTab(private val project: Project) : UlearnTab {
     private val hintLabel =
         JBLabel("Ручная привязка проекта", AllIcons.General.Information, SwingConstants.LEFT).apply {
             foreground = JBColor.GRAY
-            border = JBUI.Borders.empty(8, 4, 4, 0)
+            border = JBUI.Borders.empty(10, 4, 6, 0)
 
         }
 
