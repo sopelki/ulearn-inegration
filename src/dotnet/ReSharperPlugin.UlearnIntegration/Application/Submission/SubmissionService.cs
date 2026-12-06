@@ -13,6 +13,7 @@ public class SubmissionService(
     ISubmissionApiClient submissionApiClient)
 {
     private int isSending;
+    private const string RightAnswer = "RightAnswer";
 
     public async Task<SubmissionResult> SubmitAsync(string expectedCourseId, string expectedSlideId,
         CancellationToken ct = default)
@@ -41,12 +42,23 @@ public class SubmissionService(
 
             var solution = fileProvider.ReadSolutionFile(practice.SolutionFileName);
             var dto = await submissionApiClient.SubmitAsync(practice.CourseId, practice.Id, solution, ct);
-
-            return new SubmissionResult(dto.Message, dto.Score, dto.WaitingForManualChecking);
+            
+            var isRight = ParseVerdict(dto.Result);
+            return new SubmissionResult(dto.Message, dto.Score, dto.WaitingForManualChecking,
+                isRight,
+                isRight == false ? dto.Output : null);
         }
         finally
         {
             Volatile.Write(ref isSending, 0);
         }
+    }
+    
+    private static bool? ParseVerdict(string result)
+    {
+        if (string.IsNullOrWhiteSpace(result))
+            return null;
+
+        return string.Equals(result, RightAnswer, StringComparison.OrdinalIgnoreCase);
     }
 }

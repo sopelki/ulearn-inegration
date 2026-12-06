@@ -99,7 +99,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => 7048908863195728072L;
+    protected override long SerializationHash => -6344397061714505371L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -474,7 +474,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:55</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:57</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -557,7 +557,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:59</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:61</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -669,13 +669,17 @@ namespace JetBrains.Rider.Model
     [NotNull] public string Message {get; private set;}
     public int Score {get; private set;}
     public bool WaitingForManualChecking {get; private set;}
+    [CanBeNull] public bool? IsRightAnswer {get; private set;}
+    [CanBeNull] public string Output {get; private set;}
     
     //private fields
     //primary constructor
     public SubmissionInfo(
       [NotNull] string message,
       int score,
-      bool waitingForManualChecking
+      bool waitingForManualChecking,
+      [CanBeNull] bool? isRightAnswer,
+      [CanBeNull] string output
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -683,14 +687,18 @@ namespace JetBrains.Rider.Model
       Message = message;
       Score = score;
       WaitingForManualChecking = waitingForManualChecking;
+      IsRightAnswer = isRightAnswer;
+      Output = output;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct([NotNull] out string message, out int score, out bool waitingForManualChecking)
+    public void Deconstruct([NotNull] out string message, out int score, out bool waitingForManualChecking, [CanBeNull] out bool? isRightAnswer, [CanBeNull] out string output)
     {
       message = Message;
       score = Score;
       waitingForManualChecking = WaitingForManualChecking;
+      isRightAnswer = IsRightAnswer;
+      output = Output;
     }
     //statics
     
@@ -699,16 +707,24 @@ namespace JetBrains.Rider.Model
       var message = reader.ReadString();
       var score = reader.ReadInt();
       var waitingForManualChecking = reader.ReadBool();
-      var _result = new SubmissionInfo(message, score, waitingForManualChecking);
+      var isRightAnswer = ReadBoolNullable(ctx, reader);
+      var output = ReadStringNullable(ctx, reader);
+      var _result = new SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output);
       return _result;
     };
+    public static CtxReadDelegate<bool?> ReadBoolNullable = JetBrains.Rd.Impl.Serializers.ReadBool.NullableStruct();
+    public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
     
     public static CtxWriteDelegate<SubmissionInfo> Write = (ctx, writer, value) => 
     {
       writer.Write(value.Message);
       writer.Write(value.Score);
       writer.Write(value.WaitingForManualChecking);
+      WriteBoolNullable(ctx, writer, value.IsRightAnswer);
+      WriteStringNullable(ctx, writer, value.Output);
     };
+    public static  CtxWriteDelegate<bool?> WriteBoolNullable = JetBrains.Rd.Impl.Serializers.WriteBool.NullableStruct();
+    public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
     
     //constants
     
@@ -726,7 +742,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return Message == other.Message && Score == other.Score && WaitingForManualChecking == other.WaitingForManualChecking;
+      return Message == other.Message && Score == other.Score && WaitingForManualChecking == other.WaitingForManualChecking && Equals(IsRightAnswer, other.IsRightAnswer) && Equals(Output, other.Output);
     }
     //hash code trait
     public override int GetHashCode()
@@ -736,6 +752,8 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + Message.GetHashCode();
         hash = hash * 31 + Score.GetHashCode();
         hash = hash * 31 + WaitingForManualChecking.GetHashCode();
+        hash = hash * 31 + (IsRightAnswer != null ? IsRightAnswer.GetHashCode() : 0);
+        hash = hash * 31 + (Output != null ? Output.GetHashCode() : 0);
         return hash;
       }
     }
@@ -747,6 +765,8 @@ namespace JetBrains.Rider.Model
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("score = "); Score.PrintEx(printer); printer.Println();
         printer.Print("waitingForManualChecking = "); WaitingForManualChecking.PrintEx(printer); printer.Println();
+        printer.Print("isRightAnswer = "); IsRightAnswer.PrintEx(printer); printer.Println();
+        printer.Print("output = "); Output.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -761,7 +781,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:50</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:52</p>
   /// </summary>
   public sealed class SubmitRequest : IPrintable, IEquatable<SubmitRequest>
   {
@@ -855,7 +875,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:44</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:46</p>
   /// </summary>
   public sealed class SubmitResponse : IPrintable, IEquatable<SubmitResponse>
   {

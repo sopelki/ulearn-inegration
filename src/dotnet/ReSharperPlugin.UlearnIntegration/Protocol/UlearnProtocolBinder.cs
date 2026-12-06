@@ -136,7 +136,8 @@ public class UlearnProtocolBinder
         try
         {
             var result = await submissionService.SubmitAsync(request.CourseId, request.SlideId, ct);
-            var info = new SubmissionInfo(result.Message, result.Score, result.WaitingForManualChecking);
+            var info = new SubmissionInfo(result.Message, result.Score, result.WaitingForManualChecking,
+                result.IsRightAnswer, result.Output);
             return new SubmitResponse(true, "", info);
         }
         catch (OperationCanceledException)

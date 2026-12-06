@@ -47,7 +47,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = 7048908863195728072L
+        const val serializationHash = -6344397061714505371L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -341,7 +341,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:55]
+ * #### Generated from [UlearnIntegrationModel.main.kt:57]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -400,7 +400,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:59]
+ * #### Generated from [UlearnIntegrationModel.main.kt:61]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -476,7 +476,9 @@ data class PracticeResponse (
 data class SubmissionInfo (
     val message: String,
     val score: Int,
-    val waitingForManualChecking: Boolean
+    val waitingForManualChecking: Boolean,
+    val isRightAnswer: Boolean?,
+    val output: String?
 ) : IPrintable {
     //companion
     
@@ -489,13 +491,17 @@ data class SubmissionInfo (
             val message = buffer.readString()
             val score = buffer.readInt()
             val waitingForManualChecking = buffer.readBool()
-            return SubmissionInfo(message, score, waitingForManualChecking)
+            val isRightAnswer = buffer.readNullable { buffer.readBool() }
+            val output = buffer.readNullable { buffer.readString() }
+            return SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmissionInfo)  {
             buffer.writeString(value.message)
             buffer.writeInt(value.score)
             buffer.writeBool(value.waitingForManualChecking)
+            buffer.writeNullable(value.isRightAnswer) { buffer.writeBool(it) }
+            buffer.writeNullable(value.output) { buffer.writeString(it) }
         }
         
         
@@ -514,6 +520,8 @@ data class SubmissionInfo (
         if (message != other.message) return false
         if (score != other.score) return false
         if (waitingForManualChecking != other.waitingForManualChecking) return false
+        if (isRightAnswer != other.isRightAnswer) return false
+        if (output != other.output) return false
         
         return true
     }
@@ -523,6 +531,8 @@ data class SubmissionInfo (
         __r = __r*31 + message.hashCode()
         __r = __r*31 + score.hashCode()
         __r = __r*31 + waitingForManualChecking.hashCode()
+        __r = __r*31 + if (isRightAnswer != null) isRightAnswer.hashCode() else 0
+        __r = __r*31 + if (output != null) output.hashCode() else 0
         return __r
     }
     //pretty print
@@ -532,6 +542,8 @@ data class SubmissionInfo (
             print("message = "); message.print(printer); println()
             print("score = "); score.print(printer); println()
             print("waitingForManualChecking = "); waitingForManualChecking.print(printer); println()
+            print("isRightAnswer = "); isRightAnswer.print(printer); println()
+            print("output = "); output.print(printer); println()
         }
         printer.print(")")
     }
@@ -542,7 +554,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:50]
+ * #### Generated from [UlearnIntegrationModel.main.kt:52]
  */
 data class SubmitRequest (
     val courseId: String,
@@ -607,7 +619,7 @@ data class SubmitRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:44]
+ * #### Generated from [UlearnIntegrationModel.main.kt:46]
  */
 data class SubmitResponse (
     val isSuccess: Boolean,

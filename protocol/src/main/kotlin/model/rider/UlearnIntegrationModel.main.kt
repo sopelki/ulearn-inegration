@@ -39,6 +39,8 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("message", string)
         field("score", int)
         field("waitingForManualChecking", bool)
+        field("isRightAnswer", bool.nullable)
+        field("output", string.nullable)
     }
     
     private val SubmitResponse = structdef {

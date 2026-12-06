@@ -6,6 +6,7 @@ import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
+import com.intellij.ui.components.JBScrollPane
 import com.intellij.ui.components.JBTextArea
 import com.intellij.ui.dsl.builder.BottomGap
 import com.intellij.ui.dsl.builder.panel
@@ -16,6 +17,8 @@ import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.SubmitResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
+import java.awt.Color
+import java.awt.Font
 import java.awt.event.HierarchyEvent
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -31,26 +34,35 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private val titleLabel = JBLabel().apply { font = JBFont.h3().asBold() }
     private val fileLabel = JBLabel().apply { foreground = JBColor.GRAY }
     private val submitButton = JButton("Отправить решение").apply { isEnabled = false }
-    private val statusLabel = JBLabel().apply {
-        iconTextGap = JBUI.scale(8)
-    }
 
+    // Рядом с кнопкой: итоговые баллы, показываются всегда
+    private val statusLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
+
+    // Под кнопкой: «Отправка…», верно / неверно / ошибка
+    private val verdictLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
+
+    // Вывод тестов: моноширинный шрифт, чтобы отступы не ехали
     private val resultArea = JBTextArea().apply {
         isEditable = false
         isFocusable = false
-        isVisible = false
         lineWrap = true
         wrapStyleWord = true
+        font = Font(Font.MONOSPACED, Font.PLAIN, UIUtil.getLabelFont().size)
         background = JBColor.lazy { ColorUtil.mix(UIUtil.getPanelBackground(), UIUtil.getLabelForeground(), 0.03) }
         border = JBUI.Borders.empty(8)
     }
 
-    private val resultContainer: JComponent = JPanel(BorderLayout()).apply {
-        isOpaque = false
-        border = JBUI.Borders.empty(0, SIDE_PADDING)
-        add(resultArea, BorderLayout.NORTH)
+    // Вывод может быть длинным, поэтому он в прокрутке; пока текста нет, прячем
+    private val resultScroll = JBScrollPane(resultArea).apply {
+        border = JBUI.Borders.empty()
+        isVisible = false
     }
 
+    private val resultContainer: JComponent = JPanel(BorderLayout()).apply {
+        isOpaque = false
+        border = JBUI.Borders.empty(0, SIDE_PADDING, 8, SIDE_PADDING)
+        add(resultScroll, BorderLayout.CENTER)
+    }
 
     private val header: JComponent = panel {
         row { cell(titleLabel) }
@@ -59,6 +71,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
             cell(submitButton)
             cell(statusLabel)
         }.bottomGap(BottomGap.SMALL)
+        row { cell(verdictLabel) }
     }.apply { border = JBUI.Borders.empty(6, SIDE_PADDING, 16, SIDE_PADDING) }
 
     private val component: JComponent = JPanel(BorderLayout()).apply {
@@ -70,6 +83,13 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private var practice: PracticeInfo? = null
     private var busy = false
     private var requestId = 0
+
+    // Баллы из ответов сервера на отправку (накопленный итог за слайд). Хранятся, пока открыта IDE.
+    private data class Progress(val score: Int, val waitingForReview: Boolean)
+
+    private val progressBySlide = HashMap<String, Progress>()
+
+    private fun key(info: PracticeInfo) = "${info.courseId}/${info.id}"
 
     init {
         submitButton.addActionListener { submit() }
@@ -103,6 +123,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
         practice = null
         titleLabel.text = ""
         fileLabel.text = text
+        statusLabel.text = ""
         updateButton()
     }
 
@@ -114,6 +135,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
         fileLabel.text = info.solutionFileName
             ?.let { "Будет отправлен файл: $it" }
             ?: "Не удалось определить файл для отправки: на слайде нет задачи"
+        showScore(info)
         updateButton()
     }
 
@@ -126,53 +148,82 @@ class SubmitTab(private val project: Project) : UlearnTab {
         busy = true
         updateButton()
         clearResult()
-        statusLabel.icon = AnimatedIcon.Default.INSTANCE
-        statusLabel.text = "Отправка…"
+        verdictLabel.icon = AnimatedIcon.Default.INSTANCE
+        verdictLabel.foreground = UIUtil.getLabelForeground()
+        verdictLabel.text = "Отправка…"
 
         UlearnPracticeService.getInstance(project).submitSolution(current.courseId, current.id) { response ->
             busy = false
             updateButton()
-            showResult(response, current.maxScore)
+            showResult(response, current)
         }
     }
 
-    private fun showResult(response: SubmitResponse, maxScore: Int) {
+    private fun showResult(response: SubmitResponse, info: PracticeInfo) {
         val submission = response.submission
         when {
-            !response.isSuccess -> showStatus(
-                error = true, status = "Не удалось отправить решение", details = response.message
-            )
+            // Баллы при ошибке не трогаем: остаётся то, что было известно раньше
+            !response.isSuccess -> showVerdict(Verdict.ERROR, "Не удалось отправить решение", response.message)
 
-            submission == null -> showStatus(
-                error = true, status = "Сервер не вернул результат", details = ""
-            )
+            submission == null -> showVerdict(Verdict.ERROR, "Сервер не вернул результат", "")
 
             else -> {
-                val score = formatScore(submission.score, maxScore)
-                val waiting = if (submission.waitingForManualChecking) " · ждёт проверки преподавателем" else ""
-                showStatus(error = false, status = "Баллы: $score$waiting", details = submission.message)
+                progressBySlide[key(info)] = Progress(submission.score, submission.waitingForManualChecking)
+                showScore(info)
+
+                when (submission.isRightAnswer) {
+                    true -> showVerdict(Verdict.RIGHT, "Решение верное", "")
+
+                    // Тесты показываем только при неверном решении
+                    false -> showVerdict(
+                        Verdict.WRONG, "Решение неверное",
+                        submission.output?.takeIf { it.isNotBlank() } ?: "Результаты тестов не найдены"
+                    )
+
+                    null -> showVerdict(Verdict.NEUTRAL, "Результат тестов неизвестен", submission.message)
+                }
             }
         }
+    }
+
+    /** Итоговые баллы показываются всегда и не зависят от вердикта последней отправки. */
+    private fun showScore(info: PracticeInfo) {
+        val progress = progressBySlide[key(info)]
+        val waiting = if (progress?.waitingForReview == true) " · ждёт проверки преподавателем" else ""
+        statusLabel.text = "Итоговые баллы: ${formatScore(progress?.score ?: 0, info.maxScore)}$waiting"
+    }
+
+    /** Строка под кнопкой: верно / неверно и вывод тестов. */
+    private fun showVerdict(verdict: Verdict, text: String, details: String) {
+        verdictLabel.icon = when (verdict) {
+            Verdict.RIGHT -> null   // у верного решения зелёный символ в тексте
+            Verdict.WRONG, Verdict.ERROR -> AllIcons.General.Error
+            Verdict.NEUTRAL -> AllIcons.General.Information
+        }
+        verdictLabel.foreground = when (verdict) {
+            Verdict.RIGHT -> SUCCESS_COLOR
+            Verdict.WRONG, Verdict.ERROR -> JBColor.RED
+            Verdict.NEUTRAL -> UIUtil.getLabelForeground()
+        }
+        verdictLabel.text = when (verdict) {
+            Verdict.RIGHT -> "✔ $text"
+            else -> text
+        }
+        setResultText(details)
     }
 
     private fun setResultText(text: String) {
         resultArea.text = text
         resultArea.caretPosition = 0
-        resultArea.isVisible = text.isNotEmpty()
+        resultScroll.isVisible = text.isNotEmpty()
         resultContainer.revalidate()
         resultContainer.repaint()
     }
 
-    private fun showStatus(error: Boolean, status: String, details: String) {
-        statusLabel.icon = if (error) AllIcons.General.Error else AllIcons.General.Information
-        statusLabel.foreground = if (error) JBColor.RED else UIUtil.getLabelForeground()
-        statusLabel.text = status
-        setResultText(details)
-    }
-
+    /** Сбрасывает вердикт и вывод тестов. Баллы не трогает: они показываются всегда. */
     private fun clearResult() {
-        statusLabel.icon = null
-        statusLabel.text = ""
+        verdictLabel.icon = null
+        verdictLabel.text = ""
         setResultText("")
     }
 
@@ -180,7 +231,12 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private fun formatScore(score: Int, maxScore: Int): String =
         if (maxScore > 0) "$score/$maxScore" else "$score"
 
+    private enum class Verdict { RIGHT, WRONG, ERROR, NEUTRAL }
+
     private companion object {
         const val SIDE_PADDING = 16
+
+        // Зелёный, читаемый и в светлой, и в тёмной теме
+        val SUCCESS_COLOR = JBColor(Color(0x2E7D32), Color(0x6AAB73))
     }
 }
