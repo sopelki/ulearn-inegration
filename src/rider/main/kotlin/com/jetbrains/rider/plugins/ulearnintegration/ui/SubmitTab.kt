@@ -61,7 +61,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private val resultContainer: JComponent = JPanel(BorderLayout()).apply {
         isOpaque = false
         border = JBUI.Borders.empty(0, SIDE_PADDING, 8, SIDE_PADDING)
-        add(resultScroll, BorderLayout.CENTER)
+        add(resultScroll, BorderLayout.NORTH)
     }
 
     private val header: JComponent = panel {
