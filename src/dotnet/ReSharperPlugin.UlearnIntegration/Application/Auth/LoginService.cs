@@ -13,6 +13,6 @@ public class LoginService(IAuthApiClient authApiClient, ITokenStorage tokenStora
         await tokenStorage.SaveTokenAsync(token, ct);
 
         var accountInfo = await authApiClient.GetAccountInfoAsync(ct);
-        return new UserProfile(accountInfo.Id, accountInfo.Login, accountInfo.Name);
+        return new UserProfile(accountInfo.Id, accountInfo.Login, accountInfo.Name, accountInfo.AvatarUrl);
     }
 }

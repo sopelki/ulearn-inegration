@@ -126,7 +126,7 @@ public class UlearnProtocolBinder
         try
         {
             var userProfile = await loginService.ExecuteAsync(request.Login, request.Password, ct);
-            var userInfo = new UserInfo(userProfile.Id, userProfile.Name, userProfile.Login);
+            var userInfo = new UserInfo(userProfile.Id, userProfile.Name, userProfile.AvatarUrl);
             locks.ExecuteOrQueue(lifetime, "Ulearn.SetUser", () => { model.CurrentUser.Value = userInfo; });
 
             return new LoginResponse(true, "Успешный вход");
@@ -204,8 +204,8 @@ public class UlearnProtocolBinder
             if (string.IsNullOrEmpty(token)) return;
 
             var accountInfo = await authApiClient.GetAccountInfoAsync(CancellationToken.None);
-            var userProfile = new UserProfile(accountInfo.Id, accountInfo.Login, accountInfo.Name);
-            var userInfo = new UserInfo(userProfile.Id, userProfile.Name, userProfile.Login);
+            var userProfile = new UserProfile(accountInfo.Id, accountInfo.Login, accountInfo.Name, accountInfo.AvatarUrl);
+            var userInfo = new UserInfo(userProfile.Id, userProfile.Name, userProfile.AvatarUrl);
             locks.ExecuteOrQueue(lifetime, "Ulearn.SetUser", () => { model.CurrentUser.Value = userInfo; });
         }
         catch (ApiException ex) when (ex.ResponseStatusCode == 401)
