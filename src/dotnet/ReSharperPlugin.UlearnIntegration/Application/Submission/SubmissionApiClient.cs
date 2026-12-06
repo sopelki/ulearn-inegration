@@ -23,12 +23,15 @@ public class SubmissionApiClient(ApiClient apiClient) : ISubmissionApiClient
                 .PostAsync(new RunSolutionParameters { Solution = solution },
                     requestConfiguration => { requestConfiguration.QueryParameters.Language = 1; },
                     ct);
+            
             if (response == null)
                 throw new InvalidOperationException("Сервер Ulearn не вернул результат проверки.");
+            
+            var checking = response.Submission?.AutomaticChecking;
 
             var score = response.Score;
             return new SubmissionDto(response.Message ?? "", score ?? 0,
-                response.WaitingForManualChecking == true);
+                response.WaitingForManualChecking == true, checking?.Result, checking?.Output);
         }
         catch (ApiException ex) when (ex.ResponseStatusCode == 401)
         {

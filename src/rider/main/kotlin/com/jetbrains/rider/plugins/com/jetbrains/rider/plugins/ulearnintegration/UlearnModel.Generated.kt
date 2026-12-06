@@ -47,7 +47,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = 7048908863195728072L
+        const val serializationHash = 6924704624100326344L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -255,7 +255,8 @@ data class PracticeInfo (
     val html: String,
     val hints: Array<String>,
     val solutionFileName: String?,
-    val maxScore: Int
+    val maxScore: Int,
+    val score: Int
 ) : IPrintable {
     //companion
     
@@ -272,7 +273,8 @@ data class PracticeInfo (
             val hints = buffer.readArray {buffer.readString()}
             val solutionFileName = buffer.readNullable { buffer.readString() }
             val maxScore = buffer.readInt()
-            return PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore)
+            val score = buffer.readInt()
+            return PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore, score)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeInfo)  {
@@ -283,6 +285,7 @@ data class PracticeInfo (
             buffer.writeArray(value.hints) { buffer.writeString(it) }
             buffer.writeNullable(value.solutionFileName) { buffer.writeString(it) }
             buffer.writeInt(value.maxScore)
+            buffer.writeInt(value.score)
         }
         
         
@@ -305,6 +308,7 @@ data class PracticeInfo (
         if (!(hints contentDeepEquals other.hints)) return false
         if (solutionFileName != other.solutionFileName) return false
         if (maxScore != other.maxScore) return false
+        if (score != other.score) return false
         
         return true
     }
@@ -318,6 +322,7 @@ data class PracticeInfo (
         __r = __r*31 + hints.contentDeepHashCode()
         __r = __r*31 + if (solutionFileName != null) solutionFileName.hashCode() else 0
         __r = __r*31 + maxScore.hashCode()
+        __r = __r*31 + score.hashCode()
         return __r
     }
     //pretty print
@@ -331,6 +336,7 @@ data class PracticeInfo (
             print("hints = "); hints.print(printer); println()
             print("solutionFileName = "); solutionFileName.print(printer); println()
             print("maxScore = "); maxScore.print(printer); println()
+            print("score = "); score.print(printer); println()
         }
         printer.print(")")
     }
@@ -341,7 +347,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:55]
+ * #### Generated from [UlearnIntegrationModel.main.kt:58]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -400,7 +406,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:59]
+ * #### Generated from [UlearnIntegrationModel.main.kt:62]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -471,12 +477,14 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:38]
+ * #### Generated from [UlearnIntegrationModel.main.kt:39]
  */
 data class SubmissionInfo (
     val message: String,
     val score: Int,
-    val waitingForManualChecking: Boolean
+    val waitingForManualChecking: Boolean,
+    val isRightAnswer: Boolean?,
+    val output: String?
 ) : IPrintable {
     //companion
     
@@ -489,13 +497,17 @@ data class SubmissionInfo (
             val message = buffer.readString()
             val score = buffer.readInt()
             val waitingForManualChecking = buffer.readBool()
-            return SubmissionInfo(message, score, waitingForManualChecking)
+            val isRightAnswer = buffer.readNullable { buffer.readBool() }
+            val output = buffer.readNullable { buffer.readString() }
+            return SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmissionInfo)  {
             buffer.writeString(value.message)
             buffer.writeInt(value.score)
             buffer.writeBool(value.waitingForManualChecking)
+            buffer.writeNullable(value.isRightAnswer) { buffer.writeBool(it) }
+            buffer.writeNullable(value.output) { buffer.writeString(it) }
         }
         
         
@@ -514,6 +526,8 @@ data class SubmissionInfo (
         if (message != other.message) return false
         if (score != other.score) return false
         if (waitingForManualChecking != other.waitingForManualChecking) return false
+        if (isRightAnswer != other.isRightAnswer) return false
+        if (output != other.output) return false
         
         return true
     }
@@ -523,6 +537,8 @@ data class SubmissionInfo (
         __r = __r*31 + message.hashCode()
         __r = __r*31 + score.hashCode()
         __r = __r*31 + waitingForManualChecking.hashCode()
+        __r = __r*31 + if (isRightAnswer != null) isRightAnswer.hashCode() else 0
+        __r = __r*31 + if (output != null) output.hashCode() else 0
         return __r
     }
     //pretty print
@@ -532,6 +548,8 @@ data class SubmissionInfo (
             print("message = "); message.print(printer); println()
             print("score = "); score.print(printer); println()
             print("waitingForManualChecking = "); waitingForManualChecking.print(printer); println()
+            print("isRightAnswer = "); isRightAnswer.print(printer); println()
+            print("output = "); output.print(printer); println()
         }
         printer.print(")")
     }
@@ -542,7 +560,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:50]
+ * #### Generated from [UlearnIntegrationModel.main.kt:53]
  */
 data class SubmitRequest (
     val courseId: String,
@@ -607,7 +625,7 @@ data class SubmitRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:44]
+ * #### Generated from [UlearnIntegrationModel.main.kt:47]
  */
 data class SubmitResponse (
     val isSuccess: Boolean,
