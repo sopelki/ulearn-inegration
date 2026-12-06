@@ -189,8 +189,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
     /** Итоговые баллы показываются всегда и не зависят от вердикта последней отправки. */
     private fun showScore(info: PracticeInfo) {
         val progress = progressBySlide[key(info)]
-        val waiting = if (progress?.waitingForReview == true) " · ждёт проверки преподавателем" else ""
-        statusLabel.text = "Итоговые баллы: ${formatScore(progress?.score ?: 0, info.maxScore)}$waiting"
+        val score = progress?.score ?: info.score
+        statusLabel.text = "Итоговые баллы: ${formatScore(score, info.maxScore)}"
     }
 
     /** Строка под кнопкой: верно / неверно и вывод тестов. */

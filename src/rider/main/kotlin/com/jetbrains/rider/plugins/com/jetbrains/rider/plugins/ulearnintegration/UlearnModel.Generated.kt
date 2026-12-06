@@ -47,7 +47,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = -6344397061714505371L
+        const val serializationHash = 6924704624100326344L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -255,7 +255,8 @@ data class PracticeInfo (
     val html: String,
     val hints: Array<String>,
     val solutionFileName: String?,
-    val maxScore: Int
+    val maxScore: Int,
+    val score: Int
 ) : IPrintable {
     //companion
     
@@ -272,7 +273,8 @@ data class PracticeInfo (
             val hints = buffer.readArray {buffer.readString()}
             val solutionFileName = buffer.readNullable { buffer.readString() }
             val maxScore = buffer.readInt()
-            return PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore)
+            val score = buffer.readInt()
+            return PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore, score)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeInfo)  {
@@ -283,6 +285,7 @@ data class PracticeInfo (
             buffer.writeArray(value.hints) { buffer.writeString(it) }
             buffer.writeNullable(value.solutionFileName) { buffer.writeString(it) }
             buffer.writeInt(value.maxScore)
+            buffer.writeInt(value.score)
         }
         
         
@@ -305,6 +308,7 @@ data class PracticeInfo (
         if (!(hints contentDeepEquals other.hints)) return false
         if (solutionFileName != other.solutionFileName) return false
         if (maxScore != other.maxScore) return false
+        if (score != other.score) return false
         
         return true
     }
@@ -318,6 +322,7 @@ data class PracticeInfo (
         __r = __r*31 + hints.contentDeepHashCode()
         __r = __r*31 + if (solutionFileName != null) solutionFileName.hashCode() else 0
         __r = __r*31 + maxScore.hashCode()
+        __r = __r*31 + score.hashCode()
         return __r
     }
     //pretty print
@@ -331,6 +336,7 @@ data class PracticeInfo (
             print("hints = "); hints.print(printer); println()
             print("solutionFileName = "); solutionFileName.print(printer); println()
             print("maxScore = "); maxScore.print(printer); println()
+            print("score = "); score.print(printer); println()
         }
         printer.print(")")
     }
@@ -341,7 +347,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:57]
+ * #### Generated from [UlearnIntegrationModel.main.kt:58]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -400,7 +406,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:61]
+ * #### Generated from [UlearnIntegrationModel.main.kt:62]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -471,7 +477,7 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:38]
+ * #### Generated from [UlearnIntegrationModel.main.kt:39]
  */
 data class SubmissionInfo (
     val message: String,
@@ -554,7 +560,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:52]
+ * #### Generated from [UlearnIntegrationModel.main.kt:53]
  */
 data class SubmitRequest (
     val courseId: String,
@@ -619,7 +625,7 @@ data class SubmitRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:46]
+ * #### Generated from [UlearnIntegrationModel.main.kt:47]
  */
 data class SubmitResponse (
     val isSuccess: Boolean,

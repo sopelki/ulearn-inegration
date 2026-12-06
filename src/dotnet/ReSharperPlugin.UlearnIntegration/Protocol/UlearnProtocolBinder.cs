@@ -51,7 +51,8 @@ public class UlearnProtocolBinder
         loginService = new LoginService(authApiClient, tokenStorage);
 
         var practiceApiClient = new PracticeApiClient(apiClient, requestAdapter);
-        practiceService = new PracticeService(contextProvider, practiceApiClient);
+        var progressApiClient = new UserProgressApiClient(apiClient, requestAdapter);
+        practiceService = new PracticeService(contextProvider, practiceApiClient, progressApiClient);
 
         var submissionApiClient = new SubmissionApiClient(apiClient);
         submissionService = new SubmissionService(practiceService, solutionFileProvider, submissionApiClient);
@@ -90,8 +91,15 @@ public class UlearnProtocolBinder
             if (practice == null)
                 return new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null);
 
-            var info = new PracticeInfo(practice.Id, practice.Title, practice.CourseId, practice.HtmlContent,
-                [.. practice.Hints], practice.SolutionFileName, practice.MaxScore);
+            var info = new PracticeInfo(
+                practice.Id,
+                practice.Title,
+                practice.CourseId,
+                practice.HtmlContent,
+                [.. practice.Hints],
+                practice.SolutionFileName,
+                practice.MaxScore,
+                practice.Score);
             return new PracticeResponse(true, "", info);
         }
         catch (OperationCanceledException)
