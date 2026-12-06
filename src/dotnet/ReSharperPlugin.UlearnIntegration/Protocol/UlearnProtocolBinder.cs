@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
@@ -14,6 +15,7 @@ using Microsoft.Kiota.Abstractions.Authentication;
 using Microsoft.Kiota.Http.HttpClientLibrary;
 using ReSharperPlugin.UlearnIntegration.Application.ApiClients;
 using ReSharperPlugin.UlearnIntegration.Application.Auth;
+using ReSharperPlugin.UlearnIntegration.Application.Comments;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Application.Submission;
@@ -57,12 +59,16 @@ public class UlearnProtocolBinder
         var submissionApiClient = new SubmissionApiClient(apiClient);
         submissionService = new SubmissionService(practiceService, solutionFileProvider, submissionApiClient);
 
+        var commentsApiClient = new CommentsApiClient(apiClient);
+        commentsService = new CommentsService(contextProvider, commentsApiClient);
+
         model = solution.GetProtocolSolution().GetUlearnModel();
 
         model.Login.Set((reqLifetime, request) => HandleLoginAsync(request, reqLifetime));
         model.Logout.Set((_, _) => HandleLogoutAsync());
         model.GetPractice.Set((reqLifetime, request) => HandleGetPracticeAsync(request, reqLifetime));
         model.SubmitSolution.Set((reqLifetime, request) => HandleSubmitAsync(request, reqLifetime));
+        model.GetComments.Set((reqLifetime, request) => HandleGetCommentsAsync(request, reqLifetime));
 
         _ = RestoreSessionAsync();
     }
@@ -70,6 +76,7 @@ public class UlearnProtocolBinder
     private const string UserAgent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
     private readonly IAuthApiClient authApiClient;
+    private readonly CommentsService commentsService;
     private readonly Lifetime lifetime;
     private readonly IShellLocks locks;
     private readonly LoginService loginService;
@@ -157,6 +164,37 @@ public class UlearnProtocolBinder
             return new SubmitResponse(false, ex.Message, null);
         }
     }
+
+    private async Task<SlideCommentsResponse> HandleGetCommentsAsync(SlideCommentsRequest request, Lifetime reqLifetime)
+    {
+        var ct = reqLifetime.ToCancellationToken();
+
+        try
+        {
+            var page = await commentsService.GetCommentsAsync(request.Offset, request.Count, ct);
+            if (page == null)
+                return new SlideCommentsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", [], 0);
+
+            var comments = page.Comments.Select(c => new SlideCommentInfo(
+                c.Id, c.AuthorName, c.Html, FormatTime(c.PublishTime), c.LikesCount, c.IsPinned,
+                [.. c.Replies.Select(r => new SlideCommentReplyInfo(
+                    r.Id, r.AuthorName, r.Html, FormatTime(r.PublishTime), r.LikesCount))]));
+
+            return new SlideCommentsResponse(true, "", [.. comments], page.TotalCount);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception ex)
+        {
+            return new SlideCommentsResponse(false, ex.Message, [], 0);
+        }
+    }
+
+    // Сервер присылает время без часового пояса; показываем его как есть.
+    private static string FormatTime(DateTimeOffset? time) =>
+        time?.ToString("dd.MM.yyyy HH:mm") ?? "";
 
     private async Task RestoreSessionAsync()
     {

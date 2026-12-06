@@ -64,6 +64,27 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         }
     }
 
+    /**
+     * Комментарии под практикой, выбранной в этом solution (файл .ulearn).
+     * offset и count считают только комментарии верхнего уровня: ответы приходят внутри них.
+     */
+    fun loadComments(offset: Int, count: Int, onResult: (SlideCommentsResponse) -> Unit) {
+        val model = project.solution.ulearnModel
+        val lifetime = lifetimeDef.lifetime
+
+        model.getComments.start(lifetime, SlideCommentsRequest(offset, count)).result.advise(lifetime) { rdResult ->
+            val response = try {
+                rdResult.unwrap()
+            } catch (e: Throwable) {
+                SlideCommentsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), 0)
+            }
+
+            ApplicationManager.getApplication().invokeLater {
+                onResult(response)
+            }
+        }
+    }
+
 
     override fun dispose() {
         lifetimeDef.terminate()

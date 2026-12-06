@@ -65,11 +65,44 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("practice", PracticeInfo.nullable)
     }
 
+    // Комментарии под слайдом. Ответ на комментарий - отдельная структура без вложенных ответов
+    // (на Ulearn всего два уровня).
+    private val SlideCommentReplyInfo = structdef {
+        field("id", int)
+        field("authorName", string)
+        field("html", string)
+        field("publishTime", string)   // уже отформатировано на бэкенде, "" если неизвестно
+        field("likesCount", int)
+    }
+
+    private val SlideCommentInfo = structdef {
+        field("id", int)
+        field("authorName", string)
+        field("html", string)
+        field("publishTime", string)
+        field("likesCount", int)
+        field("isPinned", bool)
+        field("replies", array(SlideCommentReplyInfo))
+    }
+
+    private val SlideCommentsRequest = structdef {
+        field("offset", int)
+        field("count", int)
+    }
+
+    private val SlideCommentsResponse = structdef {
+        field("isSuccess", bool)
+        field("message", string)
+        field("comments", array(SlideCommentInfo))
+        field("totalCount", int)
+    }
+
     init {
         call("login", LoginRequest, LoginResponse)
         call("logout", void, void)
         call("getPractice", PracticeRequest, PracticeResponse)
         call("submitSolution", SubmitRequest, SubmitResponse)
+        call("getComments", SlideCommentsRequest, SlideCommentsResponse)
         property("currentUser", UserInfo.nullable)
     }
 }
