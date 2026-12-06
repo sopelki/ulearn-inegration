@@ -4,6 +4,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.wm.ToolWindow
 import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.ui.content.ContentFactory
+import com.jetbrains.rider.plugins.ulearnintegration.ui.CommentsTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.CoursesTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.PracticeTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.SubmitTab
@@ -16,6 +17,7 @@ class UlearnToolWindowFactory : ToolWindowFactory {
         val tabs: List<UlearnTab> = listOf(
             PracticeTab(project),
             SubmitTab(project),
+            CommentsTab(project),
             CoursesTab(project)
         )
         val contentFactory = ContentFactory.getInstance()

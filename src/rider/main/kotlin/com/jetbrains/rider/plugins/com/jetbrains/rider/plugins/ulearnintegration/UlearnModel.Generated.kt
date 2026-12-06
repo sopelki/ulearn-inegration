@@ -23,6 +23,7 @@ class UlearnModel private constructor(
     private val _logout: RdCall<Unit, Unit>,
     private val _getPractice: RdCall<PracticeRequest, PracticeResponse>,
     private val _submitSolution: RdCall<SubmitRequest, SubmitResponse>,
+    private val _getComments: RdCall<SlideCommentsRequest, SlideCommentsResponse>,
     private val _currentUser: RdProperty<UserInfo?>
 ) : RdExtBase() {
     //companion
@@ -40,6 +41,10 @@ class UlearnModel private constructor(
             serializers.register(LazyCompanionMarshaller(RdId(-2590097323055602172), classLoader, "com.jetbrains.rd.ide.model.SubmitRequest"))
             serializers.register(LazyCompanionMarshaller(RdId(-1154032705506742207), classLoader, "com.jetbrains.rd.ide.model.PracticeRequest"))
             serializers.register(LazyCompanionMarshaller(RdId(1118474276763028687), classLoader, "com.jetbrains.rd.ide.model.PracticeResponse"))
+            serializers.register(LazyCompanionMarshaller(RdId(6717729243019377815), classLoader, "com.jetbrains.rd.ide.model.SlideCommentReplyInfo"))
+            serializers.register(LazyCompanionMarshaller(RdId(-6833604491569668241), classLoader, "com.jetbrains.rd.ide.model.SlideCommentInfo"))
+            serializers.register(LazyCompanionMarshaller(RdId(4382095657162211517), classLoader, "com.jetbrains.rd.ide.model.SlideCommentsRequest"))
+            serializers.register(LazyCompanionMarshaller(RdId(6717756856114629587), classLoader, "com.jetbrains.rd.ide.model.SlideCommentsResponse"))
         }
         
         
@@ -47,7 +52,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = 6924704624100326344L
+        const val serializationHash = -5135231674275874089L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -58,6 +63,7 @@ class UlearnModel private constructor(
     val logout: IRdCall<Unit, Unit> get() = _logout
     val getPractice: IRdCall<PracticeRequest, PracticeResponse> get() = _getPractice
     val submitSolution: IRdCall<SubmitRequest, SubmitResponse> get() = _submitSolution
+    val getComments: IRdCall<SlideCommentsRequest, SlideCommentsResponse> get() = _getComments
     val currentUser: IProperty<UserInfo?> get() = _currentUser
     //methods
     //initializer
@@ -70,6 +76,7 @@ class UlearnModel private constructor(
         bindableChildren.add("logout" to _logout)
         bindableChildren.add("getPractice" to _getPractice)
         bindableChildren.add("submitSolution" to _submitSolution)
+        bindableChildren.add("getComments" to _getComments)
         bindableChildren.add("currentUser" to _currentUser)
     }
     
@@ -80,6 +87,7 @@ class UlearnModel private constructor(
         RdCall<Unit, Unit>(FrameworkMarshallers.Void, FrameworkMarshallers.Void),
         RdCall<PracticeRequest, PracticeResponse>(PracticeRequest, PracticeResponse),
         RdCall<SubmitRequest, SubmitResponse>(SubmitRequest, SubmitResponse),
+        RdCall<SlideCommentsRequest, SlideCommentsResponse>(SlideCommentsRequest, SlideCommentsResponse),
         RdProperty<UserInfo?>(null, __UserInfoNullableSerializer)
     )
     
@@ -93,6 +101,7 @@ class UlearnModel private constructor(
             print("logout = "); _logout.print(printer); println()
             print("getPractice = "); _getPractice.print(printer); println()
             print("submitSolution = "); _submitSolution.print(printer); println()
+            print("getComments = "); _getComments.print(printer); println()
             print("currentUser = "); _currentUser.print(printer); println()
         }
         printer.print(")")
@@ -104,6 +113,7 @@ class UlearnModel private constructor(
             _logout.deepClonePolymorphic(),
             _getPractice.deepClonePolymorphic(),
             _submitSolution.deepClonePolymorphic(),
+            _getComments.deepClonePolymorphic(),
             _currentUser.deepClonePolymorphic()
         )
     }
@@ -467,6 +477,326 @@ data class PracticeResponse (
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
             print("practice = "); practice.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:78]
+ */
+data class SlideCommentInfo (
+    val id: Int,
+    val authorName: String,
+    val html: String,
+    val publishTime: String,
+    val likesCount: Int,
+    val isPinned: Boolean,
+    val replies: Array<SlideCommentReplyInfo>
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SlideCommentInfo> {
+        override val _type: KClass<SlideCommentInfo> = SlideCommentInfo::class
+        override val id: RdId get() = RdId(-6833604491569668241)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SlideCommentInfo  {
+            val id = buffer.readInt()
+            val authorName = buffer.readString()
+            val html = buffer.readString()
+            val publishTime = buffer.readString()
+            val likesCount = buffer.readInt()
+            val isPinned = buffer.readBool()
+            val replies = buffer.readArray {SlideCommentReplyInfo.read(ctx, buffer)}
+            return SlideCommentInfo(id, authorName, html, publishTime, likesCount, isPinned, replies)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentInfo)  {
+            buffer.writeInt(value.id)
+            buffer.writeString(value.authorName)
+            buffer.writeString(value.html)
+            buffer.writeString(value.publishTime)
+            buffer.writeInt(value.likesCount)
+            buffer.writeBool(value.isPinned)
+            buffer.writeArray(value.replies) { SlideCommentReplyInfo.write(ctx, buffer, it) }
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SlideCommentInfo
+        
+        if (id != other.id) return false
+        if (authorName != other.authorName) return false
+        if (html != other.html) return false
+        if (publishTime != other.publishTime) return false
+        if (likesCount != other.likesCount) return false
+        if (isPinned != other.isPinned) return false
+        if (!(replies contentDeepEquals other.replies)) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + id.hashCode()
+        __r = __r*31 + authorName.hashCode()
+        __r = __r*31 + html.hashCode()
+        __r = __r*31 + publishTime.hashCode()
+        __r = __r*31 + likesCount.hashCode()
+        __r = __r*31 + isPinned.hashCode()
+        __r = __r*31 + replies.contentDeepHashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SlideCommentInfo (")
+        printer.indent {
+            print("id = "); id.print(printer); println()
+            print("authorName = "); authorName.print(printer); println()
+            print("html = "); html.print(printer); println()
+            print("publishTime = "); publishTime.print(printer); println()
+            print("likesCount = "); likesCount.print(printer); println()
+            print("isPinned = "); isPinned.print(printer); println()
+            print("replies = "); replies.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:70]
+ */
+data class SlideCommentReplyInfo (
+    val id: Int,
+    val authorName: String,
+    val html: String,
+    val publishTime: String,
+    val likesCount: Int
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SlideCommentReplyInfo> {
+        override val _type: KClass<SlideCommentReplyInfo> = SlideCommentReplyInfo::class
+        override val id: RdId get() = RdId(6717729243019377815)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SlideCommentReplyInfo  {
+            val id = buffer.readInt()
+            val authorName = buffer.readString()
+            val html = buffer.readString()
+            val publishTime = buffer.readString()
+            val likesCount = buffer.readInt()
+            return SlideCommentReplyInfo(id, authorName, html, publishTime, likesCount)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentReplyInfo)  {
+            buffer.writeInt(value.id)
+            buffer.writeString(value.authorName)
+            buffer.writeString(value.html)
+            buffer.writeString(value.publishTime)
+            buffer.writeInt(value.likesCount)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SlideCommentReplyInfo
+        
+        if (id != other.id) return false
+        if (authorName != other.authorName) return false
+        if (html != other.html) return false
+        if (publishTime != other.publishTime) return false
+        if (likesCount != other.likesCount) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + id.hashCode()
+        __r = __r*31 + authorName.hashCode()
+        __r = __r*31 + html.hashCode()
+        __r = __r*31 + publishTime.hashCode()
+        __r = __r*31 + likesCount.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SlideCommentReplyInfo (")
+        printer.indent {
+            print("id = "); id.print(printer); println()
+            print("authorName = "); authorName.print(printer); println()
+            print("html = "); html.print(printer); println()
+            print("publishTime = "); publishTime.print(printer); println()
+            print("likesCount = "); likesCount.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:88]
+ */
+data class SlideCommentsRequest (
+    val offset: Int,
+    val count: Int
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SlideCommentsRequest> {
+        override val _type: KClass<SlideCommentsRequest> = SlideCommentsRequest::class
+        override val id: RdId get() = RdId(4382095657162211517)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SlideCommentsRequest  {
+            val offset = buffer.readInt()
+            val count = buffer.readInt()
+            return SlideCommentsRequest(offset, count)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentsRequest)  {
+            buffer.writeInt(value.offset)
+            buffer.writeInt(value.count)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SlideCommentsRequest
+        
+        if (offset != other.offset) return false
+        if (count != other.count) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + offset.hashCode()
+        __r = __r*31 + count.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SlideCommentsRequest (")
+        printer.indent {
+            print("offset = "); offset.print(printer); println()
+            print("count = "); count.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:93]
+ */
+data class SlideCommentsResponse (
+    val isSuccess: Boolean,
+    val message: String,
+    val comments: Array<SlideCommentInfo>,
+    val totalCount: Int
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<SlideCommentsResponse> {
+        override val _type: KClass<SlideCommentsResponse> = SlideCommentsResponse::class
+        override val id: RdId get() = RdId(6717756856114629587)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SlideCommentsResponse  {
+            val isSuccess = buffer.readBool()
+            val message = buffer.readString()
+            val comments = buffer.readArray {SlideCommentInfo.read(ctx, buffer)}
+            val totalCount = buffer.readInt()
+            return SlideCommentsResponse(isSuccess, message, comments, totalCount)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentsResponse)  {
+            buffer.writeBool(value.isSuccess)
+            buffer.writeString(value.message)
+            buffer.writeArray(value.comments) { SlideCommentInfo.write(ctx, buffer, it) }
+            buffer.writeInt(value.totalCount)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as SlideCommentsResponse
+        
+        if (isSuccess != other.isSuccess) return false
+        if (message != other.message) return false
+        if (!(comments contentDeepEquals other.comments)) return false
+        if (totalCount != other.totalCount) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + isSuccess.hashCode()
+        __r = __r*31 + message.hashCode()
+        __r = __r*31 + comments.contentDeepHashCode()
+        __r = __r*31 + totalCount.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("SlideCommentsResponse (")
+        printer.indent {
+            print("isSuccess = "); isSuccess.print(printer); println()
+            print("message = "); message.print(printer); println()
+            print("comments = "); comments.print(printer); println()
+            print("totalCount = "); totalCount.print(printer); println()
         }
         printer.print(")")
     }
