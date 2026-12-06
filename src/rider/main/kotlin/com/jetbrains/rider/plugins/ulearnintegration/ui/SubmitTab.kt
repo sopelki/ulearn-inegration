@@ -53,7 +53,16 @@ class SubmitTab(private val project: Project) : UlearnTab {
     }
 
     // Вывод может быть длинным, поэтому он в прокрутке; пока текста нет, прячем
-    private val resultScroll = JBScrollPane(resultArea).apply {
+    private val resultScroll = object : JBScrollPane(resultArea) {
+        override fun getPreferredSize(): java.awt.Dimension {
+            val pref = super.getPreferredSize()
+            val maxHeight = (parent?.height ?: 0) - JBUI.scale(8)
+            if (maxHeight > 0 && pref.height > maxHeight) {
+                pref.height = maxHeight
+            }
+            return pref
+        }
+    }.apply {
         border = JBUI.Borders.empty()
         isVisible = false
     }
