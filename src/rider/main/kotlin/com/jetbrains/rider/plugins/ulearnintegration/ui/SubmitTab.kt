@@ -44,7 +44,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
     // Вывод тестов: моноширинный шрифт, чтобы отступы не ехали
     private val resultArea = JBTextArea().apply {
         isEditable = false
-        isFocusable = false
+        isFocusable = true
         lineWrap = true
         wrapStyleWord = true
         font = Font(Font.MONOSPACED, Font.PLAIN, UIUtil.getLabelFont().size)
