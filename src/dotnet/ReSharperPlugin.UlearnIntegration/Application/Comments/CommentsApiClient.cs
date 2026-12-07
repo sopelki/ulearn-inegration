@@ -1,50 +1,44 @@
 using System;
 using System.Linq;
-using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
-using Microsoft.Kiota.Abstractions;
+using JetBrains.Application;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
+using ReSharperPlugin.UlearnIntegration.Protocol;
 using UlearnApi.Client;
 using UlearnApi.Client.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Comments;
 
-public class CommentsApiClient(ApiClient apiClient) : ICommentsApiClient
+[ShellComponent]
+public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
 {
+    private readonly ApiClient apiClient = api.Client;
     public async Task<CommentsPageDto> GetCommentsAsync(
         string courseId, string slideId, int offset, int count, CancellationToken ct = default)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
-            throw new InvalidOperationException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
-
-        try
-        {
-            // GET /comments?courseId=..&slideId=..&offset=..&count=..
-            var response = await RetryPolicy.ExecuteAsync(() =>
+            throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
+        
+        // GET /comments?courseId=..&slideId=..&offset=..&count=..
+        var response = await ApiErrors.TranslateAsync(() =>
+            RetryPolicy.ExecuteAsync(() =>
                 apiClient.Comments.GetAsync(config =>
                 {
                     config.QueryParameters.CourseId = courseId;
                     config.QueryParameters.SlideId = slideGuid;
                     config.QueryParameters.Offset = offset;
                     config.QueryParameters.Count = count;
-                }, ct));
+                }, ct), ct: ct));
 
-            if (response == null)
-                throw new InvalidOperationException("Сервер Ulearn не вернул комментарии.");
+        if (response == null)
+            throw new UlearnException("Сервер Ulearn не вернул комментарии.");
 
-            var comments = (response.TopLevelComments ?? []).Select(ToDto).ToList();
-            return new CommentsPageDto(comments, response.Pagination?.TotalCount ?? comments.Count);
-        }
-        catch (ApiException ex)
-        {
-            throw new InvalidOperationException($"Сервер Ulearn вернул ошибку {ex.ResponseStatusCode}.", ex);
-        }
-        catch (HttpRequestException ex)
-        {
-            throw new InvalidOperationException("Не удалось связаться с сервером Ulearn.", ex);
-        }
+        var comments = (response.TopLevelComments ?? []).Select(ToDto).ToList();
+        return new CommentsPageDto(comments, response.Pagination?.TotalCount ?? comments.Count);
+        
     }
 
     private static CommentDto ToDto(CommentResponse comment) =>

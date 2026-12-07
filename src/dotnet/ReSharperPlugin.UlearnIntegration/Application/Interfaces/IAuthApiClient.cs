@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+using ReSharperPlugin.UlearnIntegration.Application.Auth;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 

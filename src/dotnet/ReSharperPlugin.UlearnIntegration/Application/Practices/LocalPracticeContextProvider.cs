@@ -1,8 +1,8 @@
-using System;
 using System.IO;
 using System.Text.Json;
 using JetBrains.Application.Parts;
 using JetBrains.ProjectModel;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
@@ -28,14 +28,14 @@ public class LocalPracticeContextProvider(ISolution solution) : IPracticeContext
         }
         catch (JsonException ex)
         {
-            throw new InvalidOperationException("Файл .ulearn повреждён.", ex);
+            throw new UlearnException("Файл .ulearn повреждён.", ex);
         }
 
         if (context == null || string.IsNullOrEmpty(context.CourseId) || string.IsNullOrEmpty(context.SlideId))
-            throw new InvalidOperationException("Файл конфигурации практики поврежден.");
+            throw new UlearnException("Файл конфигурации практики поврежден.");
 
         if (context.Version != 1)
-            throw new InvalidOperationException($"Неподдерживаемая версия файла: {context.Version}.");
+            throw new UlearnException($"Неподдерживаемая версия файла: {context.Version}.");
 
         return new PracticeContext(context.CourseId, context.SlideId);
     }

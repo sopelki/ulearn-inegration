@@ -3,26 +3,32 @@ using System.IO;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
+using JetBrains.Application;
 using Microsoft.Kiota.Abstractions;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
-using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
+using ReSharperPlugin.UlearnIntegration.Protocol;
 using UlearnApi.Client;
 using UlearnApi.Client.Models;
 
-namespace ReSharperPlugin.UlearnIntegration.Application.ApiClients;
+namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
-public class UserProgressApiClient(ApiClient apiClient, IRequestAdapter requestAdapter) : IUserProgressApiClient
+[ShellComponent]
+public class UserProgressApiClient(UlearnApiProvider api) : IUserProgressApiClient
 {
+    private readonly ApiClient apiClient = api.Client;
+    private readonly IRequestAdapter requestAdapter = api.RequestAdapter;
     public async Task<SlideProgressDto> GetSlideProgressAsync(
         string courseId, string slideId, CancellationToken ct = default)
     {
-        using var stream = await RetryPolicy.ExecuteAsync(() =>
-        {
-            var requestInfo = apiClient.UserProgress[courseId]
-                .ToPostRequestInformation(new UserProgressParameters());
-            return requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
-        });
+        using var stream = await ApiErrors.TranslateAsync(() =>
+            RetryPolicy.ExecuteAsync(() =>
+            {
+                var requestInfo = apiClient.UserProgress[courseId]
+                    .ToPostRequestInformation(new UserProgressParameters());
+                return requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
+            }, ct: ct));
 
         if (stream == null)
             return null;
@@ -31,8 +37,7 @@ public class UserProgressApiClient(ApiClient apiClient, IRequestAdapter requestA
 
         if (Find(doc.RootElement, "userProgress") is not { ValueKind: JsonValueKind.Object } users)
             return null;
-
-        // Без userIds сервер отдаёт прогресс текущего пользователя: одна запись. Если их несколько, не угадываем.
+        
         JsonElement? user = null;
         foreach (var property in users.EnumerateObject())
         {
@@ -61,8 +66,7 @@ public class UserProgressApiClient(ApiClient apiClient, IRequestAdapter requestA
 
     private static int ReadInt(JsonElement number) =>
         number.TryGetInt32(out var value) ? value : (int)Math.Round(number.GetDouble());
-
-    // Поиск свойства без учёта регистра.
+    
     private static JsonElement? Find(JsonElement obj, string name)
     {
         if (obj.ValueKind != JsonValueKind.Object)

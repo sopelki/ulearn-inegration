@@ -7,31 +7,41 @@ using System.Text.Json;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using JetBrains.Application;
 using Microsoft.Kiota.Abstractions;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
-using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
+using ReSharperPlugin.UlearnIntegration.Protocol;
+using static ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing.JsonParser;
 using UlearnApi.Client;
 
-namespace ReSharperPlugin.UlearnIntegration.Application.ApiClients;
+namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
-public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapter) : IPracticeApiClient
+[ShellComponent]
+public class PracticeApiClient(UlearnApiProvider api) : IPracticeApiClient
 {
+    private readonly ApiClient apiClient = api.Client;
+    private readonly IRequestAdapter requestAdapter = api.RequestAdapter;
     private static readonly Regex solutionFileRegex = new(@"[\w.\-]+\.cs\b", RegexOptions.Compiled);
 
     public async Task<SlideDto> GetSlideDetailsAsync(string courseId, string slideId, CancellationToken ct)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
-            throw new InvalidOperationException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
+            throw new UlearnException(
+                $"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
 
-        var requestInfo = apiClient.Slides[courseId][slideGuid].ToGetRequestInformation();
 
-        using var stream = await RetryPolicy.ExecuteAsync(() =>
-            requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct));
+        using var stream = await ApiErrors.TranslateAsync(() =>
+            RetryPolicy.ExecuteAsync(() =>
+            {
+                var requestInfo = apiClient.Slides[courseId][slideGuid].ToGetRequestInformation();
+                return requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
+            }, ct: ct));
 
         if (stream == null)
         {
-            throw new InvalidOperationException(
+            throw new UlearnException(
                 $"Не удалось получить данные практики '{slideId}' для курса '{courseId}'.");
         }
 
@@ -41,8 +51,6 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
         var html = new StringBuilder();
         var hints = new List<string>();
         string solutionFileName = null;
-        // ReSharper disable once CollectionNeverQueried.Local
-        var blockTypes = new List<string>();
 
         if (Find(root, "blocks") is { ValueKind: JsonValueKind.Array } blocks)
         {
@@ -52,7 +60,6 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
                     continue;
 
                 var type = GetString(block, "$type");
-                blockTypes.Add(type ?? "?");
 
                 switch (type?.ToLowerInvariant())
                 {
@@ -76,14 +83,7 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
                 hints.AddRange(GetStringArray(block, "renderedHints"));
             }
         }
-
-        // Если ни один из известных блоков не найден, вместо ошибки показываем заметку с типами блоков.
-        // if (html.Length == 0)
-        // {
-        //     var types = WebUtility.HtmlEncode(string.Join(", ", blockTypes.Distinct().Take(5)));
-        //     html.AppendLine($"<p><i>В слайде нет блоков, которые можно показать (типы блоков: {types}).</i></p>");
-        // }
-
+        
         var maxScore = GetInt(root, "maxScore");
 
         return new SlideDto(slideId,
@@ -122,47 +122,5 @@ public class PracticeApiClient(ApiClient apiClient, IRequestAdapter requestAdapt
 
         var match = solutionFileRegex.Match(initialCode);
         return match.Success ? match.Value : null;
-    }
-
-    // Поиск свойства без учёта регистра.
-    private static JsonElement? Find(JsonElement obj, string name)
-    {
-        if (obj.ValueKind != JsonValueKind.Object)
-            return null;
-
-        foreach (var property in obj.EnumerateObject())
-        {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
-                return property.Value;
-        }
-
-        return null;
-    }
-
-    private static string GetString(JsonElement obj, string name)
-        => Find(obj, name) is { ValueKind: JsonValueKind.String } element ? element.GetString() : null;
-
-    private static int GetInt(JsonElement obj, string name, int defaultValue = 0)
-    {
-        if (Find(obj, name) is { ValueKind: JsonValueKind.Number } element
-            && element.TryGetInt32(out var value)) return value;
-
-        return defaultValue;
-    }
-
-    private static List<string> GetStringArray(JsonElement obj, string name)
-    {
-        var result = new List<string>();
-
-        if (Find(obj, name) is { ValueKind: JsonValueKind.Array } array)
-        {
-            foreach (var item in array.EnumerateArray())
-            {
-                if (item.ValueKind == JsonValueKind.String)
-                    result.Add(item.GetString());
-            }
-        }
-
-        return result;
     }
 }

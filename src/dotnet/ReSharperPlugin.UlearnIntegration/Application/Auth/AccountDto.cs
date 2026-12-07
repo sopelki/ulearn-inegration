@@ -1,4 +1,4 @@
-namespace ReSharperPlugin.UlearnIntegration.Application.Interfaces;
+namespace ReSharperPlugin.UlearnIntegration.Application.Auth;
 
 public record AccountDto(string Id, string Login, string Name, string AvatarUrl)
 {
