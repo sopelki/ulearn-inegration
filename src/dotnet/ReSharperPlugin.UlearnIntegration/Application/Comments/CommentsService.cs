@@ -1,11 +1,14 @@
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
+using JetBrains.Application.Parts;
+using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Comments;
 
+[SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class CommentsService(IPracticeContextProvider contextProvider, ICommentsApiClient apiClient)
 {
     /// <summary>

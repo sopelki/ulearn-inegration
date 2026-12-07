@@ -1,26 +1,28 @@
 using System;
 using System.Threading;
 using System.Threading.Tasks;
+using JetBrains.Application.Parts;
+using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
+[SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
 public class PracticeService(IPracticeContextProvider contextProvider, IPracticeApiClient apiClient, IUserProgressApiClient progressApiClient)
 {
-    private PracticeContext cachedContext;
-    private Practice cachedPractice;
+    private volatile CacheEntry cache;
 
     public async Task<Practice> GetPracticeAsync(CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext();
         if (context == null) return null;
 
-        if (cachedPractice != null
-            && cachedContext != null
-            && cachedContext.CourseId == context.CourseId
-            && cachedContext.SlideId == context.SlideId)
-            return cachedPractice;
+        var entry = cache;
+        if (entry != null
+            && entry.Context.CourseId == context.CourseId
+            && entry.Context.SlideId == context.SlideId)
+            return entry.Practice;
 
         return await LoadAsync(context, ct);
     }
@@ -42,18 +44,18 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
         var progress = await progressTask;
 
         
-        cachedContext = context;
-        cachedPractice = new Practice(
-            slide.Id,
-            slide.Title,
-            context.CourseId,
-            slide.Html,
-            slide.Hints,
-            slide.SolutionFileName,
-            slide.MaxScore,
-            progress?.Score ?? 0);
+        var practice = new Practice(
+            id: slide.Id,
+            title: slide.Title,
+            courseId: context.CourseId,
+            htmlContent: slide.Html,
+            hints: slide.Hints,
+            solutionFileName: slide.SolutionFileName,
+            score: progress?.Score ?? 0,
+            maxScore: slide.MaxScore);
         
-        return cachedPractice;
+        cache = new CacheEntry(context, practice);
+        return practice;
     }
     
     private async Task<SlideProgressDto> TryGetProgressAsync(PracticeContext context, CancellationToken ct)
@@ -70,5 +72,11 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
         {
             return null;
         }
+    }
+    
+    private sealed class CacheEntry(PracticeContext context, Practice practice)
+    {
+        public PracticeContext Context { get; } = context;
+        public Practice Practice { get; } = practice;
     }
 }

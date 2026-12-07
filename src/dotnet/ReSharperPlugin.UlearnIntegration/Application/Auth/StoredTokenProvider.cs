@@ -5,7 +5,7 @@ using System.Threading.Tasks;
 using Microsoft.Kiota.Abstractions.Authentication;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 
-namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
+namespace ReSharperPlugin.UlearnIntegration.Application.Auth;
 
 public class StoredTokenProvider(ITokenStorage storage) : IAccessTokenProvider
 {

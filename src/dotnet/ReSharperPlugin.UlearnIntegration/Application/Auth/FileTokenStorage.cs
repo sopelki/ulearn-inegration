@@ -6,6 +6,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using JetBrains.Application;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Auth;
@@ -49,7 +50,14 @@ public class FileTokenStorage : ITokenStorage
 
         lock (sync)
         {
-            WriteTokenToFile(token);
+            try
+            {
+                WriteTokenToFile(token);
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+                throw new UlearnException("Не удалось сохранить токен входа на диск.", ex);
+            }
             cachedToken = null;
             cachedStamp = null;
         }
@@ -124,23 +132,64 @@ public class FileTokenStorage : ITokenStorage
     {
         const uint ownerReadWrite = 0x180;
 
-        if (Chmod(path, ownerReadWrite) != 0)
+        int result;
+        try
+        {
+            result = Chmod(path, ownerReadWrite);
+        }
+        catch (Exception ex) when (ex is DllNotFoundException or EntryPointNotFoundException)
+        {
+            throw new IOException(
+                "Не удалось выставить права 600 на файл токена: системная функция chmod недоступна.", ex);
+        }
+
+        if (result != 0)
         {
             throw new IOException(
                 $"Не удалось выставить права 600 на файл токена (errno {Marshal.GetLastWin32Error()}).");
         }
     }
-
+    
     private void WriteTokenToFile(string token)
     {
         Directory.CreateDirectory(tokenDirectory);
 
         var data = Encode(token);
-        using var fs = new FileStream(tokenFilePath, FileMode.Create, FileAccess.Write, FileShare.None);
+        var tempPath = tokenFilePath + ".tmp";
 
-        if (!IsWindows)
-            RestrictToOwner(tokenFilePath);
+        try
+        {
+            using (var fs = new FileStream(tempPath, FileMode.Create, FileAccess.Write, FileShare.None))
+            {
+                if (!IsWindows)
+                    RestrictToOwner(tempPath);
 
-        fs.Write(data, 0, data.Length);
+                fs.Write(data, 0, data.Length);
+            }
+            
+            if (File.Exists(tokenFilePath))
+                File.Replace(tempPath, tokenFilePath, null);
+            else
+                File.Move(tempPath, tokenFilePath);
+        }
+        catch
+        {
+            TryDelete(tempPath);
+            throw;
+        }
+    }
+
+    private static void TryDelete(string path)
+    {
+        try
+        {
+            File.Delete(path);
+        }
+        catch (IOException)
+        {
+        }
+        catch (UnauthorizedAccessException)
+        {
+        }
     }
 }
