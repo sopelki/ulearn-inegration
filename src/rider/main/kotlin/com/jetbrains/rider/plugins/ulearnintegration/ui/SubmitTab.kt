@@ -1,6 +1,7 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.icons.AllIcons
+import com.intellij.ide.HelpTooltip
 import com.intellij.openapi.project.Project
 import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.ColorUtil
@@ -23,20 +24,37 @@ import java.awt.event.HierarchyEvent
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
+import javax.swing.SwingConstants
 
 /** Вкладка отправки решения выбранной практики (файл .ulearn) на проверку в Ulearn. */
 class SubmitTab(private val project: Project) : UlearnTab {
 
     override val title: String = "Отправка"
 
-    override fun createComponent(): JComponent = component
+    override fun createComponent(): JComponent {
+        HelpTooltip().setDescription(
+            """
+        <span style="font-family: 'Inter'; font-size: 13px;">
+            Эти баллы останутся в ведомости курса.
+        </span>
+        """.trimIndent()
+        ).installOn(hintLabel)
+        return component
+    }
 
     private val titleLabel = JBLabel().apply { font = JBFont.h3().asBold() }
     private val fileLabel = JBLabel().apply { foreground = JBColor.GRAY }
     private val submitButton = JButton("Отправить решение").apply { isEnabled = false }
 
+    private val hintLabel =
+        JBLabel("", AllIcons.General.Information, SwingConstants.LEFT).apply {
+            foreground = JBColor.GRAY
+            border = JBUI.Borders.empty(10, 4, 6, 4)
+            iconTextGap = JBUI.scale(6)
+        }
+
     // Рядом с кнопкой: итоговые баллы, показываются всегда
-    private val statusLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
+//    private val statusLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
 
     // Под кнопкой: «Отправка…», верно / неверно / ошибка
     private val verdictLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
@@ -78,7 +96,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
         row { cell(fileLabel) }.bottomGap(BottomGap.MEDIUM)
         row {
             cell(submitButton)
-            cell(statusLabel)
+            cell(hintLabel)
+//            cell(statusLabel)
         }.bottomGap(BottomGap.SMALL)
         row { cell(verdictLabel) }
     }.apply { border = JBUI.Borders.empty(6, SIDE_PADDING, 16, SIDE_PADDING) }
@@ -132,7 +151,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
         practice = null
         titleLabel.text = ""
         fileLabel.text = text
-        statusLabel.text = ""
+        hintLabel.text = ""
         updateButton()
     }
 
@@ -199,7 +218,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private fun showScore(info: PracticeInfo) {
         val progress = progressBySlide[key(info)]
         val score = progress?.score ?: info.score
-        statusLabel.text = "Итоговые баллы: ${formatScore(score, info.maxScore)}"
+        hintLabel.text = "Итоговые баллы: ${formatScore(score, info.maxScore)}"
     }
 
     /** Строка под кнопкой: верно / неверно и вывод тестов. */

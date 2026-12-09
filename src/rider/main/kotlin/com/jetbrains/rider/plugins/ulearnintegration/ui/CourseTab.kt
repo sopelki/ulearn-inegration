@@ -31,8 +31,8 @@ class CoursesTab(private val project: Project) : UlearnTab {
     private val hintLabel =
         JBLabel("Ручная привязка проекта", AllIcons.General.Information, SwingConstants.LEFT).apply {
             foreground = JBColor.GRAY
-            border = JBUI.Borders.empty(10, 4, 6, 0)
-
+            border = JBUI.Borders.empty(10, 4, 6, 4)
+            iconTextGap = JBUI.scale(6)
         }
 
     private val selectedTitleLabel = JBLabel("").apply { font = JBFont.label().asBold() }
@@ -47,15 +47,15 @@ class CoursesTab(private val project: Project) : UlearnTab {
     }
 
     override fun createComponent(): JComponent {
-        HelpTooltip().setTitle("Ручная привязка проекта").setDescription(
-                """
-        <span style="font-family: 'JetBrains Mono', monospace; font-size: 11px;">
+        HelpTooltip().setDescription(
+            """
+        <span style="font-family: 'Inter'; font-size: 13px;">
             Выберите практику, которой соответствует открытый сейчас проект.
-            Выбор запишется в файл <b>${UlearnProjectFile.FILE_NAME}</b> в его корне.
-            <p>Чтобы скачать проект задания, используйте <i>Get from Version Control</i>.</p>
+            <br>Выбор запишется в файл <b>${UlearnProjectFile.FILE_NAME}</b> в его корне.
+            <br><p style="font-size: 'Inter'; 11px;">Чтобы скачать проект задания, используйте <i>Get from Version Control</i></p>
         </span>
         """.trimIndent()
-            ).installOn(hintLabel)
+        ).installOn(hintLabel)
 
 
         // Как picker узнаёт, какая практика уже привязана
