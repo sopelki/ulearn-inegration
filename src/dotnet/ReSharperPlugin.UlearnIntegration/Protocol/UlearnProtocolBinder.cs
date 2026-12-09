@@ -11,6 +11,7 @@ using JetBrains.ReSharper.Feature.Services.Protocol;
 using JetBrains.Rider.Model;
 using ReSharperPlugin.UlearnIntegration.Application.Comments;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
+using ReSharperPlugin.UlearnIntegration.Application.Review;
 using ReSharperPlugin.UlearnIntegration.Application.Submission;
 using Unit = JetBrains.Core.Unit;
 
@@ -26,7 +27,8 @@ public class UlearnProtocolBinder
         AuthService authService,
         PracticeService practiceService,
         SubmissionService submissionService,
-        CommentsService commentsService)
+        CommentsService commentsService,
+        ReviewService reviewService)
     {
         this.lifetime = lifetime;
         this.locks = locks;
@@ -34,6 +36,7 @@ public class UlearnProtocolBinder
         this.practiceService = practiceService;
         this.submissionService = submissionService;
         this.commentsService = commentsService;
+        this.reviewService = reviewService;
         
         model = solution.GetProtocolSolution().GetUlearnModel();
 
@@ -55,11 +58,16 @@ public class UlearnProtocolBinder
             ct => GetCommentsAsync(request, ct),
             msg => new SlideCommentsResponse(false, msg, [], 0)));
 
+        model.GetReviews.Set((lt, _) => RunAsync(lt,
+            GetReviewsAsync,
+            msg => new ReviewsResponse(false, msg, "", [])));
+
         _ = RestoreSessionAsync();
     }
 
    
     private readonly CommentsService commentsService;
+    private readonly ReviewService reviewService;
     private readonly Lifetime lifetime;
     private readonly IShellLocks locks;
     private readonly UlearnModel model;
@@ -131,6 +139,14 @@ public class UlearnProtocolBinder
             page.TotalCount);
     }
     
+    private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
+    {
+        var reviews = await reviewService.GetLatestReviewsAsync(ct);
+        return reviews == null
+            ? new ReviewsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", "", [])
+            : reviews.ToReviewsResponse();
+    }
+
     private async Task RestoreSessionAsync()
     {
         var version = Volatile.Read(ref sessionVersion);

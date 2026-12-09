@@ -35,6 +35,26 @@ internal static class ProtocolMapper
     private static SlideCommentReplyInfo ToReplyInfo(Comment reply) =>
         new(reply.Id, reply.AuthorName, reply.Html, FormatTime(reply.PublishTime), reply.LikesCount);
     
+    public static ReviewsResponse ToReviewsResponse(this SubmissionReviews reviews) =>
+        new(true, "", FormatTime(reviews.SubmissionTime), [.. reviews.Reviews.Select(ToReviewComment)]);
+
+    private static ReviewComment ToReviewComment(CodeReview review) =>
+        new(review.Author?.ToAuthorInfo(),
+            review.StartLine,
+            review.StartPosition,
+            review.FinishLine,
+            review.FinishPosition,
+            review.CodeFragment,
+            review.RenderedComment,
+            FormatTime(review.AddingTime),
+            [.. review.Replies.Select(ToResponseComment)]);
+
+    private static ResponseComment ToResponseComment(ReviewReply reply) =>
+        new(reply.Text, reply.RenderedText, FormatTime(reply.PublishTime), reply.Author.ToAuthorInfo());
+
+    private static AuthorInfo ToAuthorInfo(this ReviewAuthor author) =>
+        new(author.FirstName, author.LastName, author.VisibleName, author.AvatarUrl);
+
     private static string FormatTime(DateTimeOffset? time) =>
         time?.ToString("dd.MM.yyyy HH:mm") ?? "";
 }

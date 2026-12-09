@@ -96,6 +96,40 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("comments", array(SlideCommentInfo))
         field("totalCount", int)
     }
+    
+    // Ревью посылки (комментарии к участкам кода)
+    private val AuthorInfo = structdef {
+        field("firstName", string)
+        field("lastName", string)
+        field("visibleName", string)
+        field("avatarUrl", string.nullable)   // сервер присылает null, если аватарки нет
+    }
+
+    private val ResponseComment = structdef {
+        field("text", string)
+        field("renderedText", string)
+        field("publishTime", string)
+        field("author", AuthorInfo)
+    }
+
+    private val ReviewComment = structdef {
+        field("author", AuthorInfo.nullable)   // null: замечание автоматической проверки
+        field("startLine", int)                // строки и позиции с нуля, как на сервере
+        field("startPosition", int)
+        field("finishLine", int)
+        field("finishPosition", int)
+        field("codeFragment", string)          // участок кода посылки, к которому относится замечание
+        field("renderedComment", string)
+        field("addingTime", string)            // "" если неизвестно
+        field("comments", array(ResponseComment))
+    }
+
+    private val ReviewsResponse = structdef {
+        field("isSuccess", bool)
+        field("message", string)
+        field("submissionTime", string)        // время посылки, к которой относится ревью; "" если ревью нет
+        field("reviews", array(ReviewComment))
+    }
 
     init {
         call("login", LoginRequest, LoginResponse)
@@ -103,6 +137,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         call("getPractice", PracticeRequest, PracticeResponse)
         call("submitSolution", SubmitRequest, SubmitResponse)
         call("getComments", SlideCommentsRequest, SlideCommentsResponse)
+        call("getReviews", void, ReviewsResponse)
         property("currentUser", UserInfo.nullable)
     }
 }
