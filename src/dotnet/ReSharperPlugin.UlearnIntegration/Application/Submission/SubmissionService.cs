@@ -20,7 +20,7 @@ public class SubmissionService(
     private const string RightAnswer = "RightAnswer";
 
     public async Task<SubmissionResult> SubmitAsync(string expectedCourseId, string expectedSlideId,
-        CancellationToken ct = default)
+        string solutionFilePath = null, CancellationToken ct = default)
     {
         if (Interlocked.Exchange(ref isSending, 1) == 1)
             throw new UlearnException("Предыдущая отправка ещё выполняется.");
@@ -44,7 +44,19 @@ public class SubmissionService(
                     "Не удалось определить файл для отправки: на слайде нет задачи или нестандартная заглушка.");
             }
 
-            var solution = fileProvider.ReadSolutionFile(practice.SolutionFileName);
+            var useManual = !string.IsNullOrWhiteSpace(solutionFilePath);
+
+            if (!useManual && string.IsNullOrEmpty(practice.SolutionFileName))
+            {
+                throw new UlearnException(
+                    "Не удалось определить файл для отправки: на слайде нет задачи или нестандартная заглушка. " +
+                    "Выберите файл вручную.");
+            }
+
+            var solution = useManual
+                ? fileProvider.ReadSolutionFileByPath(solutionFilePath)
+                : fileProvider.ReadSolutionFile(practice.SolutionFileName);
+            
             var dto = await submissionApiClient.SubmitAsync(practice.CourseId, practice.Id, solution, ct);
             
             var isRight = ParseVerdict(dto.Result);

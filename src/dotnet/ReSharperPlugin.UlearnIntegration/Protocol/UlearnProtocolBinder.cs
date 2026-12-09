@@ -34,7 +34,7 @@ public class UlearnProtocolBinder
         this.practiceService = practiceService;
         this.submissionService = submissionService;
         this.commentsService = commentsService;
-        
+
         model = solution.GetProtocolSolution().GetUlearnModel();
 
         model.Login.Set((lt, request) => RunAsync(lt,
@@ -58,7 +58,7 @@ public class UlearnProtocolBinder
         _ = RestoreSessionAsync();
     }
 
-   
+
     private readonly CommentsService commentsService;
     private readonly Lifetime lifetime;
     private readonly IShellLocks locks;
@@ -66,7 +66,7 @@ public class UlearnProtocolBinder
     private readonly PracticeService practiceService;
     private readonly SubmissionService submissionService;
     private readonly AuthService authService;
-    
+
     private int sessionVersion;
 
     private static async Task<TResponse> RunAsync<TResponse>(
@@ -87,7 +87,7 @@ public class UlearnProtocolBinder
             return onError(ex.Message);
         }
     }
-    
+
     private async Task<LoginResponse> LoginAsync(LoginRequest request, CancellationToken ct)
     {
         var profile = await authService.LoginAsync(request.Login, request.Password, ct);
@@ -95,7 +95,7 @@ public class UlearnProtocolBinder
         SetCurrentUser(profile.ToUserInfo());
         return new LoginResponse(true, "Успешный вход");
     }
-    
+
     private async Task<Unit> LogoutAsync()
     {
         Interlocked.Increment(ref sessionVersion);
@@ -103,7 +103,7 @@ public class UlearnProtocolBinder
         SetCurrentUser(null);
         return Unit.Instance;
     }
-    
+
     private async Task<PracticeResponse> GetPracticeAsync(PracticeRequest request, CancellationToken ct)
     {
         var practice = request.Refresh
@@ -114,13 +114,14 @@ public class UlearnProtocolBinder
             ? new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null)
             : new PracticeResponse(true, "", practice.ToPracticeInfo());
     }
-    
+
     private async Task<SubmitResponse> SubmitAsync(SubmitRequest request, CancellationToken ct)
     {
-        var result = await submissionService.SubmitAsync(request.CourseId, request.SlideId, ct);
+        var result =
+            await submissionService.SubmitAsync(request.CourseId, request.SlideId, request.SolutionFilePath, ct);
         return new SubmitResponse(true, "", result.ToSubmissionInfo());
     }
-    
+
     private async Task<SlideCommentsResponse> GetCommentsAsync(SlideCommentsRequest request, CancellationToken ct)
     {
         var page = await commentsService.GetCommentsAsync(request.Offset, request.Count, ct);
@@ -130,7 +131,7 @@ public class UlearnProtocolBinder
         return new SlideCommentsResponse(true, "", [.. page.Comments.Select(c => c.ToCommentInfo())],
             page.TotalCount);
     }
-    
+
     private async Task RestoreSessionAsync()
     {
         var version = Volatile.Read(ref sessionVersion);
@@ -142,14 +143,13 @@ public class UlearnProtocolBinder
             if (profile != null && version == Volatile.Read(ref sessionVersion))
                 SetCurrentUser(profile.ToUserInfo());
         }
-        catch (OperationCanceledException)
-        {
-        }
+        catch (OperationCanceledException) { }
         catch (Exception)
         {
+            // ignored
         }
     }
-    
+
     private void SetCurrentUser(UserInfo user) =>
         locks.ExecuteOrQueue(lifetime, "Ulearn.SetUser", () => { model.CurrentUser.Value = user; });
 }

@@ -7,7 +7,6 @@ import com.intellij.openapi.components.service
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.Project
 import com.jetbrains.rd.ide.model.*
-import com.jetbrains.rd.ide.model.ulearnModel
 import com.jetbrains.rd.util.lifetime.LifetimeDefinition
 import com.jetbrains.rider.projectView.solution
 
@@ -42,7 +41,12 @@ class UlearnPracticeService(private val project: Project) : Disposable {
      * Отправляет решение на проверку в Ulearn.
      * courseId и slideId: практика, которую сейчас показывает вкладка (бэкенд сверит её с .ulearn).
      */
-    fun submitSolution(courseId: String, slideId: String, onResult: (SubmitResponse) -> Unit) {
+    fun submitSolution(
+        courseId: String,
+        slideId: String,
+        solutionFilePath: String?,
+        onResult: (SubmitResponse) -> Unit
+    ) {
         // Несохранённый текст живёт в памяти редактора, а C# читает файл с диска: сначала сохраняем
         ApplicationManager.getApplication().invokeAndWait {
             FileDocumentManager.getInstance().saveAllDocuments()
@@ -51,7 +55,10 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
 
-        model.submitSolution.start(lifetime, SubmitRequest(courseId, slideId)).result.advise(lifetime) { rdResult ->
+        model.submitSolution.start(
+            lifetime,
+            SubmitRequest(courseId, slideId, solutionFilePath)
+        ).result.advise(lifetime) { rdResult ->
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {

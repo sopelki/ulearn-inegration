@@ -48,4 +48,22 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
         (Path.GetDirectoryName(GetRelativePath(root, path)) ?? "")
         .Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
         .Any(part => ignoredDirectories.Contains(part, StringComparer.OrdinalIgnoreCase));
+
+    public string ReadSolutionFileByPath(string relativePath)
+    {
+        var root = Path.GetFullPath(solution.SolutionDirectory.FullPath);
+        var full = Path.GetFullPath(Path.Combine(root, relativePath));
+        var prefix = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
+                     + Path.DirectorySeparatorChar;
+
+        if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidOperationException("Файл должен находиться внутри solution.");
+        if (!File.Exists(full))
+            throw new InvalidOperationException($"Файл {relativePath} не найден.");
+
+        var code = File.ReadAllText(full);
+        return string.IsNullOrWhiteSpace(code)
+            ? throw new InvalidOperationException($"Файл {relativePath} пустой.")
+            : code;
+    }
 }

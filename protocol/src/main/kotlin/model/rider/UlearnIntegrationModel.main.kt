@@ -49,10 +49,11 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("message", string)
         field("submission", SubmissionInfo.nullable)
     }
-    
+
     private val SubmitRequest = structdef {
         field("courseId", string)
         field("slideId", string)
+        field("solutionFilePath", string.nullable)   // относительный путь от корня solution; null — авто
     }
     
     private val PracticeRequest = structdef {

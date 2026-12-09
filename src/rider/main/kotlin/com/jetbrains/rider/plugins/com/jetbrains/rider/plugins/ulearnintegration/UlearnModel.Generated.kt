@@ -52,7 +52,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = -5135231674275874089L
+        const val serializationHash = 5125098406274012244L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -357,7 +357,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:58]
+ * #### Generated from [UlearnIntegrationModel.main.kt:59]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -416,7 +416,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:62]
+ * #### Generated from [UlearnIntegrationModel.main.kt:63]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -487,7 +487,7 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:78]
+ * #### Generated from [UlearnIntegrationModel.main.kt:79]
  */
 data class SlideCommentInfo (
     val id: Int,
@@ -582,7 +582,7 @@ data class SlideCommentInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:70]
+ * #### Generated from [UlearnIntegrationModel.main.kt:71]
  */
 data class SlideCommentReplyInfo (
     val id: Int,
@@ -665,7 +665,7 @@ data class SlideCommentReplyInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:88]
+ * #### Generated from [UlearnIntegrationModel.main.kt:89]
  */
 data class SlideCommentsRequest (
     val offset: Int,
@@ -730,7 +730,7 @@ data class SlideCommentsRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:93]
+ * #### Generated from [UlearnIntegrationModel.main.kt:94]
  */
 data class SlideCommentsResponse (
     val isSuccess: Boolean,
@@ -894,7 +894,8 @@ data class SubmissionInfo (
  */
 data class SubmitRequest (
     val courseId: String,
-    val slideId: String
+    val slideId: String,
+    val solutionFilePath: String?
 ) : IPrintable {
     //companion
     
@@ -906,12 +907,14 @@ data class SubmitRequest (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SubmitRequest  {
             val courseId = buffer.readString()
             val slideId = buffer.readString()
-            return SubmitRequest(courseId, slideId)
+            val solutionFilePath = buffer.readNullable { buffer.readString() }
+            return SubmitRequest(courseId, slideId, solutionFilePath)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmitRequest)  {
             buffer.writeString(value.courseId)
             buffer.writeString(value.slideId)
+            buffer.writeNullable(value.solutionFilePath) { buffer.writeString(it) }
         }
         
         
@@ -929,6 +932,7 @@ data class SubmitRequest (
         
         if (courseId != other.courseId) return false
         if (slideId != other.slideId) return false
+        if (solutionFilePath != other.solutionFilePath) return false
         
         return true
     }
@@ -937,6 +941,7 @@ data class SubmitRequest (
         var __r = 0
         __r = __r*31 + courseId.hashCode()
         __r = __r*31 + slideId.hashCode()
+        __r = __r*31 + if (solutionFilePath != null) solutionFilePath.hashCode() else 0
         return __r
     }
     //pretty print
@@ -945,6 +950,7 @@ data class SubmitRequest (
         printer.indent {
             print("courseId = "); courseId.print(printer); println()
             print("slideId = "); slideId.print(printer); println()
+            print("solutionFilePath = "); solutionFilePath.print(printer); println()
         }
         printer.print(")")
     }

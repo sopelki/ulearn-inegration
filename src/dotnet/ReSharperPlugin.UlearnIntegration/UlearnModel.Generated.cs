@@ -106,7 +106,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => -5135231674275874089L;
+    protected override long SerializationHash => 5125098406274012244L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -490,7 +490,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:58</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:59</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -573,7 +573,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:62</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:63</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -676,7 +676,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:78</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:79</p>
   /// </summary>
   public sealed class SlideCommentInfo : IPrintable, IEquatable<SlideCommentInfo>
   {
@@ -814,7 +814,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:70</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:71</p>
   /// </summary>
   public sealed class SlideCommentReplyInfo : IPrintable, IEquatable<SlideCommentReplyInfo>
   {
@@ -933,7 +933,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:88</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:89</p>
   /// </summary>
   public sealed class SlideCommentsRequest : IPrintable, IEquatable<SlideCommentsRequest>
   {
@@ -1024,7 +1024,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:93</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:94</p>
   /// </summary>
   public sealed class SlideCommentsResponse : IPrintable, IEquatable<SlideCommentsResponse>
   {
@@ -1265,12 +1265,14 @@ namespace JetBrains.Rider.Model
     //public fields
     [NotNull] public string CourseId {get; private set;}
     [NotNull] public string SlideId {get; private set;}
+    [CanBeNull] public string SolutionFilePath {get; private set;}
     
     //private fields
     //primary constructor
     public SubmitRequest(
       [NotNull] string courseId,
-      [NotNull] string slideId
+      [NotNull] string slideId,
+      [CanBeNull] string solutionFilePath
     )
     {
       if (courseId == null) throw new ArgumentNullException("courseId");
@@ -1278,13 +1280,15 @@ namespace JetBrains.Rider.Model
       
       CourseId = courseId;
       SlideId = slideId;
+      SolutionFilePath = solutionFilePath;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct([NotNull] out string courseId, [NotNull] out string slideId)
+    public void Deconstruct([NotNull] out string courseId, [NotNull] out string slideId, [CanBeNull] out string solutionFilePath)
     {
       courseId = CourseId;
       slideId = SlideId;
+      solutionFilePath = SolutionFilePath;
     }
     //statics
     
@@ -1292,15 +1296,19 @@ namespace JetBrains.Rider.Model
     {
       var courseId = reader.ReadString();
       var slideId = reader.ReadString();
-      var _result = new SubmitRequest(courseId, slideId);
+      var solutionFilePath = ReadStringNullable(ctx, reader);
+      var _result = new SubmitRequest(courseId, slideId, solutionFilePath);
       return _result;
     };
+    public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
     
     public static CtxWriteDelegate<SubmitRequest> Write = (ctx, writer, value) => 
     {
       writer.Write(value.CourseId);
       writer.Write(value.SlideId);
+      WriteStringNullable(ctx, writer, value.SolutionFilePath);
     };
+    public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
     
     //constants
     
@@ -1318,7 +1326,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return CourseId == other.CourseId && SlideId == other.SlideId;
+      return CourseId == other.CourseId && SlideId == other.SlideId && Equals(SolutionFilePath, other.SolutionFilePath);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1327,6 +1335,7 @@ namespace JetBrains.Rider.Model
         var hash = 0;
         hash = hash * 31 + CourseId.GetHashCode();
         hash = hash * 31 + SlideId.GetHashCode();
+        hash = hash * 31 + (SolutionFilePath != null ? SolutionFilePath.GetHashCode() : 0);
         return hash;
       }
     }
@@ -1337,6 +1346,7 @@ namespace JetBrains.Rider.Model
       using (printer.IndentCookie()) {
         printer.Print("courseId = "); CourseId.PrintEx(printer); printer.Println();
         printer.Print("slideId = "); SlideId.PrintEx(printer); printer.Println();
+        printer.Print("solutionFilePath = "); SolutionFilePath.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }

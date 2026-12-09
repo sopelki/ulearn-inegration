@@ -2,7 +2,11 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.icons.AllIcons
 import com.intellij.ide.HelpTooltip
+import com.intellij.openapi.fileChooser.FileChooser
+import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.vfs.LocalFileSystem
+import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.ui.AnimatedIcon
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
@@ -45,6 +49,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private val titleLabel = JBLabel().apply { font = JBFont.h3().asBold() }
     private val fileLabel = JBLabel().apply { foreground = JBColor.GRAY }
     private val submitButton = JButton("Отправить решение").apply { isEnabled = false }
+    private val chooseButton = JButton("Выбрать файл…")
+    private val resetButton = JButton("Сбросить").apply { isVisible = false }
 
     private val hintLabel =
         JBLabel("", AllIcons.General.Information, SwingConstants.LEFT).apply {
@@ -57,7 +63,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
 //    private val statusLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
 
     // Под кнопкой: «Отправка…», верно / неверно / ошибка
-    private val verdictLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
+    private val verdictLabel = JBLabel().apply { iconTextGap = JBUI.scale(6) }
 
     // Вывод тестов: моноширинный шрифт, чтобы отступы не ехали
     private val resultArea = JBTextArea().apply {
@@ -99,6 +105,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
             cell(hintLabel)
 //            cell(statusLabel)
         }.bottomGap(BottomGap.SMALL)
+        row { cell(chooseButton); cell(resetButton) }.bottomGap(BottomGap.SMALL)
         row { cell(verdictLabel) }
     }.apply { border = JBUI.Borders.empty(6, SIDE_PADDING, 16, SIDE_PADDING) }
 
@@ -112,6 +119,9 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private var busy = false
     private var requestId = 0
 
+    private val manualFileBySlide = HashMap<String, String>()
+    private fun manualFile(): String? = practice?.let { manualFileBySlide[key(it)] }
+
     // Баллы из ответов сервера на отправку (накопленный итог за слайд). Хранятся, пока открыта IDE.
     private data class Progress(val score: Int, val waitingForReview: Boolean)
 
@@ -121,6 +131,11 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     init {
         submitButton.addActionListener { submit() }
+        chooseButton.addActionListener { chooseFile() }
+        resetButton.addActionListener {
+            practice?.let { manualFileBySlide.remove(key(it)) }
+            updateFileLabel(); updateButton()
+        }
 
         // Как в PracticeTab: узнаём, какая практика выбрана, каждый раз при показе вкладки
         component.addHierarchyListener { e ->
@@ -129,6 +144,54 @@ class SubmitTab(private val project: Project) : UlearnTab {
         }
 
         fileLabel.text = "Загрузка…"
+    }
+
+    private fun chooseFile() {
+        val info = practice ?: return
+        val baseDir = project.basePath
+            ?.let { LocalFileSystem.getInstance().findFileByPath(it) } ?: return
+        val descriptor = FileChooserDescriptorFactory.createSingleFileDescriptor("cs")
+            .withRoots(baseDir)
+            .withTitle("Файл для отправки")
+
+        FileChooser.chooseFile(descriptor, project, null) { file ->
+            val relative = VfsUtil.getRelativePath(file, baseDir, '/') ?: return@chooseFile
+            manualFileBySlide[key(info)] = relative
+            updateFileLabel(); updateButton()
+        }
+    }
+
+    private fun updateFileLabel() {
+        val info = practice ?: return
+        val manual = manualFile()
+        resetButton.isVisible = manual != null
+        chooseButton.isEnabled = !busy
+        fileLabel.text = when {
+            manual != null -> "Будет отправлен файл: $manual (выбран вручную)"
+            info.solutionFileName != null -> "Будет отправлен файл: ${info.solutionFileName}"
+            else -> "Не удалось определить файл автоматически. Выберите его вручную."
+        }
+    }
+
+    private fun updateButton() {
+        submitButton.isEnabled = !busy && (manualFile() != null || practice?.solutionFileName != null)
+        chooseButton.isEnabled = !busy && practice != null
+    }
+
+    //    private fun updateButton() {
+//        submitButton.isEnabled = !busy && practice?.solutionFileName != null
+//    }
+
+    private fun showPractice(info: PracticeInfo) {
+        // Другая практика (другой курс или слайд): старый результат не нужен
+        if (practice?.id != info.id || practice?.courseId != info.courseId) clearResult()
+        practice = info
+        titleLabel.text = info.title
+        fileLabel.text = info.solutionFileName
+            ?.let { "Будет отправлен файл: $it" }
+            ?: "Не удалось определить файл для отправки: на слайде нет задачи"
+        showScore(info)
+        updateButton()
     }
 
     private fun loadPractice() {
@@ -155,21 +218,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         updateButton()
     }
 
-    private fun showPractice(info: PracticeInfo) {
-        // Другая практика (другой курс или слайд): старый результат не нужен
-        if (practice?.id != info.id || practice?.courseId != info.courseId) clearResult()
-        practice = info
-        titleLabel.text = info.title
-        fileLabel.text = info.solutionFileName
-            ?.let { "Будет отправлен файл: $it" }
-            ?: "Не удалось определить файл для отправки: на слайде нет задачи"
-        showScore(info)
-        updateButton()
-    }
-
-    private fun updateButton() {
-        submitButton.isEnabled = !busy && practice?.solutionFileName != null
-    }
 
     private fun submit() {
         val current = practice ?: return
@@ -180,11 +228,12 @@ class SubmitTab(private val project: Project) : UlearnTab {
         verdictLabel.foreground = UIUtil.getLabelForeground()
         verdictLabel.text = "Отправка…"
 
-        UlearnPracticeService.getInstance(project).submitSolution(current.courseId, current.id) { response ->
-            busy = false
-            updateButton()
-            showResult(response, current)
-        }
+        UlearnPracticeService.getInstance(project)
+            .submitSolution(current.courseId, current.id, manualFile()) { response ->
+                busy = false
+                updateButton()
+                showResult(response, current)
+            }
     }
 
     private fun showResult(response: SubmitResponse, info: PracticeInfo) {
