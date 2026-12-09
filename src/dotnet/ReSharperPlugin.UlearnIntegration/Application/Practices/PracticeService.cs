@@ -8,7 +8,7 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
-[SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
+[SolutionComponent(Instantiation.DemandAnyThreadUnsafe)]
 public class PracticeService(IPracticeContextProvider contextProvider, IPracticeApiClient apiClient, IUserProgressApiClient progressApiClient)
 {
     private volatile CacheEntry cache;

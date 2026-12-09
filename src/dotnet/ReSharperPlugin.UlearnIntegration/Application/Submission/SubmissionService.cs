@@ -10,7 +10,7 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 
-[SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
+[SolutionComponent(Instantiation.DemandAnyThreadUnsafe)]
 public class SubmissionService(
     PracticeService practiceService,
     ISolutionFileProvider fileProvider,
@@ -28,8 +28,7 @@ public class SubmissionService(
         try
         {
             var practice = await practiceService.GetPracticeAsync(ct)
-                           ?? throw new UlearnException(
-                               "В этом solution нет файла .ulearn с выбранной практикой.");
+                           ?? throw new UlearnException("В этом solution нет файла .ulearn с выбранной практикой.");
 
             if (practice.CourseId != expectedCourseId
                 || !string.Equals(practice.Id, expectedSlideId, StringComparison.OrdinalIgnoreCase))
@@ -56,9 +55,9 @@ public class SubmissionService(
             var solution = useManual
                 ? fileProvider.ReadSolutionFileByPath(solutionFilePath)
                 : fileProvider.ReadSolutionFile(practice.SolutionFileName);
-            
+
             var dto = await submissionApiClient.SubmitAsync(practice.CourseId, practice.Id, solution, ct);
-            
+
             var isRight = ParseVerdict(dto.Result);
             return new SubmissionResult(dto.Message, dto.Score, dto.WaitingForManualChecking,
                 isRight,
@@ -69,7 +68,7 @@ public class SubmissionService(
             Volatile.Write(ref isSending, 0);
         }
     }
-    
+
     private static bool? ParseVerdict(string result)
     {
         if (string.IsNullOrWhiteSpace(result))

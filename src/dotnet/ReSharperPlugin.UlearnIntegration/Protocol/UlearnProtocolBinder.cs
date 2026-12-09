@@ -16,7 +16,7 @@ using Unit = JetBrains.Core.Unit;
 
 namespace ReSharperPlugin.UlearnIntegration.Protocol;
 
-[SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
+[SolutionComponent(Instantiation.DemandAnyThreadUnsafe)]
 public class UlearnProtocolBinder
 {
     public UlearnProtocolBinder(
