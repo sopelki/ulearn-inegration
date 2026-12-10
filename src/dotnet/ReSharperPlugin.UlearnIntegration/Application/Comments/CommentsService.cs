@@ -8,7 +8,7 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Comments;
 
-[SolutionComponent(Instantiation.DemandAnyThreadUnsafe)]
+[SolutionComponent(Instantiation.ContainerAsyncAnyThreadUnsafe)]
 public class CommentsService(IPracticeContextProvider contextProvider, ICommentsApiClient apiClient)
 {
     /// <summary>

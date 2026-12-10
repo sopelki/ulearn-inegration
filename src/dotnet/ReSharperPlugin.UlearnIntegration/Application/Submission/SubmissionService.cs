@@ -10,7 +10,7 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 
-[SolutionComponent(Instantiation.DemandAnyThreadUnsafe)]
+[SolutionComponent(Instantiation.ContainerAsyncAnyThreadUnsafe)]
 public class SubmissionService(
     PracticeService practiceService,
     ISolutionFileProvider fileProvider,
