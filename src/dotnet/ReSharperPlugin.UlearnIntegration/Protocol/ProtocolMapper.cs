@@ -1,9 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using JetBrains.Rider.Model;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
+using ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing;
 
 namespace ReSharperPlugin.UlearnIntegration.Protocol;
 
@@ -29,13 +29,13 @@ internal static class ProtocolMapper
         new(comment.Id,
             comment.AuthorName,
             comment.Html,
-            FormatTime(comment.PublishTime),
+            ServerTime.Format(comment.PublishTime),
             comment.LikesCount,
             comment.IsPinned,
             [.. comment.Replies.Select(ToReplyInfo)]);
 
     private static SlideCommentReplyInfo ToReplyInfo(Comment reply) =>
-        new(reply.Id, reply.AuthorName, reply.Html, FormatTime(reply.PublishTime), reply.LikesCount);
+        new(reply.Id, reply.AuthorName, reply.Html, ServerTime.Format(reply.PublishTime), reply.LikesCount);
     
     public static ReviewsResponse ToReviewsResponse(this IReadOnlyList<SubmissionReviews> submissions) =>
         new(true, "", [.. submissions.Select(ToSubmissionVersion)]);
@@ -47,11 +47,11 @@ internal static class ProtocolMapper
             [.. submission.Reviews.Select(ToReviewComment)]);
 
     // Как в списке версий на сайте: "30 сентября 2025 в 09:45", плюс число замечаний, если они есть.
-    // "d MMMM" в культуре ru-RU даёт месяц в родительном падеже ("сентября").
     private static string FormatVersionTitle(SubmissionReviews submission)
     {
-        var time = submission.SubmissionTime?.ToString("d MMMM yyyy 'в' HH:mm", RussianCulture)
-                   ?? $"Посылка {submission.Id}";
+        var time = submission.SubmissionTime is { } submissionTime
+            ? ServerTime.FormatLong(submissionTime)
+            : $"Посылка {submission.Id}";
         var count = submission.Reviews.Count;
         return count == 0 ? time : $"{time}, {count} {RemarksWord(count)}";
     }
@@ -70,8 +70,6 @@ internal static class ProtocolMapper
         };
     }
 
-    private static readonly CultureInfo RussianCulture = CultureInfo.GetCultureInfo("ru-RU");
-
     private static ReviewComment ToReviewComment(CodeReview review) =>
         new(review.Id,
             review.Author?.ToAuthorInfo(),
@@ -81,15 +79,12 @@ internal static class ProtocolMapper
             review.FinishPosition,
             review.CodeFragment,
             review.RenderedComment,
-            FormatTime(review.AddingTime),
+            ServerTime.Format(review.AddingTime),
             [.. review.Replies.Select(ToResponseComment)]);
 
     private static ResponseComment ToResponseComment(ReviewReply reply) =>
-        new(reply.Text, reply.RenderedText, FormatTime(reply.PublishTime), reply.Author.ToAuthorInfo());
+        new(reply.Text, reply.RenderedText, ServerTime.Format(reply.PublishTime), reply.Author.ToAuthorInfo());
 
     private static AuthorInfo ToAuthorInfo(this ReviewAuthor author) =>
         new(author.FirstName, author.LastName, author.VisibleName, author.AvatarUrl);
-
-    private static string FormatTime(DateTimeOffset? time) =>
-        time?.ToString("dd.MM.yyyy HH:mm") ?? "";
 }

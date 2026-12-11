@@ -16,14 +16,15 @@ import javax.swing.JPanel
  * Карточка одного замечания ревью, по виду как карточки комментариев:
  * шапка («Строка 13» и кнопка), фрагмент кода, автор, текст, серая дата под текстом, ниже ответы с отступом.
  *
- * [onShowInCode] - что делать по кнопке «Показать в коде». null: кнопки нет (во всплывающем окне в редакторе).
+ * [onShowInCode] - что делать по кнопке «Показать в коде». null: это всплывающее окно в редакторе,
+ * тогда нет ни кнопки, ни шапки со строками, ни фрагмента кода: код и так подсвечен прямо под окном.
  */
 class ReviewCard(review: ReviewComment, onShowInCode: (() -> Unit)?) : RoundedCard(gap = 6) {
 
     init {
-        add(header(review, onShowInCode))
+        if (onShowInCode != null) add(header(review, onShowInCode))
 
-        if (review.codeFragment.isNotBlank()) {
+        if (onShowInCode != null && review.codeFragment.isNotBlank()) {
             // Через PracticeHtml.prepare, как блоки кода в тексте практики: длинные строки переносятся
             val code = "<pre><code>${StringUtil.escapeXmlEntities(review.codeFragment)}</code></pre>"
             add(htmlText(PracticeHtml.prepare(code)))
@@ -34,7 +35,7 @@ class ReviewCard(review: ReviewComment, onShowInCode: (() -> Unit)?) : RoundedCa
         if (review.comments.isNotEmpty()) add(replies(review))
     }
 
-    private fun header(review: ReviewComment, onShowInCode: (() -> Unit)?): JComponent {
+    private fun header(review: ReviewComment, onShowInCode: () -> Unit): JComponent {
         // На сервере строки считаются с нуля, а в редакторе с единицы
         val first = review.startLine + 1
         val last = review.finishLine + 1
@@ -43,10 +44,7 @@ class ReviewCard(review: ReviewComment, onShowInCode: (() -> Unit)?) : RoundedCa
         return JPanel(BorderLayout()).apply {
             isOpaque = false
             add(JBLabel(lines).apply { foreground = UIUtil.getContextHelpForeground() }, BorderLayout.WEST)
-            // ?.let: кнопку добавляем, только если передано действие
-            onShowInCode?.let { action ->
-                add(JButton("Показать в коде").apply { addActionListener { action() } }, BorderLayout.EAST)
-            }
+            add(JButton("Показать в коде").apply { addActionListener { onShowInCode() } }, BorderLayout.EAST)
         }
     }
 

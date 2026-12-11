@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -70,7 +69,7 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
 
         return new SubmissionReviewsDto(
             GetLong(submission, "id"),
-            ParseTime(JsonParser.GetString(submission, "timestamp")),
+            ServerTime.Parse(JsonParser.GetString(submission, "timestamp")),
             JsonParser.GetString(submission, "code") ?? "",
             reviews);
     }
@@ -100,7 +99,7 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
             JsonParser.GetInt(review, "finishLine"),
             JsonParser.GetInt(review, "finishPosition"),
             JsonParser.GetString(review, "renderedComment") ?? JsonParser.GetString(review, "comment") ?? "",
-            ParseTime(JsonParser.GetString(review, "addingTime")),
+            ServerTime.Parse(JsonParser.GetString(review, "addingTime")),
             replies);
     }
 
@@ -109,7 +108,7 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
             ParseAuthor(JsonParser.Find(reply, "author")) ?? UnknownAuthor,
             JsonParser.GetString(reply, "text") ?? "",
             JsonParser.GetString(reply, "renderedText") ?? "",
-            ParseTime(JsonParser.GetString(reply, "publishTime")));
+            ServerTime.Parse(JsonParser.GetString(reply, "publishTime")));
 
     // null: автора нет (замечание автоматической проверки)
     private static ReviewAuthorDto ParseAuthor(JsonElement? author)
@@ -125,12 +124,6 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
     }
 
     private static readonly ReviewAuthorDto UnknownAuthor = new("", "", "Пользователь", null);
-
-    // Сервер присылает время без часового пояса, как и в комментариях: считаем его местным.
-    private static DateTimeOffset? ParseTime(string value) =>
-        DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeLocal, out var time)
-            ? time
-            : null;
 
     private static long GetLong(JsonElement obj, string name) =>
         JsonParser.Find(obj, name) is { ValueKind: JsonValueKind.Number } number && number.TryGetInt64(out var value)
