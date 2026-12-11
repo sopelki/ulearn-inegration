@@ -13,6 +13,7 @@
     <applicationService serviceImplementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnCatalogService" />
     <applicationConfigurable parentId="tools" id="ulearn" displayName="Ulearn" instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnConfigurableGroup" />
     <applicationConfigurable parentId="ulearn" id="ulearn.settings" displayName="Курсы" instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnConfigurable" />
+    <applicationConfigurable parentId="ulearn" id="ulearn.review" displayName="Ревью" instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnReviewConfigurable" />
     <projectConfigurable parentId="ulearn" id="ulearn.account" displayName="Аккаунт" instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnAccountConfigurable" />
     <openapi.vcs.ui.cloneDialog.VcsCloneDialogExtension implementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnCloneDialogExtension" />
   </extensions>

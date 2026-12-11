@@ -1,5 +1,6 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
+import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.components.JBLabel
@@ -9,6 +10,7 @@ import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewsResponse
 import com.jetbrains.rd.ide.model.SubmissionVersion
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
 import javax.swing.JButton
@@ -26,7 +28,8 @@ class ReviewTab(private val project: Project) : UlearnTab {
 
     override fun createComponent(): JComponent = component
 
-    private val codeViewer = ReviewCodeViewer(project)
+    // Один на проект (сервис): за вкладкой с кодом следит он, а не вкладка «Ревью»
+    private val codeViewer = ReviewCodeViewer.getInstance(project)
 
     // Посылки из последнего ответа, от новых к старым. Индекс в списке = индекс в выпадающем списке
     private var versions: List<SubmissionVersion> = emptyList()
@@ -160,6 +163,8 @@ class ReviewTab(private val project: Project) : UlearnTab {
 
     private fun showCards(version: SubmissionVersion?) {
         cardsList.removeAll()
+        // Настройку читаем при каждой перерисовке: изменение подхватится при следующем показе вкладки
+        val showCode = service<UlearnSettings>().state.showReviewCode
         if (version != null) {
             if (version.reviews.isEmpty()) {
                 cardsList.add(JBLabel("К этой версии замечаний нет").apply {
@@ -167,7 +172,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
                 })
             }
             for (review in version.reviews) {
-                cardsList.add(ReviewCard(review) { codeViewer.show(version, review) })
+                cardsList.add(ReviewCard(review, onShowInCode = { codeViewer.show(version, review) }, showCode = showCode))
             }
         }
         cardsList.revalidate()

@@ -1,12 +1,20 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.icons.AllIcons
+import com.intellij.openapi.Disposable
 import com.intellij.openapi.actionSystem.AnAction
+import com.intellij.openapi.actionSystem.CommonDataKeys
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.components.Service
+import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
+import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.ScrollType
+import com.intellij.openapi.editor.event.EditorFactoryEvent
+import com.intellij.openapi.editor.event.EditorFactoryListener
 import com.intellij.openapi.editor.event.EditorMouseEvent
+import com.intellij.openapi.editor.event.EditorMouseEventArea
 import com.intellij.openapi.editor.event.EditorMouseListener
 import com.intellij.openapi.editor.event.EditorMouseMotionListener
 import com.intellij.openapi.editor.ex.EditorEx
@@ -18,6 +26,7 @@ import com.intellij.openapi.editor.markup.HighlighterTargetArea
 import com.intellij.openapi.editor.markup.MarkupModel
 import com.intellij.openapi.editor.markup.RangeHighlighter
 import com.intellij.openapi.editor.markup.TextAttributes
+import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.project.DumbAwareAction
@@ -45,31 +54,55 @@ import javax.swing.SwingUtilities
  * Показывает код посылки во вкладке редактора только для чтения и подсвечивает участки, к которым есть замечания.
  *
  * Подсветка в два состояния: все участки с замечаниями слегка выделены, а участок открытого замечания
- * (окно по клику или кнопка «Показать в коде») выделен ярко, пока окно не закрыто.
- * Участки, лежащие внутри другого участка (например, int внутри выделенного метода), обведены рамкой,
- * и клик по ним открывает именно их замечание: выбирается самый узкий участок под мышью.
+ * (окно по клику или кнопка «Показать в коде») выделен чуть сильнее, пока окно не закрыто.
+ * Участки внутри другого участка (int внутри выделенного метода) обведены рамкой, и клик по ним
+ * открывает именно их замечание: берётся самый узкий участок под мышью.
+ *
+ * Вкладку можно перетащить в соседнюю половину окна: Rider при этом создаёт для того же файла новый редактор.
+ * Поэтому настройка (только чтение, клики, курсор) делается для КАЖДОГО редактора с этим документом,
+ * через подписку на создание редакторов, а не один раз после открытия.
  *
  * Вкладка одна: при показе другой версии старая закрывается и открывается новая.
  * Файл живёт только в памяти (LightVirtualFile): на диск не пишется и в решение не попадает.
+ *
+ * Сервис проекта (@Service): один экземпляр на проект, платформа сама создаёт его и уничтожает с проектом.
+ * Disposable: при уничтожении платформа снимает подписки, привязанные к this.
  */
-class ReviewCodeViewer(private val project: Project) {
+@Service(Service.Level.PROJECT)
+class ReviewCodeViewer(private val project: Project) : Disposable {
 
-    /** Замечание и его подсветка в редакторе. */
+    /** Замечание и его подсветка в документе. */
     private class ReviewMark(val review: ReviewComment, val highlighter: RangeHighlighter) {
         val start: Int get() = highlighter.startOffset
         val end: Int get() = highlighter.endOffset
         val length: Int get() = end - start
     }
 
-    // Открытый сейчас файл и id посылки в нём. var: меняются при показе другой версии
+    // Открытый сейчас файл, его документ и id посылки. var: меняются при показе другой версии
     private var file: LightVirtualFile? = null
+    private var document: Document? = null
     private var shownVersionId: Long? = null
 
     // Подсветки открытой версии: по ним ищем, во что попал клик
     private var marks: List<ReviewMark> = emptyList()
 
-    // Яркая подсветка открытого замечания (поверх бледной); null, если окно не открыто
+    // Выделение открытого замечания (поверх бледного); null, если окно не открыто
     private var activeHighlighter: RangeHighlighter? = null
+
+    init {
+        // Любой новый редактор с нашим документом (в том числе после переноса вкладки в другую половину окна)
+        // настраиваем так же, как первый. Подписка снимется сама, когда сервис уничтожат (второй аргумент this)
+        EditorFactory.getInstance().addEditorFactoryListener(object : EditorFactoryListener {
+            override fun editorCreated(event: EditorFactoryEvent) {
+                val editor = event.editor
+                // === сравнивает ссылки (как ReferenceEquals в C#): это ровно наш документ
+                if (editor.document === document) setUpEditor(editor)
+            }
+        }, this)
+    }
+
+    // Подписка привязана к this, отдельно освобождать нечего
+    override fun dispose() = Unit
 
     /** Открыта ли вкладка с кодом (пользователь мог её закрыть). */
     val isOpen: Boolean
@@ -83,26 +116,15 @@ class ReviewCodeViewer(private val project: Project) {
         val editorManager = FileEditorManager.getInstance(project)
         val current = file
 
-        val editor: Editor = if (current != null && shownVersionId == version.id && isOpen) {
-            // Эта версия уже открыта: просто переключаемся на её вкладку
-            editorManager.openTextEditor(OpenFileDescriptor(project, current), true) ?: return
-        } else {
+        if (current == null || shownVersionId != version.id || !isOpen) {
             // ?.let { } выполнится, только если current не null (как if (current != null) в C#)
             current?.let { editorManager.closeFile(it) }
-
-            // В документах редактора переводы строк только \n, поэтому \r\n из посылки заменяем
-            val code = StringUtil.convertLineSeparators(version.code)
-            // Файл не помечаем как «нельзя записать»: тогда Rider пытается снять запрет и пишет
-            // «Failed to make … writable». Вместо этого ниже включаем у редактора режим просмотра.
-            val newFile = LightVirtualFile(fileName(version), code)
-            file = newFile
-            shownVersionId = version.id
-            activeHighlighter = null
-
-            val opened = editorManager.openTextEditor(OpenFileDescriptor(project, newFile), true) ?: return
-            setUp(opened, version.reviews)
-            opened
+            prepare(version)
         }
+        val openFile = file ?: return
+
+        // Редактор создаётся здесь; его настройку (только чтение, клики) делает подписка из init
+        val editor = editorManager.openTextEditor(OpenFileDescriptor(project, openFile), true) ?: return
 
         if (review == null) return
         val mark = marks.firstOrNull { it.review.id == review.id } ?: return
@@ -119,12 +141,27 @@ class ReviewCodeViewer(private val project: Project) {
         }
     }
 
-    private fun setUp(editor: Editor, reviews: Array<ReviewComment>) {
+    /** Создаёт файл с кодом версии и подсвечивает замечания. Сами вкладки ещё не открыты. */
+    private fun prepare(version: SubmissionVersion) {
+        // В документах редактора переводы строк только \n, поэтому \r\n из посылки заменяем
+        val code = StringUtil.convertLineSeparators(version.code)
+        // Файл не помечаем как «нельзя записать»: тогда Rider пытается снять запрет и пишет
+        // «Failed to make … writable». Вместо этого у каждого редактора включаем режим просмотра.
+        val newFile = LightVirtualFile(fileName(version), code)
+        val newDocument = FileDocumentManager.getInstance().getDocument(newFile)
+
+        file = newFile
+        document = newDocument
+        shownVersionId = version.id
+        activeHighlighter = null
+        // Подсветка живёт в документе, а не в редакторе: она одна на все его редакторы
+        marks = if (newDocument != null) highlight(newDocument, version.reviews) else emptyList()
+    }
+
+    private fun setUpEditor(editor: Editor) {
         // Режим просмотра: печатать нельзя, при попытке платформа сама пишет «This view is read-only».
         // as? - безопасное приведение типа (как as в C#): null, если редактор не EditorEx
         (editor as? EditorEx)?.isViewer = true
-
-        marks = highlight(editor, reviews)
 
         editor.addEditorMouseListener(object : EditorMouseListener {
             override fun mouseClicked(event: EditorMouseEvent) {
@@ -137,7 +174,7 @@ class ReviewCodeViewer(private val project: Project) {
             }
         })
 
-        // Курсор «рука» над подсвеченным текстом, чтобы было видно, что туда можно нажать
+        // Курсор «рука» над подсвеченным, чтобы было видно, что туда можно нажать
         editor.addEditorMouseMotionListener(object : EditorMouseMotionListener {
             override fun mouseMoved(event: EditorMouseEvent) {
                 val cursor = if (markAt(event) != null) Cursor.getPredefinedCursor(Cursor.HAND_CURSOR) else null
@@ -150,19 +187,21 @@ class ReviewCodeViewer(private val project: Project) {
     /**
      * Замечание под мышью или null. Если под мышью несколько вложенных участков, берём самый узкий:
      * иначе на int внутри выделенного метода нельзя было бы нажать.
-     * Только когда мышь над самим текстом, а не на пустом месте справа от строки.
+     *
+     * Пустое место справа от конца строки тоже считается: event.offset там равен концу строки,
+     * и если участок продолжается на следующую строку (жёлтое тянется до края), конец строки внутри участка.
+     * На последней строке участка жёлтого справа нет, и конец этой строки уже за участком.
      */
     private fun markAt(event: EditorMouseEvent): ReviewMark? {
-        if (!event.isOverText) return null
+        // Клики по полям слева (номера строк, значки) обрабатывает сам значок
+        if (event.area != EditorMouseEventArea.EDITING_AREA) return null
         val offset = event.offset
-        // filter = Where, minByOrNull = MinBy в C# (null, если список пуст)
+        // filter = Where, minByOrNull = MinBy в C# (null, если подходящих нет)
         return marks.filter { offset >= it.start && offset < it.end }.minByOrNull { it.length }
     }
 
-    private fun highlight(editor: Editor, reviews: Array<ReviewComment>): List<ReviewMark> {
-        val document = editor.document
-        // Разметка документа, а не конкретного редактора: подсветка видна и при разделении окна (split)
-        val markup = DocumentMarkupModel.forDocument(document, project, true)
+    private fun highlight(document: Document, reviews: Array<ReviewComment>): List<ReviewMark> {
+        val markup = markupOf(document)
 
         // Сначала считаем участки, потом подсвечиваем: чтобы понять, вложен ли участок, нужны все остальные.
         // map { } = Select в C#; to создаёт пару (замечание, участок)
@@ -189,8 +228,7 @@ class ReviewCodeViewer(private val project: Project) {
             val mark = ReviewMark(review, highlighter)
 
             val tooltip = tooltipHtml(review)
-            // По клику на значок окно ставим у начала участка (x = null)
-            highlighter.gutterIconRenderer = ReviewGutterIcon(tooltip) { showPopup(editor, mark, null) }
+            highlighter.gutterIconRenderer = ReviewGutterIcon(tooltip) { editor -> showPopup(editor, mark, null) }
             // Отметка на полосе справа от текста (как у ошибок и предупреждений).
             // Обычный вызов, а не "= ": у этого свойства в Java нет парного геттера без параметров
             highlighter.setErrorStripeMarkColor(MARK_COLOR)
@@ -198,6 +236,9 @@ class ReviewCodeViewer(private val project: Project) {
             mark
         }
     }
+
+    // Разметка документа, а не конкретного редактора: подсветка видна во всех его редакторах (и в split)
+    private fun markupOf(document: Document): MarkupModel = DocumentMarkupModel.forDocument(document, project, true)
 
     /**
      * Участок документа [start, end). data class: компилятор сам пишет equals/hashCode/toString,
@@ -217,7 +258,7 @@ class ReviewCodeViewer(private val project: Project) {
         return Span(document.getLineStartOffset(line), document.getLineEndOffset(line))
     }
 
-    /** Ярко выделяет участок открытого замечания, снимая выделение с предыдущего. */
+    /** Выделяет участок открытого замечания, снимая выделение с предыдущего. */
     private fun activate(markup: MarkupModel, mark: ReviewMark) {
         deactivate(markup)
         val attributes = TextAttributes().apply { backgroundColor = ACTIVE_BACKGROUND }
@@ -233,7 +274,7 @@ class ReviewCodeViewer(private val project: Project) {
     }
 
     /**
-     * Окно с карточкой замечания (автор, текст, ответы). Пока окно открыто, участок выделен ярко.
+     * Окно с карточкой замечания (автор, текст, время, ответы). Пока окно открыто, участок выделен сильнее.
      * Ставим окно так, чтобы оно не закрывало участок: под последней строкой участка,
      * а если снизу не помещается в видимую часть редактора, то над первой.
      * [x]: горизонталь окна в координатах текста редактора; null - у начала участка.
@@ -265,7 +306,7 @@ class ReviewCodeViewer(private val project: Project) {
             else -> below                                           // нигде целиком: всё равно снизу
         }
 
-        val markup = DocumentMarkupModel.forDocument(editor.document, project, true)
+        val markup = markupOf(editor.document)
         activate(markup, mark)
 
         val popup = JBPopupFactory.getInstance()
@@ -278,7 +319,7 @@ class ReviewCodeViewer(private val project: Project) {
         // object : Интерфейс { } - анонимный класс (в C# пришлось бы объявить класс или подписаться на событие)
         popup.addListener(object : JBPopupListener {
             override fun onClosed(event: LightweightWindowEvent) {
-                // Снимаем яркое выделение, только если это всё ещё наше (могли уже открыть другое окно)
+                // Снимаем выделение, только если это всё ещё наше (могли уже открыть другое окно)
                 if (activeHighlighter?.startOffset == mark.start && activeHighlighter?.endOffset == mark.end) {
                     deactivate(markup)
                 }
@@ -305,15 +346,22 @@ class ReviewCodeViewer(private val project: Project) {
         append("</html>")
     }
 
-    /** Значок на полях слева от строки с замечанием. Наведение: подсказка; клик: окно с замечанием. */
+    /**
+     * Значок на полях слева от строки с замечанием. Наведение: подсказка; клик: окно с замечанием.
+     * [onClick] получает редактор, в котором кликнули (их может быть несколько: вкладка в двух половинах окна).
+     */
     private class ReviewGutterIcon(
         private val tooltip: String,
-        private val onClick: () -> Unit,
+        private val onClick: (Editor) -> Unit,
     ) : GutterIconRenderer() {
         override fun getIcon(): Icon = AllIcons.General.Balloon
         override fun getTooltipText(): String = tooltip
 
-        override fun getClickAction(): AnAction = DumbAwareAction.create { onClick() }
+        override fun getClickAction(): AnAction = DumbAwareAction.create { e ->
+            // Редактор, по полям которого кликнули, платформа кладёт в данные события
+            val editor = e.getData(CommonDataKeys.EDITOR) ?: return@create
+            onClick(editor)
+        }
 
         // Платформа сравнивает значки, чтобы не перерисовывать одинаковые, поэтому equals/hashCode обязательны
         override fun equals(other: Any?): Boolean = other is ReviewGutterIcon && other.tooltip == tooltip
@@ -322,6 +370,9 @@ class ReviewCodeViewer(private val project: Project) {
 
     // companion object: аналог static-членов класса в C#
     companion object {
+        /** Сервис этого проекта. service<T>() - как получение зависимости из контейнера в C#. */
+        fun getInstance(project: Project): ReviewCodeViewer = project.service()
+
         /** Подпись замечания: у автоматической проверки автора нет. */
         fun authorName(review: ReviewComment): String = review.author?.visibleName ?: BOT_NAME
 
@@ -332,16 +383,18 @@ class ReviewCodeViewer(private val project: Project) {
         private const val POPUP_GAP = 4
         private const val POPUP_MAX_HEIGHT = 400
 
-        // Бледно-жёлтый для всех замечаний и ярко-жёлтый для открытого; первый цвет для светлой темы, второй для тёмной
+        // Бледно-жёлтый для всех замечаний и чуть плотнее для открытого;
+        // первый цвет для светлой темы, второй для тёмной
         private val FAINT_BACKGROUND = JBColor(Color(0xFFF7DA), Color(0x3A3422))
-        private val ACTIVE_BACKGROUND = JBColor(Color(0xFFE58A), Color(0x6B5A1E))
+        private val ACTIVE_BACKGROUND = JBColor(Color(0xFFF0B8), Color(0x4A4126))
         // Рамка вложенных участков и отметки на полосе справа
         private val MARK_COLOR = JBColor(Color(0xE0B000), Color(0xC9A227))
 
-        // "30 сентября 2025 в 09:45, 1 замечание" -> "Посылка 30 сентября 2025 в 09-45.cs"
+        // "24 сентября 2025 в 19:22, 3 замечания" -> "Ревью 24 сентября 2025 в 19-22.cs"
+        // Двоеточие заменяем: в именах файлов оно запрещено (Windows), даже если файл только в памяти
         private fun fileName(version: SubmissionVersion): String {
             val time = version.title.substringBefore(", ").replace(':', '-')
-            return "Посылка $time$FILE_EXTENSION"
+            return "Ревью $time$FILE_EXTENSION"
         }
     }
 }

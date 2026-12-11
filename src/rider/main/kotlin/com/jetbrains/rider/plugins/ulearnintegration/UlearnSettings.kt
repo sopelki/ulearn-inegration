@@ -11,6 +11,9 @@ class UlearnSettings : PersistentStateComponent<UlearnSettings.State> {
 
     class State {
         var enabledCourseIds: MutableList<String> = mutableListOf("BasicProgramming", "BasicProgramming2", "cs2")
+
+        // Показывать ли фрагмент кода в карточках вкладки «Ревью». По умолчанию нет: код и так подсвечен в редакторе
+        var showReviewCode: Boolean = false
     }
 
     private var myState = State()
