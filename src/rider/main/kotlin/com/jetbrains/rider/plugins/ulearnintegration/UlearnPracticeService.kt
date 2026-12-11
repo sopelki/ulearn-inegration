@@ -97,7 +97,7 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray())
+                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), null)
             }
 
             ApplicationManager.getApplication().invokeLater {

@@ -60,7 +60,7 @@ public class UlearnProtocolBinder
 
         model.GetReviews.Set((lt, _) => RunAsync(lt,
             GetReviewsAsync,
-            msg => new ReviewsResponse(false, msg, [])));
+            msg => new ReviewsResponse(false, msg, [], null)));
 
         _ = RestoreSessionAsync();
     }
@@ -141,10 +141,10 @@ public class UlearnProtocolBinder
     
     private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
     {
-        var submissions = await reviewService.GetSubmissionsAsync(ct);
-        return submissions == null
-            ? new ReviewsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", [])
-            : submissions.ToReviewsResponse();
+        var history = await reviewService.GetHistoryAsync(ct);
+        return history == null
+            ? new ReviewsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", [], null)
+            : history.ToReviewsResponse();
     }
 
     private async Task RestoreSessionAsync()

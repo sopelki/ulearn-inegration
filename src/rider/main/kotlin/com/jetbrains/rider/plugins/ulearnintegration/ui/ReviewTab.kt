@@ -105,6 +105,8 @@ class ReviewTab(private val project: Project) : UlearnTab {
     }
 
     private fun handle(response: ReviewsResponse) {
+        // Файл решения, рядом с которым открывать код посылки (null - не нашли, тогда открываем как раньше)
+        if (response.isSuccess) codeViewer.solutionFilePath = response.solutionFilePath
         when {
             !response.isSuccess -> {
                 setVersions(emptyList())

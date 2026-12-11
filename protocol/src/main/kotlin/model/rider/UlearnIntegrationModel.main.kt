@@ -137,6 +137,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("isSuccess", bool)
         field("message", string)
         field("submissions", array(SubmissionVersion))   // от новых к старым
+        field("solutionFilePath", string.nullable)       // файл решения в solution, рядом с ним показываем код посылки
     }
 
     init {

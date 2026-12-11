@@ -7,6 +7,7 @@ using System.Threading.Tasks;
 using JetBrains.Application.Parts;
 using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
+using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Review;
@@ -15,13 +16,15 @@ namespace ReSharperPlugin.UlearnIntegration.Application.Review;
 public class ReviewService(
     IPracticeContextProvider contextProvider,
     IAuthApiClient authApiClient,
-    IReviewApiClient reviewApiClient)
+    IReviewApiClient reviewApiClient,
+    PracticeService practiceService,
+    ISolutionFileProvider solutionFileProvider)
 {
     /// <summary>
-    /// Все посылки (версии решения) по практике из файла .ulearn, от новых к старым, с кодом и ревью.
-    /// null: практика не выбрана. Пустой список: посылок ещё нет.
+    /// Все посылки (версии решения) по практике из файла .ulearn, от новых к старым, с кодом и ревью,
+    /// и путь к файлу решения в solution. null: практика не выбрана. Пустой список посылок: их ещё нет.
     /// </summary>
-    public async Task<IReadOnlyList<SubmissionReviews>> GetSubmissionsAsync(CancellationToken ct = default)
+    public async Task<ReviewHistory> GetHistoryAsync(CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext();
         if (context == null) return null;
@@ -30,10 +33,36 @@ public class ReviewService(
         var account = await authApiClient.GetAccountInfoAsync(ct);
         var submissions = await reviewApiClient.GetSubmissionsAsync(context.CourseId, context.SlideId, account.Id, ct);
 
-        return submissions
+        var result = submissions
             .OrderByDescending(s => s.Timestamp)
             .Select(ToSubmission)
             .ToList();
+
+        return new ReviewHistory(result, await FindSolutionFileAsync(ct));
+    }
+
+    /// <summary>
+    /// Путь к файлу, в котором студент пишет решение (его имя знает слайд практики).
+    /// Без него ревью всё равно показываем, просто не рядом с решением, поэтому ошибки здесь не роняют запрос.
+    /// </summary>
+    private async Task<string> FindSolutionFileAsync(CancellationToken ct)
+    {
+        try
+        {
+            // Практика обычно уже в кэше PracticeService (её загрузила вкладка с текстом задания)
+            var practice = await practiceService.GetPracticeAsync(ct);
+            return string.IsNullOrEmpty(practice?.SolutionFileName)
+                ? null
+                : solutionFileProvider.FindSolutionFile(practice.SolutionFileName);
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception)
+        {
+            return null;
+        }
     }
 
     private static SubmissionReviews ToSubmission(SubmissionReviewsDto dto)

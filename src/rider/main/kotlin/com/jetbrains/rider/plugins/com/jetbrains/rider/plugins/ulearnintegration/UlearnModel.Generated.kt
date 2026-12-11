@@ -58,7 +58,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = -5952011470591772632L
+        const val serializationHash = 8799332481672347237L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -770,7 +770,8 @@ data class ReviewComment (
 data class ReviewsResponse (
     val isSuccess: Boolean,
     val message: String,
-    val submissions: Array<SubmissionVersion>
+    val submissions: Array<SubmissionVersion>,
+    val solutionFilePath: String?
 ) : IPrintable {
     //companion
     
@@ -783,13 +784,15 @@ data class ReviewsResponse (
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
             val submissions = buffer.readArray {SubmissionVersion.read(ctx, buffer)}
-            return ReviewsResponse(isSuccess, message, submissions)
+            val solutionFilePath = buffer.readNullable { buffer.readString() }
+            return ReviewsResponse(isSuccess, message, submissions, solutionFilePath)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewsResponse)  {
             buffer.writeBool(value.isSuccess)
             buffer.writeString(value.message)
             buffer.writeArray(value.submissions) { SubmissionVersion.write(ctx, buffer, it) }
+            buffer.writeNullable(value.solutionFilePath) { buffer.writeString(it) }
         }
         
         
@@ -808,6 +811,7 @@ data class ReviewsResponse (
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
         if (!(submissions contentDeepEquals other.submissions)) return false
+        if (solutionFilePath != other.solutionFilePath) return false
         
         return true
     }
@@ -817,6 +821,7 @@ data class ReviewsResponse (
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
         __r = __r*31 + submissions.contentDeepHashCode()
+        __r = __r*31 + if (solutionFilePath != null) solutionFilePath.hashCode() else 0
         return __r
     }
     //pretty print
@@ -826,6 +831,7 @@ data class ReviewsResponse (
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
             print("submissions = "); submissions.print(printer); println()
+            print("solutionFilePath = "); solutionFilePath.print(printer); println()
         }
         printer.print(")")
     }

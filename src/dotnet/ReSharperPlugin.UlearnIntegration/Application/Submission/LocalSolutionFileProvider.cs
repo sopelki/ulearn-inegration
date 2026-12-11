@@ -14,6 +14,12 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
 
     public string ReadSolutionFile(string fileName)
     {
+        var code = File.ReadAllText(FindSolutionFile(fileName));
+        return string.IsNullOrWhiteSpace(code) ? throw new InvalidOperationException($"Файл {fileName} пустой.") : code;
+    }
+
+    public string FindSolutionFile(string fileName)
+    {
         var root = solution.SolutionDirectory.FullPath;
 
         var matches = Directory
@@ -31,8 +37,7 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
                     $"{GetRelativePath(root, matches[1])}. Оставьте один.");
         }
 
-        var code = File.ReadAllText(matches[0]);
-        return string.IsNullOrWhiteSpace(code) ? throw new InvalidOperationException($"Файл {fileName} пустой.") : code;
+        return matches[0];
     }
 
     private static string GetRelativePath(string root, string path)

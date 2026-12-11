@@ -113,7 +113,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => -5952011470591772632L;
+    protected override long SerializationHash => 8799332481672347237L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -1082,13 +1082,15 @@ namespace JetBrains.Rider.Model
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
     [NotNull] public SubmissionVersion[] Submissions {get; private set;}
+    [CanBeNull] public string SolutionFilePath {get; private set;}
     
     //private fields
     //primary constructor
     public ReviewsResponse(
       bool isSuccess,
       [NotNull] string message,
-      [NotNull] SubmissionVersion[] submissions
+      [NotNull] SubmissionVersion[] submissions,
+      [CanBeNull] string solutionFilePath
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -1097,14 +1099,16 @@ namespace JetBrains.Rider.Model
       IsSuccess = isSuccess;
       Message = message;
       Submissions = submissions;
+      SolutionFilePath = solutionFilePath;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SubmissionVersion[] submissions)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SubmissionVersion[] submissions, [CanBeNull] out string solutionFilePath)
     {
       isSuccess = IsSuccess;
       message = Message;
       submissions = Submissions;
+      solutionFilePath = SolutionFilePath;
     }
     //statics
     
@@ -1113,18 +1117,22 @@ namespace JetBrains.Rider.Model
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
       var submissions = ReadSubmissionVersionArray(ctx, reader);
-      var _result = new ReviewsResponse(isSuccess, message, submissions);
+      var solutionFilePath = ReadStringNullable(ctx, reader);
+      var _result = new ReviewsResponse(isSuccess, message, submissions, solutionFilePath);
       return _result;
     };
     public static CtxReadDelegate<SubmissionVersion[]> ReadSubmissionVersionArray = SubmissionVersion.Read.Array();
+    public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
     
     public static CtxWriteDelegate<ReviewsResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
       WriteSubmissionVersionArray(ctx, writer, value.Submissions);
+      WriteStringNullable(ctx, writer, value.SolutionFilePath);
     };
     public static  CtxWriteDelegate<SubmissionVersion[]> WriteSubmissionVersionArray = SubmissionVersion.Write.Array();
+    public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
     
     //constants
     
@@ -1142,7 +1150,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message && Submissions.SequenceEqual(other.Submissions);
+      return IsSuccess == other.IsSuccess && Message == other.Message && Submissions.SequenceEqual(other.Submissions) && Equals(SolutionFilePath, other.SolutionFilePath);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1152,6 +1160,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
         hash = hash * 31 + Submissions.ContentHashCode();
+        hash = hash * 31 + (SolutionFilePath != null ? SolutionFilePath.GetHashCode() : 0);
         return hash;
       }
     }
@@ -1163,6 +1172,7 @@ namespace JetBrains.Rider.Model
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("submissions = "); Submissions.PrintEx(printer); printer.Println();
+        printer.Print("solutionFilePath = "); SolutionFilePath.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }

@@ -29,6 +29,9 @@ import com.intellij.openapi.editor.markup.TextAttributes
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
+import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
+import com.intellij.openapi.vfs.LocalFileSystem
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopupFactory
@@ -47,7 +50,9 @@ import java.awt.Cursor
 import java.awt.Dimension
 import java.awt.Point
 import java.awt.event.MouseEvent
+import java.nio.file.Path
 import javax.swing.Icon
+import javax.swing.SwingConstants
 import javax.swing.SwingUtilities
 
 /**
@@ -89,6 +94,15 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
     // Выделение открытого замечания (поверх бледного); null, если окно не открыто
     private var activeHighlighter: RangeHighlighter? = null
 
+    /**
+     * Полный путь к файлу решения в solution (приходит с бэкенда вместе с посылками).
+     * Если файл есть, код посылки открывается справа от него, и прокрутка двух сторон синхронна.
+     */
+    var solutionFilePath: String? = null
+
+    // Синхронная прокрутка; подписки привязаны к this и снимутся вместе с сервисом
+    private val scrollSync = ReviewScrollSync(project, this)
+
     init {
         // Любой новый редактор с нашим документом (в том числе после переноса вкладки в другую половину окна)
         // настраиваем так же, как первый. Подписка снимется сама, когда сервис уничтожат (второй аргумент this)
@@ -117,13 +131,31 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         val current = file
 
         if (current == null || shownVersionId != version.id || !isOpen) {
+            // Половина окна, где открыта прежняя версия (null - нигде не открыта).
             // ?.let { } выполнится, только если current не null (как if (current != null) в C#)
-            current?.let { editorManager.closeFile(it) }
+            val oldWindow = current?.let { old ->
+                FileEditorManagerEx.getInstanceEx(project).windows.firstOrNull { it.isFileOpen(old) }
+            }
             prepare(version)
+
+            // Сначала открываем новую версию в той же половине, и только потом закрываем старую.
+            // Иначе половина на миг пустеет, Rider её убирает и раскладка окна ломается
+            val newFile = file
+            if (oldWindow != null && newFile != null) {
+                oldWindow.setAsCurrentWindow(true)
+                editorManager.openFile(newFile, true)
+            }
+            current?.let { editorManager.closeFile(it) }
         }
         val openFile = file ?: return
 
-        // Редактор создаётся здесь; его настройку (только чтение, клики) делает подписка из init
+        // Если вкладки ещё нет и файл решения нашёлся: решение слева, посылка справа
+        val solution = findSolutionFile()
+        if (solution != null && !editorManager.isFileOpen(openFile)) openSideBySide(solution, openFile)
+        scrollSync.pair(solution?.let { FileDocumentManager.getInstance().getDocument(it) }, document)
+
+        // Редактор создаётся здесь (или уже создан при разделении окна); его настройку
+        // (только чтение, клики) делает подписка из init
         val editor = editorManager.openTextEditor(OpenFileDescriptor(project, openFile), true) ?: return
 
         if (review == null) return
@@ -138,6 +170,33 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         // Окно показываем чуть позже: только что открытый редактор ещё может быть не разложен на экране
         ApplicationManager.getApplication().invokeLater {
             if (!editor.isDisposed) showPopup(editor, mark, null)
+        }
+    }
+
+    /** Файл решения на диске, если бэкенд его нашёл и он ещё существует. */
+    private fun findSolutionFile(): VirtualFile? {
+        val path = solutionFilePath ?: return null
+        // refresh: файл могли создать уже после запуска Rider, тогда без обновления платформа его не знает
+        return LocalFileSystem.getInstance().refreshAndFindFileByNioFile(Path.of(path))
+    }
+
+    /**
+     * Открывает файл решения в текущей половине окна, а код посылки во второй половине.
+     * Если окно ещё не разделено, делит его вертикально (половины слева и справа).
+     */
+    private fun openSideBySide(solution: VirtualFile, review: VirtualFile) {
+        val editorManager = FileEditorManagerEx.getInstanceEx(project)
+        editorManager.openFile(solution, false)
+        val current = editorManager.currentWindow ?: return
+
+        // Другая половина окна уже есть: делаем её текущей, тогда следующее открытие файла попадёт туда
+        val other = editorManager.windows.firstOrNull { it != current }
+        if (other != null) {
+            other.setAsCurrentWindow(true)
+            editorManager.openFile(review, true)
+        } else {
+            // VERTICAL - разделитель вертикальный, половины рядом. forceSplit = true: делить, даже если файл уже открыт
+            current.split(SwingConstants.VERTICAL, true, review, true)
         }
     }
 

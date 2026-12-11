@@ -37,8 +37,8 @@ internal static class ProtocolMapper
     private static SlideCommentReplyInfo ToReplyInfo(Comment reply) =>
         new(reply.Id, reply.AuthorName, reply.Html, ServerTime.Format(reply.PublishTime), reply.LikesCount);
     
-    public static ReviewsResponse ToReviewsResponse(this IReadOnlyList<SubmissionReviews> submissions) =>
-        new(true, "", [.. submissions.Select(ToSubmissionVersion)]);
+    public static ReviewsResponse ToReviewsResponse(this ReviewHistory history) =>
+        new(true, "", [.. history.Submissions.Select(ToSubmissionVersion)], history.SolutionFilePath);
 
     private static SubmissionVersion ToSubmissionVersion(SubmissionReviews submission) =>
         new(submission.Id,

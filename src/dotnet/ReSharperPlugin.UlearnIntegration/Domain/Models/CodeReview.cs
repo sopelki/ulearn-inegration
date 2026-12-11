@@ -47,6 +47,14 @@ public class CodeReview(
     public IReadOnlyList<ReviewReply> Replies { get; } = replies;
 }
 
+// Все посылки по практике (от новых к старым) и путь к файлу решения в solution,
+// рядом с которым показывать код посылки. SolutionFilePath == null: файл не найден.
+public class ReviewHistory(IReadOnlyList<SubmissionReviews> submissions, string solutionFilePath)
+{
+    public IReadOnlyList<SubmissionReviews> Submissions { get; } = submissions;
+    public string SolutionFilePath { get; } = solutionFilePath;
+}
+
 // Одна посылка (версия решения) с её кодом и ревью. Reviews пустой: ревью к этой версии нет.
 public class SubmissionReviews(long id, DateTimeOffset? submissionTime, string code, IReadOnlyList<CodeReview> reviews)
 {
