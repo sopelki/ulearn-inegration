@@ -2,6 +2,7 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.ui.ColorUtil
+import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
@@ -102,6 +103,31 @@ open class RoundedCard(gap: Int = 6) : JPanel(VerticalStackLayout(JBUI.scale(gap
 
         /** Цвет карточки считается из темы при каждой отрисовке, поэтому смена темы подхватывается сама. */
         fun background(): Color = ColorUtil.mix(UIUtil.getPanelBackground(), UIUtil.getLabelForeground(), CONTRAST)
+    }
+}
+
+/**
+ * Надпись на скруглённой «плашке» цвета [fill] (как метка или тег). Нужна, чтобы важная короткая информация
+ * (например, «Строки 11–25») выделялась среди серых подписей.
+ */
+class PillLabel(text: String, private val fill: Color) : JBLabel(text) {
+
+    init {
+        isOpaque = false   // фон рисуем сами, со скруглением
+        border = JBUI.Borders.empty(2, 8)
+    }
+
+    override fun paintComponent(g: Graphics) {
+        val g2 = g.create() as Graphics2D
+        try {
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+            g2.color = fill
+            val arc = JBUI.scale(8)
+            g2.fillRoundRect(0, 0, width, height, arc, arc)
+        } finally {
+            g2.dispose()
+        }
+        super.paintComponent(g)   // текст поверх фона
     }
 }
 

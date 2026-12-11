@@ -8,26 +8,38 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewComment
 import java.awt.BorderLayout
+import java.awt.GridBagLayout
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
 
 /**
- * Карточка одного замечания ревью, по виду как карточки комментариев.
+ * Карточка одного замечания ревью. Сверху вниз, от главного к второстепенному:
  *
- * Во вкладке «Ревью» ([onShowInCode] передан): автор, текст, строка «Строки 11–25» с кнопкой «Показать в коде»,
- * фрагмент кода (только если [showCode]), время, ответы.
- * Во всплывающем окне в редакторе ([onShowInCode] = null): автор, текст, время, ответы.
- * Строк и кода там нет: участок и так подсвечен прямо рядом с окном.
+ *  [аватарка]  Автор (жирный)            - шапка, как на сайте
+ *              время (мелко, серым)
+ *  Текст замечания (обычный цвет)
+ *  [Строки 11–25] (жёлтая плашка)   [Показать в коде]
+ *  фрагмент кода (если включён в настройках)
+ *  ── ответы с отступом, у каждого своя шапка с аватаркой поменьше
+ *
+ * Во всплывающем окне в редакторе ([onShowInCode] = null) нет плашки со строками, кнопки и кода:
+ * участок и так подсвечен прямо рядом с окном.
  */
 class ReviewCard(
     review: ReviewComment,
     onShowInCode: (() -> Unit)?,
     showCode: Boolean = false,
-) : RoundedCard(gap = 6) {
+) : RoundedCard(gap = 8) {
 
     init {
-        add(authorLabel(ReviewCodeViewer.authorName(review), big = true))
+        add(authorHeader(
+            name = ReviewCodeViewer.authorName(review),
+            avatarUrl = review.author?.avatarUrl,   // ?.: у бота автора нет, тогда и адреса нет
+            time = review.addingTime,
+            avatarSize = AVATAR_SIZE,
+            nameFont = JBFont.label().biggerOn(1f).asBold(),
+        ))
         add(htmlText(PracticeHtml.prepare(review.renderedComment)))
 
         // ?.let: этот блок выполнится, только если onShowInCode не null
@@ -40,37 +52,47 @@ class ReviewCard(
             }
         }
 
-        timeLabel(review.addingTime)?.let { add(it) }
-
         if (review.comments.isNotEmpty()) add(replies(review))
     }
 
-    /** «Строки 11–25» слева и кнопка «Показать в коде» справа. */
+    /** Жёлтая плашка «Строки 11–25» слева (цвет как у подсветки в редакторе) и кнопка справа. */
     private fun linesRow(review: ReviewComment, onShowInCode: () -> Unit): JComponent {
         // На сервере строки считаются с нуля, а в редакторе с единицы
         val first = review.startLine + 1
         val last = review.finishLine + 1
         val lines = if (first == last) "Строка $first" else "Строки $first–$last"
 
+        // GridBagLayout без настроек держит плашку в её естественном размере и по центру по высоте,
+        // иначе BorderLayout растянул бы её до высоты кнопки
+        val pill = JPanel(GridBagLayout()).apply {
+            isOpaque = false
+            add(PillLabel(lines, ReviewCodeViewer.ACTIVE_BACKGROUND))
+        }
         return JPanel(BorderLayout()).apply {
             isOpaque = false
-            add(JBLabel(lines).apply { foreground = UIUtil.getContextHelpForeground() }, BorderLayout.WEST)
+            add(pill, BorderLayout.WEST)
             add(JButton("Показать в коде").apply { addActionListener { onShowInCode() } }, BorderLayout.EAST)
         }
     }
 
     private fun replies(review: ReviewComment): JComponent {
-        val list = verticalStack(gap = 10).apply {
-            // Отступ слева, как у ответов на макете
-            border = JBUI.Borders.empty(4, 24, 0, 0)
+        val list = verticalStack(gap = 12).apply {
+            // Отступ слева, как у ответов на сайте
+            border = JBUI.Borders.empty(8, 20, 0, 0)
             add(JBLabel(repliesTitle(review.comments.size)).apply {
                 foreground = JBColor.namedColor("Link.activeForeground", JBColor.BLUE)
+                font = JBFont.small()
             })
             for (reply in review.comments) {
-                add(verticalStack(gap = 4).apply {
-                    add(authorLabel(reply.author.visibleName, big = false))
+                add(verticalStack(gap = 6).apply {
+                    add(authorHeader(
+                        name = reply.author.visibleName,
+                        avatarUrl = reply.author.avatarUrl,
+                        time = reply.publishTime,
+                        avatarSize = REPLY_AVATAR_SIZE,
+                        nameFont = JBFont.label().asBold(),
+                    ))
                     add(htmlText(PracticeHtml.prepare(reply.renderedText)))
-                    timeLabel(reply.publishTime)?.let { add(it) }
                 })
             }
         }
@@ -83,14 +105,32 @@ class ReviewCard(
 
     // companion object: аналог static в C#
     private companion object {
-        fun authorLabel(name: String, big: Boolean): JComponent {
-            val font = if (big) JBFont.label().biggerOn(2f).asBold() else JBFont.label().asBold()
-            return JBLabel(name).apply { this.font = font }
-        }
+        const val AVATAR_SIZE = 32
+        const val REPLY_AVATAR_SIZE = 24
 
-        /** Серая подпись со временем; null, если время неизвестно. */
-        fun timeLabel(time: String): JComponent? =
-            if (time.isEmpty()) null else JBLabel(time).apply { foreground = UIUtil.getContextHelpForeground() }
+        /** Аватарка слева, справа имя и под ним мелкое серое время (если известно). */
+        fun authorHeader(name: String, avatarUrl: String?, time: String, avatarSize: Int, nameFont: JBFont): JComponent {
+            val texts = verticalStack(gap = 0).apply {
+                add(JBLabel(name).apply { font = nameFont })
+                if (time.isNotEmpty()) {
+                    add(JBLabel(time).apply {
+                        font = JBFont.small()
+                        foreground = UIUtil.getContextHelpForeground()
+                    })
+                }
+            }
+            // Аватарку тоже кладём через GridBagLayout, чтобы BorderLayout не растянул её по высоте
+            val avatar = JPanel(GridBagLayout()).apply {
+                isOpaque = false
+                add(AvatarView(name, avatarUrl, avatarSize))
+            }
+            // BorderLayout(отступ по горизонтали, по вертикали)
+            return JPanel(BorderLayout(JBUI.scale(10), 0)).apply {
+                isOpaque = false
+                add(avatar, BorderLayout.WEST)
+                add(texts, BorderLayout.CENTER)
+            }
+        }
 
         // 1 ответ, 2 ответа, 5 ответов, 11 ответов, 21 ответ
         fun repliesTitle(count: Int): String {

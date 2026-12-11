@@ -384,9 +384,11 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         private const val POPUP_MAX_HEIGHT = 400
 
         // Бледно-жёлтый для всех замечаний и чуть плотнее для открытого;
-        // первый цвет для светлой темы, второй для тёмной
+        // первый цвет для светлой темы, второй для тёмной.
+        // ACTIVE_BACKGROUND internal (виден во всём модуле): им же закрашена плашка «Строки …» в карточке,
+        // чтобы она визуально связывалась с подсветкой в редакторе
         private val FAINT_BACKGROUND = JBColor(Color(0xFFF7DA), Color(0x3A3422))
-        private val ACTIVE_BACKGROUND = JBColor(Color(0xFFF0B8), Color(0x4A4126))
+        internal val ACTIVE_BACKGROUND = JBColor(Color(0xFFF0B8), Color(0x4A4126))
         // Рамка вложенных участков и отметки на полосе справа
         private val MARK_COLOR = JBColor(Color(0xE0B000), Color(0xC9A227))
 
