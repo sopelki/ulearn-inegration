@@ -119,7 +119,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
             }
             response.submissions.isEmpty() -> {
                 setVersions(emptyList())
-                showStatus("Посылок пока нет")
+                showStatus("Вы ещё не отправляли решение этой практики")
             }
             else -> {
                 setVersions(response.submissions.toList())

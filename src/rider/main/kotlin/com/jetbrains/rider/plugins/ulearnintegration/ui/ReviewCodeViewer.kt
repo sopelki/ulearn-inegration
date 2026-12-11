@@ -30,6 +30,9 @@ import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.OpenFileDescriptor
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
+import com.intellij.openapi.fileEditor.impl.EditorWindow
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings.ReviewPosition
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.project.DumbAwareAction
@@ -149,9 +152,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         }
         val openFile = file ?: return
 
-        // Если вкладки ещё нет и файл решения нашёлся: решение слева, посылка справа
+        // Если вкладки ещё нет, файл решения нашёлся и в настройках включён показ рядом: делим окно
         val solution = findSolutionFile()
-        if (solution != null && !editorManager.isFileOpen(openFile)) openSideBySide(solution, openFile)
+        val settings = service<UlearnSettings>().state
+        if (settings.reviewSideBySide && solution != null && !editorManager.isFileOpen(openFile)) {
+            openSideBySide(solution, openFile, settings.reviewPosition)
+        }
         scrollSync.pair(solution?.let { FileDocumentManager.getInstance().getDocument(it) }, document)
 
         // Редактор создаётся здесь (или уже создан при разделении окна); его настройку
@@ -181,22 +187,69 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
     }
 
     /**
-     * Открывает файл решения в текущей половине окна, а код посылки во второй половине.
-     * Если окно ещё не разделено, делит его вертикально (половины слева и справа).
+     * Открывает код посылки и файл решения в двух половинах окна; посылка встаёт в сторону [position].
+     *
+     * Окно ещё не разделено: делим его. split() всегда кладёт новую половину справа или снизу,
+     * поэтому для «справа/снизу» в новую половину идёт посылка, а для «слева/сверху» файл решения.
+     * Окно уже разделено: раскладку не трогаем, посылку кладём в крайнюю половину с нужной стороны.
      */
-    private fun openSideBySide(solution: VirtualFile, review: VirtualFile) {
+    private fun openSideBySide(solution: VirtualFile, review: VirtualFile, position: ReviewPosition) {
         val editorManager = FileEditorManagerEx.getInstanceEx(project)
-        editorManager.openFile(solution, false)
-        val current = editorManager.currentWindow ?: return
+        val windows = editorManager.windows
 
-        // Другая половина окна уже есть: делаем её текущей, тогда следующее открытие файла попадёт туда
-        val other = editorManager.windows.firstOrNull { it != current }
-        if (other != null) {
-            other.setAsCurrentWindow(true)
+        if (windows.size >= 2) {
+            // Сортируем половины так, что последняя ближе всего к нужной стороне, а первая дальше всего
+            val sorted = windows.sortedBy { sideCoordinate(it, position) }
+            // setAsCurrentWindow: следующее openFile откроет файл именно в этой половине
+            sorted.first().setAsCurrentWindow(true)
+            editorManager.openFile(solution, false)
+            sorted.last().setAsCurrentWindow(true)
             editorManager.openFile(review, true)
-        } else {
-            // VERTICAL - разделитель вертикальный, половины рядом. forceSplit = true: делить, даже если файл уже открыт
-            current.split(SwingConstants.VERTICAL, true, review, true)
+            closeIfOpen(solution, sorted.last())
+            return
+        }
+
+        val current = editorManager.currentWindow ?: return
+        // VERTICAL - вертикальный разделитель (половины рядом), HORIZONTAL - горизонтальный (одна над другой)
+        val orientation = when (position) {
+            ReviewPosition.LEFT, ReviewPosition.RIGHT -> SwingConstants.VERTICAL
+            ReviewPosition.TOP, ReviewPosition.BOTTOM -> SwingConstants.HORIZONTAL
+        }
+        // forceSplit = true: делить, даже если файл уже открыт; последний аргумент - перевести ли фокус в новую половину
+        when (position) {
+            ReviewPosition.RIGHT, ReviewPosition.BOTTOM -> {
+                editorManager.openFile(solution, false)
+                // split возвращает новую половину (или null, если разделить не вышло)
+                val reviewWindow = current.split(orientation, true, review, true)
+                if (reviewWindow != null) closeIfOpen(solution, reviewWindow)
+            }
+            ReviewPosition.LEFT, ReviewPosition.TOP -> {
+                editorManager.openFile(review, true)
+                current.split(orientation, true, solution, false)
+                // Файл решения был открыт в этой половине и до разделения; теперь он во второй, здесь лишний
+                closeIfOpen(solution, current)
+            }
+        }
+    }
+
+    /** Закрывает вкладку [file] только в половине [window] (в других половинах она остаётся). */
+    private fun closeIfOpen(file: VirtualFile, window: EditorWindow) {
+        if (window.isFileOpen(file)) FileEditorManagerEx.getInstanceEx(project).closeFile(file, window)
+    }
+
+    /**
+     * Насколько половина окна близка к стороне [position]: чем больше число, тем ближе.
+     * Берём положение её панели вкладок на экране.
+     */
+    private fun sideCoordinate(window: EditorWindow, position: ReviewPosition): Int {
+        val component = window.tabbedPane.component
+        // locationOnScreen бросает исключение у невидимого компонента, поэтому проверяем isShowing
+        val point = if (component.isShowing) component.locationOnScreen else Point(0, 0)
+        return when (position) {
+            ReviewPosition.RIGHT -> point.x
+            ReviewPosition.LEFT -> -point.x
+            ReviewPosition.BOTTOM -> point.y
+            ReviewPosition.TOP -> -point.y
         }
     }
 

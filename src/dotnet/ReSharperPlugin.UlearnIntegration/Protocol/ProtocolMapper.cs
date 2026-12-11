@@ -51,7 +51,7 @@ internal static class ProtocolMapper
     {
         var time = submission.SubmissionTime is { } submissionTime
             ? ServerTime.FormatLong(submissionTime)
-            : $"Посылка {submission.Id}";
+            : $"Версия {submission.Id}";
         var count = submission.Reviews.Count;
         return count == 0 ? time : $"{time}, {count} {RemarksWord(count)}";
     }
