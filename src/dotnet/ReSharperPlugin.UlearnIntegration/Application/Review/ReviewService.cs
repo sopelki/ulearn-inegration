@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -17,10 +18,10 @@ public class ReviewService(
     IReviewApiClient reviewApiClient)
 {
     /// <summary>
-    /// Ревью самой новой посылки, у которой есть комментарии, по практике из файла .ulearn.
-    /// null: практика не выбрана.
+    /// Все посылки (версии решения) по практике из файла .ulearn, от новых к старым, с кодом и ревью.
+    /// null: практика не выбрана. Пустой список: посылок ещё нет.
     /// </summary>
-    public async Task<SubmissionReviews> GetLatestReviewsAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<SubmissionReviews>> GetSubmissionsAsync(CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext();
         if (context == null) return null;
@@ -29,21 +30,21 @@ public class ReviewService(
         var account = await authApiClient.GetAccountInfoAsync(ct);
         var submissions = await reviewApiClient.GetSubmissionsAsync(context.CourseId, context.SlideId, account.Id, ct);
 
-        var latest = submissions
-            .Where(s => s.Reviews.Count > 0)
+        return submissions
             .OrderByDescending(s => s.Timestamp)
-            .FirstOrDefault();
+            .Select(ToSubmission)
+            .ToList();
+    }
 
-        if (latest == null)
-            return new SubmissionReviews(null, []);
-
-        var reviews = latest.Reviews
+    private static SubmissionReviews ToSubmission(SubmissionReviewsDto dto)
+    {
+        var reviews = dto.Reviews
             .OrderBy(r => r.StartLine)
             .ThenBy(r => r.StartPosition)
-            .Select(r => ToCodeReview(r, latest.Code))
+            .Select(r => ToCodeReview(r, dto.Code))
             .ToList();
 
-        return new SubmissionReviews(latest.Timestamp, reviews);
+        return new SubmissionReviews(dto.Id, dto.Timestamp, dto.Code, reviews);
     }
 
     private static CodeReview ToCodeReview(ReviewDto dto, string code) =>

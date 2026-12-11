@@ -1,52 +1,86 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
-import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.text.StringUtil
+import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
-import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBUI
-import com.jetbrains.rd.ide.model.ReviewComment
+import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewsResponse
+import com.jetbrains.rd.ide.model.SubmissionVersion
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
-import java.net.URI
+import javax.swing.JButton
 import javax.swing.JComponent
-import javax.swing.JEditorPane
 import javax.swing.JPanel
-import javax.swing.event.HyperlinkEvent
-import javax.swing.text.html.HTMLDocument
 
-/** Вкладка с комментариями ревью к последней посылке по практике из файла .ulearn. Только чтение. */
+/**
+ * Вкладка с ревью посылок по практике из файла .ulearn. Только чтение.
+ * Сверху выбор версии (посылки), как на сайте; ниже карточки замечаний к выбранной версии.
+ * Код версии с подсвеченными замечаниями открывается в редакторе (ReviewCodeViewer).
+ */
 class ReviewTab(private val project: Project) : UlearnTab {
 
     override val title: String = "Ревью"
 
     override fun createComponent(): JComponent = component
 
-    // Сверху: «Загрузка…», ошибка или «Ревью посылки от 14.10.2026 19:54»
-    private val statusLabel = JBLabel().apply { border = JBUI.Borders.empty(6, SIDE_PADDING) }
+    private val codeViewer = ReviewCodeViewer(project)
 
-    private val reviewsPane = JEditorPane().apply {
-        editorKit = HTMLEditorKitBuilder().build()
-        isEditable = false
-        border = JBUI.Borders.empty(4, SIDE_PADDING)
-        addHyperlinkListener { e ->
-            if (e.eventType == HyperlinkEvent.EventType.ACTIVATED) {
-                e.url?.let { BrowserUtil.browse(it) }
-            }
-        }
+    // Посылки из последнего ответа, от новых к старым. Индекс в списке = индекс в выпадающем списке
+    private var versions: List<SubmissionVersion> = emptyList()
+
+    // Пока заполняем выпадающий список сами, его событие выбора игнорируем
+    private var fillingCombo = false
+
+    // «Загрузка…», ошибка или «Посылок пока нет». Скрыта, когда всё хорошо
+    private val statusLabel = JBLabel()
+
+    private val versionCombo = ComboBox<String>().apply {
+        // Лямбда вместо ActionListener: Kotlin сам превращает её в Java-интерфейс с одним методом (SAM)
+        addActionListener { if (!fillingCombo) onVersionSelected() }
+    }
+
+    private val openCodeButton = JButton("Открыть код версии").apply {
+        addActionListener { selectedVersion?.let { codeViewer.show(it) } }
+    }
+
+    // Подпись, выпадающий список на всю ширину, под ним кнопка (кнопка не растягивается: прижата влево)
+    private val versionPanel = verticalStack(gap = 4).apply {
+        add(JBLabel("Версия:"))
+        add(versionCombo)
+        add(JPanel(BorderLayout()).apply {
+            isOpaque = false
+            add(openCodeButton, BorderLayout.WEST)
+        })
+    }
+
+    // Карточки замечаний
+    private val cardsList = verticalStack(gap = 10).apply {
+        border = JBUI.Borders.empty(4, SIDE_PADDING, 12, SIDE_PADDING)
+    }
+
+    private val scrollPane = JBScrollPane(WidthLimitedPanel(cardsList, JBUI.scale(MAX_WIDTH))).apply {
+        border = JBUI.Borders.empty()
     }
 
     private val component: JComponent = JPanel(BorderLayout()).apply {
-        add(statusLabel, BorderLayout.NORTH)
-        add(JBScrollPane(reviewsPane).apply { border = JBUI.Borders.empty() }, BorderLayout.CENTER)
+        val top = verticalStack(gap = 6).apply {
+            border = JBUI.Borders.empty(8, SIDE_PADDING, 8, SIDE_PADDING)
+            add(statusLabel)
+            add(versionPanel)
+        }
+        add(top, BorderLayout.NORTH)
+        add(scrollPane, BorderLayout.CENTER)
     }
 
     // Номер последнего запроса: ответы на устаревшие запросы игнорируем (как в PracticeTab)
     private var requestId = 0
+
+    // getter без поля: вычисляется при каждом обращении (как свойство только с get в C#)
+    private val selectedVersion: SubmissionVersion?
+        get() = versions.getOrNull(versionCombo.selectedIndex)
 
     init {
         // Как в остальных вкладках: перезагружаем при каждом показе вкладки
@@ -54,11 +88,12 @@ class ReviewTab(private val project: Project) : UlearnTab {
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
             if (showingChanged && component.isShowing) reload()
         }
+        setVersions(emptyList())
     }
 
     private fun reload() {
         val id = ++requestId
-        statusLabel.text = "Загрузка…"
+        showStatus("Загрузка…")
 
         UlearnPracticeService.getInstance(project).loadReviews { response ->
             if (id != requestId) return@loadReviews
@@ -69,72 +104,79 @@ class ReviewTab(private val project: Project) : UlearnTab {
     private fun handle(response: ReviewsResponse) {
         when {
             !response.isSuccess -> {
-                showReviews(emptyArray())
-                statusLabel.text = "Не удалось загрузить ревью: ${response.message}"
+                setVersions(emptyList())
+                showStatus("Не удалось загрузить ревью: ${response.message}")
             }
             // Непустое сообщение при успехе: в solution нет .ulearn
             response.message.isNotEmpty() -> {
-                showReviews(emptyArray())
-                statusLabel.text = response.message
+                setVersions(emptyList())
+                showStatus(response.message)
             }
-            response.reviews.isEmpty() -> {
-                showReviews(emptyArray())
-                statusLabel.text = "Ревью пока нет"
+            response.submissions.isEmpty() -> {
+                setVersions(emptyList())
+                showStatus("Посылок пока нет")
             }
             else -> {
-                showReviews(response.reviews)
-                statusLabel.text = "Ревью посылки от ${response.submissionTime}"
+                setVersions(response.submissions.toList())
+                showStatus("")
             }
         }
     }
 
-    private fun showReviews(reviews: Array<ReviewComment>) {
-        (reviewsPane.document as HTMLDocument).base = URI(BASE_URL).toURL()
-        reviewsPane.text = buildHtml(reviews)
-        reviewsPane.caretPosition = 0   // иначе JEditorPane прокручивается в конец текста
+    private fun showStatus(text: String) {
+        statusLabel.text = text
+        statusLabel.isVisible = text.isNotEmpty()
     }
 
-    private fun buildHtml(reviews: Array<ReviewComment>): String = buildString {
-        append("<html><head><style>").append(PracticeHtml.css(reviewsPane.background)).append("</style></head><body>")
-        for (review in reviews) {
-            // На сервере строки считаются с нуля, а в редакторе с единицы
-            val first = review.startLine + 1
-            val last = review.finishLine + 1
-            val lines = if (first == last) "Строка $first" else "Строки $first–$last"
-            append("<p><b>").append(lines).append("</b></p>")
+    /** Заполняет список версий, по возможности сохраняя выбор пользователя. */
+    private fun setVersions(newVersions: List<SubmissionVersion>) {
+        val previousId = selectedVersion?.id
+        versions = newVersions
 
-            if (review.codeFragment.isNotBlank()) {
-                // Через PracticeHtml.prepare, как блоки кода в тексте практики: длинные строки переносятся
-                val code = "<pre><code>${StringUtil.escapeXmlEntities(review.codeFragment)}</code></pre>"
-                append(PracticeHtml.prepare(code))
-            }
+        fillingCombo = true
+        try {
+            versionCombo.removeAllItems()
+            newVersions.forEach { versionCombo.addItem(it.title) }
 
-            // ?.: author может быть null (замечание бота), тогда ?: подставляет подпись
-            val author = review.author?.visibleName ?: "Автоматическая проверка"
-            appendMessage(author, review.addingTime, review.renderedComment)
-
-            if (review.comments.isNotEmpty()) {
-                append("<div style=\"margin-left: 24px\">")
-                for (reply in review.comments) {
-                    appendMessage(reply.author.visibleName, reply.publishTime, reply.renderedText)
-                }
-                append("</div>")
-            }
-            append("<hr>")
+            // Та же версия, что была выбрана; иначе самая новая с замечаниями; иначе самая новая
+            val index = newVersions.indexOfFirst { it.id == previousId }.takeIf { it >= 0 }
+                ?: newVersions.indexOfFirst { it.reviews.isNotEmpty() }.takeIf { it >= 0 }
+                ?: 0
+            if (newVersions.isNotEmpty()) versionCombo.selectedIndex = index
+        } finally {
+            fillingCombo = false
         }
-        append("</body></html>")
+
+        versionPanel.isVisible = newVersions.isNotEmpty()
+        showCards(selectedVersion)
     }
 
-    private fun StringBuilder.appendMessage(author: String, time: String, html: String) {
-        append("<p><b>").append(StringUtil.escapeXmlEntities(author)).append("</b>")
-        if (time.isNotEmpty()) append(" <font color=\"gray\">").append(StringUtil.escapeXmlEntities(time)).append("</font>")
-        append("</p>")
-        // renderedComment / renderedText с сервера уже HTML
-        append("<div>").append(PracticeHtml.prepare(html)).append("</div>")
+    private fun onVersionSelected() {
+        val version = selectedVersion ?: return
+        showCards(version)
+        // Вкладка с кодом одна: если она открыта, показываем в ней выбранную версию
+        if (codeViewer.isOpen) codeViewer.show(version)
+    }
+
+    private fun showCards(version: SubmissionVersion?) {
+        cardsList.removeAll()
+        if (version != null) {
+            if (version.reviews.isEmpty()) {
+                cardsList.add(JBLabel("К этой версии замечаний нет").apply {
+                    foreground = UIUtil.getContextHelpForeground()
+                })
+            }
+            for (review in version.reviews) {
+                cardsList.add(ReviewCard(review) { codeViewer.show(version, review) })
+            }
+        }
+        cardsList.revalidate()
+        cardsList.repaint()
+        scrollPane.verticalScrollBar.value = 0
     }
 
     private companion object {
-        const val BASE_URL = "https://ulearn.me/"
         const val SIDE_PADDING = 16
+        const val MAX_WIDTH = 720
     }
 }

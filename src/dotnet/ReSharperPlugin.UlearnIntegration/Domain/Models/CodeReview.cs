@@ -47,9 +47,11 @@ public class CodeReview(
     public IReadOnlyList<ReviewReply> Replies { get; } = replies;
 }
 
-// Ревью одной посылки. SubmissionTime == null и пустой список: ревью пока нет.
-public class SubmissionReviews(DateTimeOffset? submissionTime, IReadOnlyList<CodeReview> reviews)
+// Одна посылка (версия решения) с её кодом и ревью. Reviews пустой: ревью к этой версии нет.
+public class SubmissionReviews(long id, DateTimeOffset? submissionTime, string code, IReadOnlyList<CodeReview> reviews)
 {
+    public long Id { get; } = id;
     public DateTimeOffset? SubmissionTime { get; } = submissionTime;
+    public string Code { get; } = code;
     public IReadOnlyList<CodeReview> Reviews { get; } = reviews;
 }

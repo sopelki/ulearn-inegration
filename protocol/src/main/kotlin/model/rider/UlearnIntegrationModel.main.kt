@@ -113,6 +113,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     }
 
     private val ReviewComment = structdef {
+        field("id", int)
         field("author", AuthorInfo.nullable)   // null: замечание автоматической проверки
         field("startLine", int)                // строки и позиции с нуля, как на сервере
         field("startPosition", int)
@@ -124,11 +125,18 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("comments", array(ResponseComment))
     }
 
+    // Одна посылка (версия решения): её код и ревью к ней
+    private val SubmissionVersion = structdef {
+        field("id", long)
+        field("title", string)                 // подпись для списка версий, как на сайте: "30 сентября 2025 в 09:45, 1 замечание"
+        field("code", string)                  // код посылки, к нему относятся строки и позиции замечаний
+        field("reviews", array(ReviewComment))
+    }
+
     private val ReviewsResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
-        field("submissionTime", string)        // время посылки, к которой относится ревью; "" если ревью нет
-        field("reviews", array(ReviewComment))
+        field("submissions", array(SubmissionVersion))   // от новых к старым
     }
 
     init {

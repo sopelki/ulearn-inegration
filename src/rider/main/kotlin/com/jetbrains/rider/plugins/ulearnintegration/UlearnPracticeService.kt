@@ -86,7 +86,7 @@ class UlearnPracticeService(private val project: Project) : Disposable {
     }
 
     /**
-     * Ревью последней посылки с комментариями по практике из файла .ulearn. Нужен вход в аккаунт.
+     * Все посылки по практике из файла .ulearn с кодом и ревью. Нужен вход в аккаунт.
      */
     fun loadReviews(onResult: (ReviewsResponse) -> Unit) {
         val model = project.solution.ulearnModel
@@ -97,7 +97,7 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", "", emptyArray())
+                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray())
             }
 
             ApplicationManager.getApplication().invokeLater {
