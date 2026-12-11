@@ -167,10 +167,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
             override fun mouseClicked(event: EditorMouseEvent) {
                 if (event.mouseEvent.button != MouseEvent.BUTTON1) return
                 val mark = markAt(event) ?: return
-                // Окно по горизонтали там, где кликнули (координаты переводим в систему текста редактора)
-                val mouse = event.mouseEvent
-                val x = SwingUtilities.convertPoint(mouse.component, mouse.point, editor.contentComponent).x
-                showPopup(editor, mark, x)
+                showPopup(editor, mark, clickPoint(editor, event.mouseEvent))
             }
         })
 
@@ -228,7 +225,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
             val mark = ReviewMark(review, highlighter)
 
             val tooltip = tooltipHtml(review)
-            highlighter.gutterIconRenderer = ReviewGutterIcon(tooltip) { editor -> showPopup(editor, mark, null) }
+            highlighter.gutterIconRenderer = ReviewGutterIcon(tooltip) { editor, mouse ->
+                // Значок стоит на полях: по высоте берём место клика, по горизонтали начало участка
+                val click = mouse?.let { clickPoint(editor, it) }
+                    ?.let { Point(editor.offsetToXY(mark.start).x, it.y) }
+                showPopup(editor, mark, click)
+            }
             // Отметка на полосе справа от текста (как у ошибок и предупреждений).
             // Обычный вызов, а не "= ": у этого свойства в Java нет парного геттера без параметров
             highlighter.setErrorStripeMarkColor(MARK_COLOR)
@@ -277,9 +279,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
      * Окно с карточкой замечания (автор, текст, время, ответы). Пока окно открыто, участок выделен сильнее.
      * Ставим окно так, чтобы оно не закрывало участок: под последней строкой участка,
      * а если снизу не помещается в видимую часть редактора, то над первой.
-     * [x]: горизонталь окна в координатах текста редактора; null - у начала участка.
+     * Если участок такой большой, что не помещается ни так, ни так, окно встаёт у места клика
+     * (иначе платформа сдвигает его в угол экрана).
+     * [click]: точка клика в координатах текста редактора; null - клика не было (кнопка «Показать в коде»),
+     * тогда вместо неё берём начало участка.
      */
-    private fun showPopup(editor: Editor, mark: ReviewMark, x: Int?) {
+    private fun showPopup(editor: Editor, mark: ReviewMark, click: Point?) {
         val width = JBUI.scale(POPUP_WIDTH)
         val card = ReviewCard(mark.review, onShowInCode = null)
         val content = WidthLimitedPanel(card, width)
@@ -298,12 +303,16 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         val gap = JBUI.scale(POPUP_GAP)
         val visible = editor.scrollingModel.visibleArea
 
+        // ?: - «если слева null, взять правое» (как ?? в C#). Без клика опорная точка - начало участка
+        val anchor = click ?: Point(start.x, start.y + editor.lineHeight)
+        val x = anchor.x
+
         val below = end.y + editor.lineHeight + gap
         val above = start.y - height - gap
         val y = when {
             below + height <= visible.y + visible.height -> below   // снизу помещается
             above >= visible.y -> above                             // сверху помещается
-            else -> below                                           // нигде целиком: всё равно снизу
+            else -> anchor.y + gap                                  // нигде целиком: у места клика
         }
 
         val markup = markupOf(editor.document)
@@ -325,8 +334,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
                 }
             }
         })
-        popup.show(RelativePoint(editor.contentComponent, Point(x ?: start.x, y)))
+        popup.show(RelativePoint(editor.contentComponent, Point(x, y)))
     }
+
+    /** Точка клика в координатах текста редактора (событие мыши приходит в координатах своего компонента). */
+    private fun clickPoint(editor: Editor, mouse: MouseEvent): Point =
+        SwingUtilities.convertPoint(mouse.component, mouse.point, editor.contentComponent)
 
     /** Смещение в документе по строке и позиции с сервера (обе с нуля). Выход за границы обрезаем. */
     private fun offset(document: Document, line: Int, position: Int): Int {
@@ -348,11 +361,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
 
     /**
      * Значок на полях слева от строки с замечанием. Наведение: подсказка; клик: окно с замечанием.
-     * [onClick] получает редактор, в котором кликнули (их может быть несколько: вкладка в двух половинах окна).
+     * [onClick] получает редактор, в котором кликнули (их может быть несколько: вкладка в двух половинах окна),
+     * и событие мыши (null, если значок «нажали» не мышью).
      */
     private class ReviewGutterIcon(
         private val tooltip: String,
-        private val onClick: (Editor) -> Unit,
+        private val onClick: (Editor, MouseEvent?) -> Unit,
     ) : GutterIconRenderer() {
         override fun getIcon(): Icon = AllIcons.General.Balloon
         override fun getTooltipText(): String = tooltip
@@ -360,7 +374,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         override fun getClickAction(): AnAction = DumbAwareAction.create { e ->
             // Редактор, по полям которого кликнули, платформа кладёт в данные события
             val editor = e.getData(CommonDataKeys.EDITOR) ?: return@create
-            onClick(editor)
+            onClick(editor, e.inputEvent as? MouseEvent)
         }
 
         // Платформа сравнивает значки, чтобы не перерисовывать одинаковые, поэтому equals/hashCode обязательны
