@@ -46,7 +46,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
         addActionListener { if (!fillingCombo) onVersionSelected() }
     }
 
-    private val openCodeButton = JButton("Открыть код версии").apply {
+    private val openCodeButton = JButton("Открыть ревью").apply {
         addActionListener { selectedVersion?.let { codeViewer.show(it) } }
     }
 
