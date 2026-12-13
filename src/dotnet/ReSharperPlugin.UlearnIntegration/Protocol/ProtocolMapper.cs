@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using System.Linq;
 using JetBrains.Rider.Model;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
@@ -36,5 +37,5 @@ internal static class ProtocolMapper
         new(reply.Id, reply.AuthorName, reply.Html, FormatTime(reply.PublishTime), reply.LikesCount);
     
     private static string FormatTime(DateTimeOffset? time) =>
-        time?.ToString("dd.MM.yyyy HH:mm") ?? "";
+        time?.ToString("dd.MM.yyyy HH:mm", CultureInfo.InvariantCulture) ?? "";
 }

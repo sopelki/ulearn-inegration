@@ -1,5 +1,6 @@
 using System.Threading;
 using System.Threading.Tasks;
+// ReSharper disable UnusedParameter.Global
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 

@@ -40,6 +40,7 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
         var normalizedRoot = root.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
                              + Path.DirectorySeparatorChar;
         return path.StartsWith(normalizedRoot, StringComparison.OrdinalIgnoreCase)
+            // ReSharper disable once ReplaceSubstringWithRangeIndexer
             ? path.Substring(normalizedRoot.Length)
             : path;
     }

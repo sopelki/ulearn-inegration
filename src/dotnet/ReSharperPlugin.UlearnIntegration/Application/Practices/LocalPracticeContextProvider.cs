@@ -34,9 +34,6 @@ public class LocalPracticeContextProvider(ISolution solution) : IPracticeContext
         if (context == null || string.IsNullOrEmpty(context.CourseId) || string.IsNullOrEmpty(context.SlideId))
             throw new UlearnException("Файл конфигурации практики поврежден.");
 
-        if (context.Version != 1)
-            throw new UlearnException($"Неподдерживаемая версия файла: {context.Version}.");
-
-        return new PracticeContext(context.CourseId, context.SlideId);
+        return context.Version != 1 ? throw new UlearnException($"Неподдерживаемая версия файла: {context.Version}.") : new PracticeContext(context.CourseId, context.SlideId);
     }
 }

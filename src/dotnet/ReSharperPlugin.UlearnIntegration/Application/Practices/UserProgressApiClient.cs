@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Linq;
 using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
@@ -19,6 +20,7 @@ public class UserProgressApiClient(UlearnApiProvider api) : IUserProgressApiClie
 {
     private readonly ApiClient apiClient = api.Client;
     private readonly IRequestAdapter requestAdapter = api.RequestAdapter;
+
     public async Task<SlideProgressDto> GetSlideProgressAsync(
         string courseId, string slideId, CancellationToken ct = default)
     {
@@ -37,7 +39,7 @@ public class UserProgressApiClient(UlearnApiProvider api) : IUserProgressApiClie
 
         if (Find(doc.RootElement, "userProgress") is not { ValueKind: JsonValueKind.Object } users)
             return null;
-        
+
         JsonElement? user = null;
         foreach (var property in users.EnumerateObject())
         {
@@ -49,11 +51,9 @@ public class UserProgressApiClient(UlearnApiProvider api) : IUserProgressApiClie
         if (user == null || Find(user.Value, "visitedSlides") is not { ValueKind: JsonValueKind.Object } slides)
             return null;
 
-        foreach (var slide in slides.EnumerateObject())
+        foreach (var slide in slides.EnumerateObject()
+                     .Where(slide => string.Equals(slide.Name, slideId, StringComparison.OrdinalIgnoreCase)))
         {
-            if (!string.Equals(slide.Name, slideId, StringComparison.OrdinalIgnoreCase))
-                continue;
-
             var score = Find(slide.Value, "score") is { ValueKind: JsonValueKind.Number } number
                 ? ReadInt(number)
                 : 0;
@@ -66,17 +66,15 @@ public class UserProgressApiClient(UlearnApiProvider api) : IUserProgressApiClie
 
     private static int ReadInt(JsonElement number) =>
         number.TryGetInt32(out var value) ? value : (int)Math.Round(number.GetDouble());
-    
+
     private static JsonElement? Find(JsonElement obj, string name)
     {
         if (obj.ValueKind != JsonValueKind.Object)
             return null;
 
-        foreach (var property in obj.EnumerateObject())
-        {
-            if (string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
-                return property.Value;
-        }
+        foreach (var property in obj.EnumerateObject()
+                     .Where(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase)))
+            return property.Value;
 
         return null;
     }

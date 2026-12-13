@@ -14,11 +14,8 @@ public class StoredTokenProvider(ITokenStorage storage) : IAccessTokenProvider
 
     public Task<string> GetAuthorizationTokenAsync(Uri uri,
         Dictionary<string, object> additionalAuthenticationContext = null,
-        CancellationToken cancellationToken = new())
-    {
-        if (!AllowedHostsValidator.IsUrlHostValid(uri))
-            throw new ArgumentException($"The uri {uri} is not valid.");
-
-        return storage.GetTokenAsync(cancellationToken);
-    }
+        CancellationToken cancellationToken = new()) =>
+        !AllowedHostsValidator.IsUrlHostValid(uri)
+            ? throw new ArgumentException($"The uri {uri} is not valid.")
+            : storage.GetTokenAsync(cancellationToken);
 }

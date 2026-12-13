@@ -21,10 +21,10 @@ public class CommentsService(IPracticeContextProvider contextProvider, IComments
         if (context == null) return null;
 
         var page = await apiClient.GetCommentsAsync(context.CourseId, context.SlideId, offset, count, ct);
-        return new CommentsPage(page.Comments.Select(ToComment).ToList(), page.TotalCount);
+        return new CommentsPage([.. page.Comments.Select(ToComment)], page.TotalCount);
     }
 
     private static Comment ToComment(CommentDto dto) =>
         new(dto.Id, dto.AuthorName, dto.Html, dto.PublishTime, dto.LikesCount, dto.IsPinned,
-            dto.Replies.Select(ToComment).ToList());
+            [.. dto.Replies.Select(ToComment)]);
 }

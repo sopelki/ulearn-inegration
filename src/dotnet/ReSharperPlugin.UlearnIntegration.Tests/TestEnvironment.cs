@@ -13,11 +13,11 @@ namespace ReSharperPlugin.UlearnIntegration.Tests;
 
 [ZoneDefinition]
 public class UlearnIntegrationTestEnvironmentZone : ITestsEnvZone, IRequire<PsiFeatureTestZone>,
-    IRequire<IUlearnIntegrationZone> { }
+    IRequire<IUlearnIntegrationZone>;
 
 [ZoneMarker]
 public class ZoneMarker : IRequire<ICodeEditingZone>, IRequire<ILanguageCSharpZone>,
-    IRequire<UlearnIntegrationTestEnvironmentZone> { }
+    IRequire<UlearnIntegrationTestEnvironmentZone>;
 
 [SetUpFixture]
-public class UlearnIntegrationTestsAssembly : ExtensionTestEnvironmentAssembly<UlearnIntegrationTestEnvironmentZone> { }
+public class UlearnIntegrationTestsAssembly : ExtensionTestEnvironmentAssembly<UlearnIntegrationTestEnvironmentZone>;

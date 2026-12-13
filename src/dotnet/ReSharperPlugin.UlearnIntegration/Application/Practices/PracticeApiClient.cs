@@ -28,8 +28,10 @@ public class PracticeApiClient(UlearnApiProvider api) : IPracticeApiClient
     public async Task<SlideDto> GetSlideDetailsAsync(string courseId, string slideId, CancellationToken ct)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
+        {
             throw new UlearnException(
                 $"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
+        }
 
 
         using var stream = await ApiErrors.TranslateAsync(() =>

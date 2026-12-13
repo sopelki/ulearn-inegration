@@ -48,5 +48,5 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
             comment.PublishTime,
             comment.LikesCount ?? 0,
             comment.IsPinnedToTop == true,
-            (comment.Replies ?? []).Select(ToDto).ToList());
+            [.. (comment.Replies ?? []).Select(ToDto)]);
 }
