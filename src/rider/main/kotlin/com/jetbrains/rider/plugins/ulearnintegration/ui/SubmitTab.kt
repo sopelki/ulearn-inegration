@@ -22,9 +22,7 @@ import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.SubmitResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
-import java.awt.BorderLayout
-import java.awt.Color
-import java.awt.Font
+import java.awt.*
 import java.awt.event.HierarchyEvent
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -73,29 +71,33 @@ class SubmitTab(private val project: Project) : UlearnTab {
         lineWrap = true
         wrapStyleWord = true
         font = Font(Font.MONOSPACED, Font.PLAIN, UIUtil.getLabelFont().size)
-        background = JBColor.lazy { ColorUtil.mix(UIUtil.getPanelBackground(), UIUtil.getLabelForeground(), 0.03) }
+        isOpaque = false
         border = JBUI.Borders.empty(8)
     }
 
     // Вывод может быть длинным, поэтому он в прокрутке; пока текста нет, прячем
     private val resultScroll = object : JBScrollPane(resultArea) {
-        override fun getPreferredSize(): java.awt.Dimension {
+        override fun getPreferredSize(): Dimension {
             val pref = super.getPreferredSize()
-            val maxHeight = (parent?.height ?: 0) - JBUI.scale(8)
-            if (maxHeight > 0 && pref.height > maxHeight) {
-                pref.height = maxHeight
-            }
+            val maxHeight = (parent?.parent?.height ?: 0) - JBUI.scale(8)   // теперь parent это обёртка
+            if (maxHeight > 0 && pref.height > maxHeight) pref.height = maxHeight
             return pref
         }
     }.apply {
-        border = JBUI.Borders.empty()
+        border = JBUI.Borders.empty(4) // чтобы текст и скроллбар не залезали на скруглённые углы
+        isOpaque = false
+        viewport.isOpaque = false
+    }
+
+    private val resultBox = RoundedBackgroundPanel().apply {
+        add(resultScroll, BorderLayout.CENTER)
         isVisible = false
     }
 
     private val resultContainer: JComponent = JPanel(BorderLayout()).apply {
         isOpaque = false
         border = JBUI.Borders.empty(0, SIDE_PADDING, 8, SIDE_PADDING)
-        add(resultScroll, BorderLayout.NORTH)
+        add(resultBox, BorderLayout.NORTH)
     }
 
     private val header: JComponent = panel {
@@ -113,6 +115,27 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private val component: JComponent = JPanel(BorderLayout()).apply {
         add(header, BorderLayout.NORTH)
         add(resultContainer, BorderLayout.CENTER)
+    }
+
+    /** Контейнер со скруглённым фоном и рамкой. */
+    private class RoundedBackgroundPanel(private val arc: Int = 12) : JPanel(BorderLayout()) {
+        init {
+            isOpaque = false
+        }
+
+        override fun paintComponent(g: Graphics) {
+            val g2 = g.create() as Graphics2D
+            try {
+                g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
+                val a = JBUI.scale(arc)
+                g2.color = ColorUtil.mix(UIUtil.getPanelBackground(), UIUtil.getLabelForeground(), 0.03)
+                g2.fillRoundRect(0, 0, width - 1, height - 1, a, a)
+                g2.color = JBColor.border()
+                g2.drawRoundRect(0, 0, width - 1, height - 1, a, a)
+            } finally {
+                g2.dispose()
+            }
+        }
     }
 
     // Практика, которую вкладка показывает и которую отправит
@@ -268,6 +291,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
                             submission.output?.takeIf { it.isNotBlank() } ?: "Результаты тестов не найдены"
                         )
                     }
+
                     null -> showVerdict(Verdict.NEUTRAL, "Результат тестов неизвестен", submission.message)
                 }
             }
@@ -303,7 +327,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private fun setResultText(text: String) {
         resultArea.text = text
         resultArea.caretPosition = 0
-        resultScroll.isVisible = text.isNotEmpty()
+        resultBox.isVisible = text.isNotEmpty()
         resultContainer.revalidate()
         resultContainer.repaint()
     }

@@ -26,7 +26,7 @@ internal class CodeBlockView(elem: Element) : BlockView(elem, Y_AXIS) {
         val g2 = g.create() as Graphics2D
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
-            val arc = JBUI.scale(8)
+            val arc = JBUI.scale(12)
             val h = r.height - top - bottom
             g2.color = ColorUtil.mix(base, UIUtil.getLabelForeground(), PracticeHtml.CODE_BLOCK_CONTRAST)
             g2.fillRoundRect(r.x, r.y + top, r.width - 1, h, arc, arc)
