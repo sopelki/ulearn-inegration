@@ -162,8 +162,8 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     private companion object {
         const val PAGE_SIZE = 20
-        const val SIDE_PADDING = 16
-        const val MAX_WIDTH = 720
+        const val SIDE_PADDING = 20
+        const val MAX_WIDTH = 640
 
         fun commentsCountText(count: Int): String {
             val word = when {
