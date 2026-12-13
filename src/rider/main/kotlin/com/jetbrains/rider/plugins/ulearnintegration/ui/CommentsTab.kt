@@ -27,7 +27,7 @@ class CommentsTab(private val project: Project) : UlearnTab {
         foreground = UIUtil.getContextHelpForeground()
         border = JBUI.Borders.compound(
             JBUI.Borders.customLine(JBColor.border(), 0, 0, 1, 0),
-            JBUI.Borders.empty(8, 0),
+            JBUI.Borders.empty(6, 4, 8, 4),
         )
     }
 

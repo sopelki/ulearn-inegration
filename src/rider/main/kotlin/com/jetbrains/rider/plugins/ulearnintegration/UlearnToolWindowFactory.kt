@@ -12,7 +12,7 @@ class UlearnToolWindowFactory : ToolWindowFactory {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {
         toolWindow.setTitleActions(listOf(UlearnOpenSettingsAction()))
         toolWindow.component.putClientProperty(ToolWindowContentUi.HIDE_ID_LABEL, "true")
-        (toolWindow as? ToolWindowEx)?.stretchWidth(100)
+        (toolWindow as? ToolWindowEx)?.stretchWidth(25)
 
         val tabs: List<UlearnTab> = listOf(
             PracticeTab(project),

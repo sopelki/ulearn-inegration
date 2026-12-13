@@ -30,7 +30,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
 
     private var fillingCombo = false
 
-    private val statusLabel = JBLabel()
+    private val statusLabel = JBLabel().apply { border = JBUI.Borders.empty(6, 4, 6, 4) }
 
     private val versionCombo = ComboBox<String>().apply {
         addActionListener { if (!fillingCombo) onVersionSelected() }
@@ -105,14 +105,17 @@ class ReviewTab(private val project: Project) : UlearnTab {
                 setVersions(emptyList())
                 showStatus("Не удалось загрузить ревью: ${response.message}")
             }
+
             response.message.isNotEmpty() -> {
                 setVersions(emptyList())
                 showStatus(response.message)
             }
+
             response.submissions.isEmpty() -> {
                 setVersions(emptyList())
                 showStatus("Вы ещё не отправляли решение этой практики")
             }
+
             else -> {
                 setVersions(response.submissions.toList())
                 showStatus("")
@@ -165,12 +168,14 @@ class ReviewTab(private val project: Project) : UlearnTab {
                 })
             }
             for (review in version.reviews) {
-                cardsList.add(ReviewCard(
-                    review,
-                    onShowInCode = { codeViewer.show(version, review) },
-                    showCode = showCode,
-                    onReply = { text, onDone -> codeViewer.reply(review.id, text, onDone) },
-                ))
+                cardsList.add(
+                    ReviewCard(
+                        review,
+                        onShowInCode = { codeViewer.show(version, review) },
+                        showCode = showCode,
+                        onReply = { text, onDone -> codeViewer.reply(review.id, text, onDone) },
+                    )
+                )
             }
         }
         cardsList.revalidate()
