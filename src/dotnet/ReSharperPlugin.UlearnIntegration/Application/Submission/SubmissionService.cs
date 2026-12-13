@@ -37,12 +37,6 @@ public class SubmissionService(
                     "Выбранная практика изменилась. Обновите вкладку и отправьте решение ещё раз.");
             }
 
-            if (string.IsNullOrEmpty(practice.SolutionFileName))
-            {
-                throw new UlearnException(
-                    "Не удалось определить файл для отправки: на слайде нет задачи или нестандартная заглушка.");
-            }
-
             var useManual = !string.IsNullOrWhiteSpace(solutionFilePath);
 
             if (!useManual && string.IsNullOrEmpty(practice.SolutionFileName))
