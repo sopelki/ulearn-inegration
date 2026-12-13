@@ -150,7 +150,11 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
             throw IOException("Папка $target уже существует и не пуста")
         }
         val url = catalogService.catalog.projectUrl(exercise)
-            ?: throw IOException("У этого задания нет проекта для скачивания")
+            ?: throw IOException(
+                "У задания нет проекта для скачивания.<br>" +
+                        "Скорее всего, его нужно выполнять в проекте предыдущего задания.<br><br>" +
+                        "Чтобы перейти к новому заданию в проекте предыдущего задания, откройте вкладку «Практики»."
+            )
         return ProjectDownloader.download(exercise, url, target)
     }
 
