@@ -18,6 +18,7 @@ import com.jetbrains.rider.projectView.solution
 class UlearnAuthService(private val project: Project) : Disposable {
 
     private val lifetimeDef = LifetimeDefinition()
+    private var userTrackingStarted = false
 
     // Лямбда callback: (LoginResponse) -> Unit это как Action<LoginResponse> в C#
     fun login(login: String, password: String, onResult: (LoginResponse) -> Unit) {
@@ -49,6 +50,18 @@ class UlearnAuthService(private val project: Project) : Disposable {
         project.solution.ulearnModel.currentUser.advise(nested) { user ->
             ApplicationManager.getApplication().invokeLater({ listener(user) }, ModalityState.any())
         }
+    }
+
+    fun trackUserForTelemetry() {
+        ApplicationManager.getApplication().invokeLater({
+            if (userTrackingStarted) return@invokeLater
+            userTrackingStarted = true
+
+            val lifetime = lifetimeDef.lifetime
+            project.solution.ulearnModel.currentUser.advise(lifetime) { user ->
+                UlearnEvents.userChanged(user?.id)
+            }
+        }, ModalityState.any())
     }
 
     override fun dispose() {

@@ -47,6 +47,7 @@ namespace JetBrains.Rider.Model
     [NotNull] public IRdEndpoint<PracticeRequest, PracticeResponse> GetPractice => _GetPractice;
     [NotNull] public IRdEndpoint<SubmitRequest, SubmitResponse> SubmitSolution => _SubmitSolution;
     [NotNull] public IRdEndpoint<SlideCommentsRequest, SlideCommentsResponse> GetComments => _GetComments;
+    [NotNull] public IRdEndpoint<Unit, ReviewsResponse> GetReviews => _GetReviews;
     [NotNull] public IViewableProperty<UserInfo> CurrentUser => _CurrentUser;
     
     //private fields
@@ -55,6 +56,7 @@ namespace JetBrains.Rider.Model
     [NotNull] private readonly RdCall<PracticeRequest, PracticeResponse> _GetPractice;
     [NotNull] private readonly RdCall<SubmitRequest, SubmitResponse> _SubmitSolution;
     [NotNull] private readonly RdCall<SlideCommentsRequest, SlideCommentsResponse> _GetComments;
+    [NotNull] private readonly RdCall<Unit, ReviewsResponse> _GetReviews;
     [NotNull] private readonly RdProperty<UserInfo> _CurrentUser;
     
     //primary constructor
@@ -64,6 +66,7 @@ namespace JetBrains.Rider.Model
       [NotNull] RdCall<PracticeRequest, PracticeResponse> getPractice,
       [NotNull] RdCall<SubmitRequest, SubmitResponse> submitSolution,
       [NotNull] RdCall<SlideCommentsRequest, SlideCommentsResponse> getComments,
+      [NotNull] RdCall<Unit, ReviewsResponse> getReviews,
       [NotNull] RdProperty<UserInfo> currentUser
     )
     {
@@ -72,6 +75,7 @@ namespace JetBrains.Rider.Model
       if (getPractice == null) throw new ArgumentNullException("getPractice");
       if (submitSolution == null) throw new ArgumentNullException("submitSolution");
       if (getComments == null) throw new ArgumentNullException("getComments");
+      if (getReviews == null) throw new ArgumentNullException("getReviews");
       if (currentUser == null) throw new ArgumentNullException("currentUser");
       
       _Login = login;
@@ -79,6 +83,7 @@ namespace JetBrains.Rider.Model
       _GetPractice = getPractice;
       _SubmitSolution = submitSolution;
       _GetComments = getComments;
+      _GetReviews = getReviews;
       _CurrentUser = currentUser;
       _CurrentUser.OptimizeNested = true;
       _CurrentUser.ValueCanBeNull = true;
@@ -87,6 +92,7 @@ namespace JetBrains.Rider.Model
       BindableChildren.Add(new KeyValuePair<string, object>("getPractice", _GetPractice));
       BindableChildren.Add(new KeyValuePair<string, object>("submitSolution", _SubmitSolution));
       BindableChildren.Add(new KeyValuePair<string, object>("getComments", _GetComments));
+      BindableChildren.Add(new KeyValuePair<string, object>("getReviews", _GetReviews));
       BindableChildren.Add(new KeyValuePair<string, object>("currentUser", _CurrentUser));
     }
     //secondary constructor
@@ -97,6 +103,7 @@ namespace JetBrains.Rider.Model
       new RdCall<PracticeRequest, PracticeResponse>(PracticeRequest.Read, PracticeRequest.Write, PracticeResponse.Read, PracticeResponse.Write),
       new RdCall<SubmitRequest, SubmitResponse>(SubmitRequest.Read, SubmitRequest.Write, SubmitResponse.Read, SubmitResponse.Write),
       new RdCall<SlideCommentsRequest, SlideCommentsResponse>(SlideCommentsRequest.Read, SlideCommentsRequest.Write, SlideCommentsResponse.Read, SlideCommentsResponse.Write),
+      new RdCall<Unit, ReviewsResponse>(JetBrains.Rd.Impl.Serializers.ReadVoid, JetBrains.Rd.Impl.Serializers.WriteVoid, ReviewsResponse.Read, ReviewsResponse.Write),
       new RdProperty<UserInfo>(ReadUserInfoNullable, WriteUserInfoNullable)
     ) {}
     //deconstruct trait
@@ -106,7 +113,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => 5125098406274012244L;
+    protected override long SerializationHash => 8799332481672347237L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -132,6 +139,7 @@ namespace JetBrains.Rider.Model
         printer.Print("getPractice = "); _GetPractice.PrintEx(printer); printer.Println();
         printer.Print("submitSolution = "); _SubmitSolution.PrintEx(printer); printer.Println();
         printer.Print("getComments = "); _GetComments.PrintEx(printer); printer.Println();
+        printer.Print("getReviews = "); _GetReviews.PrintEx(printer); printer.Println();
         printer.Print("currentUser = "); _CurrentUser.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
@@ -149,6 +157,119 @@ namespace JetBrains.Rider.Model
     public static UlearnModel GetUlearnModel(this Solution solution)
     {
       return solution.GetOrCreateExtension("ulearnModel", () => new UlearnModel());
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:101</p>
+  /// </summary>
+  public sealed class AuthorInfo : IPrintable, IEquatable<AuthorInfo>
+  {
+    //fields
+    //public fields
+    [NotNull] public string FirstName {get; private set;}
+    [NotNull] public string LastName {get; private set;}
+    [NotNull] public string VisibleName {get; private set;}
+    [CanBeNull] public string AvatarUrl {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public AuthorInfo(
+      [NotNull] string firstName,
+      [NotNull] string lastName,
+      [NotNull] string visibleName,
+      [CanBeNull] string avatarUrl
+    )
+    {
+      if (firstName == null) throw new ArgumentNullException("firstName");
+      if (lastName == null) throw new ArgumentNullException("lastName");
+      if (visibleName == null) throw new ArgumentNullException("visibleName");
+      
+      FirstName = firstName;
+      LastName = lastName;
+      VisibleName = visibleName;
+      AvatarUrl = avatarUrl;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct([NotNull] out string firstName, [NotNull] out string lastName, [NotNull] out string visibleName, [CanBeNull] out string avatarUrl)
+    {
+      firstName = FirstName;
+      lastName = LastName;
+      visibleName = VisibleName;
+      avatarUrl = AvatarUrl;
+    }
+    //statics
+    
+    public static CtxReadDelegate<AuthorInfo> Read = (ctx, reader) => 
+    {
+      var firstName = reader.ReadString();
+      var lastName = reader.ReadString();
+      var visibleName = reader.ReadString();
+      var avatarUrl = ReadStringNullable(ctx, reader);
+      var _result = new AuthorInfo(firstName, lastName, visibleName, avatarUrl);
+      return _result;
+    };
+    public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
+    
+    public static CtxWriteDelegate<AuthorInfo> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.FirstName);
+      writer.Write(value.LastName);
+      writer.Write(value.VisibleName);
+      WriteStringNullable(ctx, writer, value.AvatarUrl);
+    };
+    public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((AuthorInfo) obj);
+    }
+    public bool Equals(AuthorInfo other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return FirstName == other.FirstName && LastName == other.LastName && VisibleName == other.VisibleName && Equals(AvatarUrl, other.AvatarUrl);
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + FirstName.GetHashCode();
+        hash = hash * 31 + LastName.GetHashCode();
+        hash = hash * 31 + VisibleName.GetHashCode();
+        hash = hash * 31 + (AvatarUrl != null ? AvatarUrl.GetHashCode() : 0);
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("AuthorInfo (");
+      using (printer.IndentCookie()) {
+        printer.Print("firstName = "); FirstName.PrintEx(printer); printer.Println();
+        printer.Print("lastName = "); LastName.PrintEx(printer); printer.Println();
+        printer.Print("visibleName = "); VisibleName.PrintEx(printer); printer.Println();
+        printer.Print("avatarUrl = "); AvatarUrl.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
     }
   }
   
@@ -490,7 +611,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:59</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:60</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -573,7 +694,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:63</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:64</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -676,7 +797,397 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:79</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:108</p>
+  /// </summary>
+  public sealed class ResponseComment : IPrintable, IEquatable<ResponseComment>
+  {
+    //fields
+    //public fields
+    [NotNull] public string Text {get; private set;}
+    [NotNull] public string RenderedText {get; private set;}
+    [NotNull] public string PublishTime {get; private set;}
+    [NotNull] public AuthorInfo Author {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public ResponseComment(
+      [NotNull] string text,
+      [NotNull] string renderedText,
+      [NotNull] string publishTime,
+      [NotNull] AuthorInfo author
+    )
+    {
+      if (text == null) throw new ArgumentNullException("text");
+      if (renderedText == null) throw new ArgumentNullException("renderedText");
+      if (publishTime == null) throw new ArgumentNullException("publishTime");
+      if (author == null) throw new ArgumentNullException("author");
+      
+      Text = text;
+      RenderedText = renderedText;
+      PublishTime = publishTime;
+      Author = author;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct([NotNull] out string text, [NotNull] out string renderedText, [NotNull] out string publishTime, [NotNull] out AuthorInfo author)
+    {
+      text = Text;
+      renderedText = RenderedText;
+      publishTime = PublishTime;
+      author = Author;
+    }
+    //statics
+    
+    public static CtxReadDelegate<ResponseComment> Read = (ctx, reader) => 
+    {
+      var text = reader.ReadString();
+      var renderedText = reader.ReadString();
+      var publishTime = reader.ReadString();
+      var author = AuthorInfo.Read(ctx, reader);
+      var _result = new ResponseComment(text, renderedText, publishTime, author);
+      return _result;
+    };
+    
+    public static CtxWriteDelegate<ResponseComment> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.Text);
+      writer.Write(value.RenderedText);
+      writer.Write(value.PublishTime);
+      AuthorInfo.Write(ctx, writer, value.Author);
+    };
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((ResponseComment) obj);
+    }
+    public bool Equals(ResponseComment other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return Text == other.Text && RenderedText == other.RenderedText && PublishTime == other.PublishTime && Equals(Author, other.Author);
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + Text.GetHashCode();
+        hash = hash * 31 + RenderedText.GetHashCode();
+        hash = hash * 31 + PublishTime.GetHashCode();
+        hash = hash * 31 + Author.GetHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("ResponseComment (");
+      using (printer.IndentCookie()) {
+        printer.Print("text = "); Text.PrintEx(printer); printer.Println();
+        printer.Print("renderedText = "); RenderedText.PrintEx(printer); printer.Println();
+        printer.Print("publishTime = "); PublishTime.PrintEx(printer); printer.Println();
+        printer.Print("author = "); Author.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:115</p>
+  /// </summary>
+  public sealed class ReviewComment : IPrintable, IEquatable<ReviewComment>
+  {
+    //fields
+    //public fields
+    public int Id {get; private set;}
+    [CanBeNull] public AuthorInfo Author {get; private set;}
+    public int StartLine {get; private set;}
+    public int StartPosition {get; private set;}
+    public int FinishLine {get; private set;}
+    public int FinishPosition {get; private set;}
+    [NotNull] public string CodeFragment {get; private set;}
+    [NotNull] public string RenderedComment {get; private set;}
+    [NotNull] public string AddingTime {get; private set;}
+    [NotNull] public ResponseComment[] Comments {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public ReviewComment(
+      int id,
+      [CanBeNull] AuthorInfo author,
+      int startLine,
+      int startPosition,
+      int finishLine,
+      int finishPosition,
+      [NotNull] string codeFragment,
+      [NotNull] string renderedComment,
+      [NotNull] string addingTime,
+      [NotNull] ResponseComment[] comments
+    )
+    {
+      if (codeFragment == null) throw new ArgumentNullException("codeFragment");
+      if (renderedComment == null) throw new ArgumentNullException("renderedComment");
+      if (addingTime == null) throw new ArgumentNullException("addingTime");
+      if (comments == null) throw new ArgumentNullException("comments");
+      
+      Id = id;
+      Author = author;
+      StartLine = startLine;
+      StartPosition = startPosition;
+      FinishLine = finishLine;
+      FinishPosition = finishPosition;
+      CodeFragment = codeFragment;
+      RenderedComment = renderedComment;
+      AddingTime = addingTime;
+      Comments = comments;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct(out int id, [CanBeNull] out AuthorInfo author, out int startLine, out int startPosition, out int finishLine, out int finishPosition, [NotNull] out string codeFragment, [NotNull] out string renderedComment, [NotNull] out string addingTime, [NotNull] out ResponseComment[] comments)
+    {
+      id = Id;
+      author = Author;
+      startLine = StartLine;
+      startPosition = StartPosition;
+      finishLine = FinishLine;
+      finishPosition = FinishPosition;
+      codeFragment = CodeFragment;
+      renderedComment = RenderedComment;
+      addingTime = AddingTime;
+      comments = Comments;
+    }
+    //statics
+    
+    public static CtxReadDelegate<ReviewComment> Read = (ctx, reader) => 
+    {
+      var id = reader.ReadInt();
+      var author = ReadAuthorInfoNullable(ctx, reader);
+      var startLine = reader.ReadInt();
+      var startPosition = reader.ReadInt();
+      var finishLine = reader.ReadInt();
+      var finishPosition = reader.ReadInt();
+      var codeFragment = reader.ReadString();
+      var renderedComment = reader.ReadString();
+      var addingTime = reader.ReadString();
+      var comments = ReadResponseCommentArray(ctx, reader);
+      var _result = new ReviewComment(id, author, startLine, startPosition, finishLine, finishPosition, codeFragment, renderedComment, addingTime, comments);
+      return _result;
+    };
+    public static CtxReadDelegate<AuthorInfo> ReadAuthorInfoNullable = AuthorInfo.Read.NullableClass();
+    public static CtxReadDelegate<ResponseComment[]> ReadResponseCommentArray = ResponseComment.Read.Array();
+    
+    public static CtxWriteDelegate<ReviewComment> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.Id);
+      WriteAuthorInfoNullable(ctx, writer, value.Author);
+      writer.Write(value.StartLine);
+      writer.Write(value.StartPosition);
+      writer.Write(value.FinishLine);
+      writer.Write(value.FinishPosition);
+      writer.Write(value.CodeFragment);
+      writer.Write(value.RenderedComment);
+      writer.Write(value.AddingTime);
+      WriteResponseCommentArray(ctx, writer, value.Comments);
+    };
+    public static  CtxWriteDelegate<AuthorInfo> WriteAuthorInfoNullable = AuthorInfo.Write.NullableClass();
+    public static  CtxWriteDelegate<ResponseComment[]> WriteResponseCommentArray = ResponseComment.Write.Array();
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((ReviewComment) obj);
+    }
+    public bool Equals(ReviewComment other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return Id == other.Id && Equals(Author, other.Author) && StartLine == other.StartLine && StartPosition == other.StartPosition && FinishLine == other.FinishLine && FinishPosition == other.FinishPosition && CodeFragment == other.CodeFragment && RenderedComment == other.RenderedComment && AddingTime == other.AddingTime && Comments.SequenceEqual(other.Comments);
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + Id.GetHashCode();
+        hash = hash * 31 + (Author != null ? Author.GetHashCode() : 0);
+        hash = hash * 31 + StartLine.GetHashCode();
+        hash = hash * 31 + StartPosition.GetHashCode();
+        hash = hash * 31 + FinishLine.GetHashCode();
+        hash = hash * 31 + FinishPosition.GetHashCode();
+        hash = hash * 31 + CodeFragment.GetHashCode();
+        hash = hash * 31 + RenderedComment.GetHashCode();
+        hash = hash * 31 + AddingTime.GetHashCode();
+        hash = hash * 31 + Comments.ContentHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("ReviewComment (");
+      using (printer.IndentCookie()) {
+        printer.Print("id = "); Id.PrintEx(printer); printer.Println();
+        printer.Print("author = "); Author.PrintEx(printer); printer.Println();
+        printer.Print("startLine = "); StartLine.PrintEx(printer); printer.Println();
+        printer.Print("startPosition = "); StartPosition.PrintEx(printer); printer.Println();
+        printer.Print("finishLine = "); FinishLine.PrintEx(printer); printer.Println();
+        printer.Print("finishPosition = "); FinishPosition.PrintEx(printer); printer.Println();
+        printer.Print("codeFragment = "); CodeFragment.PrintEx(printer); printer.Println();
+        printer.Print("renderedComment = "); RenderedComment.PrintEx(printer); printer.Println();
+        printer.Print("addingTime = "); AddingTime.PrintEx(printer); printer.Println();
+        printer.Print("comments = "); Comments.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:136</p>
+  /// </summary>
+  public sealed class ReviewsResponse : IPrintable, IEquatable<ReviewsResponse>
+  {
+    //fields
+    //public fields
+    public bool IsSuccess {get; private set;}
+    [NotNull] public string Message {get; private set;}
+    [NotNull] public SubmissionVersion[] Submissions {get; private set;}
+    [CanBeNull] public string SolutionFilePath {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public ReviewsResponse(
+      bool isSuccess,
+      [NotNull] string message,
+      [NotNull] SubmissionVersion[] submissions,
+      [CanBeNull] string solutionFilePath
+    )
+    {
+      if (message == null) throw new ArgumentNullException("message");
+      if (submissions == null) throw new ArgumentNullException("submissions");
+      
+      IsSuccess = isSuccess;
+      Message = message;
+      Submissions = submissions;
+      SolutionFilePath = solutionFilePath;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SubmissionVersion[] submissions, [CanBeNull] out string solutionFilePath)
+    {
+      isSuccess = IsSuccess;
+      message = Message;
+      submissions = Submissions;
+      solutionFilePath = SolutionFilePath;
+    }
+    //statics
+    
+    public static CtxReadDelegate<ReviewsResponse> Read = (ctx, reader) => 
+    {
+      var isSuccess = reader.ReadBool();
+      var message = reader.ReadString();
+      var submissions = ReadSubmissionVersionArray(ctx, reader);
+      var solutionFilePath = ReadStringNullable(ctx, reader);
+      var _result = new ReviewsResponse(isSuccess, message, submissions, solutionFilePath);
+      return _result;
+    };
+    public static CtxReadDelegate<SubmissionVersion[]> ReadSubmissionVersionArray = SubmissionVersion.Read.Array();
+    public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
+    
+    public static CtxWriteDelegate<ReviewsResponse> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.IsSuccess);
+      writer.Write(value.Message);
+      WriteSubmissionVersionArray(ctx, writer, value.Submissions);
+      WriteStringNullable(ctx, writer, value.SolutionFilePath);
+    };
+    public static  CtxWriteDelegate<SubmissionVersion[]> WriteSubmissionVersionArray = SubmissionVersion.Write.Array();
+    public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((ReviewsResponse) obj);
+    }
+    public bool Equals(ReviewsResponse other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Submissions.SequenceEqual(other.Submissions) && Equals(SolutionFilePath, other.SolutionFilePath);
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + IsSuccess.GetHashCode();
+        hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + Submissions.ContentHashCode();
+        hash = hash * 31 + (SolutionFilePath != null ? SolutionFilePath.GetHashCode() : 0);
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("ReviewsResponse (");
+      using (printer.IndentCookie()) {
+        printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
+        printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("submissions = "); Submissions.PrintEx(printer); printer.Println();
+        printer.Print("solutionFilePath = "); SolutionFilePath.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:80</p>
   /// </summary>
   public sealed class SlideCommentInfo : IPrintable, IEquatable<SlideCommentInfo>
   {
@@ -814,7 +1325,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:71</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:72</p>
   /// </summary>
   public sealed class SlideCommentReplyInfo : IPrintable, IEquatable<SlideCommentReplyInfo>
   {
@@ -933,7 +1444,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:89</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:90</p>
   /// </summary>
   public sealed class SlideCommentsRequest : IPrintable, IEquatable<SlideCommentsRequest>
   {
@@ -1024,7 +1535,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:94</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:95</p>
   /// </summary>
   public sealed class SlideCommentsResponse : IPrintable, IEquatable<SlideCommentsResponse>
   {
@@ -1147,6 +1658,7 @@ namespace JetBrains.Rider.Model
     public bool WaitingForManualChecking {get; private set;}
     [CanBeNull] public bool? IsRightAnswer {get; private set;}
     [CanBeNull] public string Output {get; private set;}
+    [CanBeNull] public string CheckingResult {get; private set;}
     
     //private fields
     //primary constructor
@@ -1155,7 +1667,8 @@ namespace JetBrains.Rider.Model
       int score,
       bool waitingForManualChecking,
       [CanBeNull] bool? isRightAnswer,
-      [CanBeNull] string output
+      [CanBeNull] string output,
+      [CanBeNull] string checkingResult
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -1165,16 +1678,18 @@ namespace JetBrains.Rider.Model
       WaitingForManualChecking = waitingForManualChecking;
       IsRightAnswer = isRightAnswer;
       Output = output;
+      CheckingResult = checkingResult;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct([NotNull] out string message, out int score, out bool waitingForManualChecking, [CanBeNull] out bool? isRightAnswer, [CanBeNull] out string output)
+    public void Deconstruct([NotNull] out string message, out int score, out bool waitingForManualChecking, [CanBeNull] out bool? isRightAnswer, [CanBeNull] out string output, [CanBeNull] out string checkingResult)
     {
       message = Message;
       score = Score;
       waitingForManualChecking = WaitingForManualChecking;
       isRightAnswer = IsRightAnswer;
       output = Output;
+      checkingResult = CheckingResult;
     }
     //statics
     
@@ -1185,7 +1700,8 @@ namespace JetBrains.Rider.Model
       var waitingForManualChecking = reader.ReadBool();
       var isRightAnswer = ReadBoolNullable(ctx, reader);
       var output = ReadStringNullable(ctx, reader);
-      var _result = new SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output);
+      var checkingResult = ReadStringNullable(ctx, reader);
+      var _result = new SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output, checkingResult);
       return _result;
     };
     public static CtxReadDelegate<bool?> ReadBoolNullable = JetBrains.Rd.Impl.Serializers.ReadBool.NullableStruct();
@@ -1198,6 +1714,7 @@ namespace JetBrains.Rider.Model
       writer.Write(value.WaitingForManualChecking);
       WriteBoolNullable(ctx, writer, value.IsRightAnswer);
       WriteStringNullable(ctx, writer, value.Output);
+      WriteStringNullable(ctx, writer, value.CheckingResult);
     };
     public static  CtxWriteDelegate<bool?> WriteBoolNullable = JetBrains.Rd.Impl.Serializers.WriteBool.NullableStruct();
     public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
@@ -1218,7 +1735,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return Message == other.Message && Score == other.Score && WaitingForManualChecking == other.WaitingForManualChecking && Equals(IsRightAnswer, other.IsRightAnswer) && Equals(Output, other.Output);
+      return Message == other.Message && Score == other.Score && WaitingForManualChecking == other.WaitingForManualChecking && Equals(IsRightAnswer, other.IsRightAnswer) && Equals(Output, other.Output) && Equals(CheckingResult, other.CheckingResult);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1230,6 +1747,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + WaitingForManualChecking.GetHashCode();
         hash = hash * 31 + (IsRightAnswer != null ? IsRightAnswer.GetHashCode() : 0);
         hash = hash * 31 + (Output != null ? Output.GetHashCode() : 0);
+        hash = hash * 31 + (CheckingResult != null ? CheckingResult.GetHashCode() : 0);
         return hash;
       }
     }
@@ -1243,6 +1761,7 @@ namespace JetBrains.Rider.Model
         printer.Print("waitingForManualChecking = "); WaitingForManualChecking.PrintEx(printer); printer.Println();
         printer.Print("isRightAnswer = "); IsRightAnswer.PrintEx(printer); printer.Println();
         printer.Print("output = "); Output.PrintEx(printer); printer.Println();
+        printer.Print("checkingResult = "); CheckingResult.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -1257,7 +1776,120 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:53</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:129</p>
+  /// </summary>
+  public sealed class SubmissionVersion : IPrintable, IEquatable<SubmissionVersion>
+  {
+    //fields
+    //public fields
+    public long Id {get; private set;}
+    [NotNull] public string Title {get; private set;}
+    [NotNull] public string Code {get; private set;}
+    [NotNull] public ReviewComment[] Reviews {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public SubmissionVersion(
+      long id,
+      [NotNull] string title,
+      [NotNull] string code,
+      [NotNull] ReviewComment[] reviews
+    )
+    {
+      if (title == null) throw new ArgumentNullException("title");
+      if (code == null) throw new ArgumentNullException("code");
+      if (reviews == null) throw new ArgumentNullException("reviews");
+      
+      Id = id;
+      Title = title;
+      Code = code;
+      Reviews = reviews;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct(out long id, [NotNull] out string title, [NotNull] out string code, [NotNull] out ReviewComment[] reviews)
+    {
+      id = Id;
+      title = Title;
+      code = Code;
+      reviews = Reviews;
+    }
+    //statics
+    
+    public static CtxReadDelegate<SubmissionVersion> Read = (ctx, reader) => 
+    {
+      var id = reader.ReadLong();
+      var title = reader.ReadString();
+      var code = reader.ReadString();
+      var reviews = ReadReviewCommentArray(ctx, reader);
+      var _result = new SubmissionVersion(id, title, code, reviews);
+      return _result;
+    };
+    public static CtxReadDelegate<ReviewComment[]> ReadReviewCommentArray = ReviewComment.Read.Array();
+    
+    public static CtxWriteDelegate<SubmissionVersion> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.Id);
+      writer.Write(value.Title);
+      writer.Write(value.Code);
+      WriteReviewCommentArray(ctx, writer, value.Reviews);
+    };
+    public static  CtxWriteDelegate<ReviewComment[]> WriteReviewCommentArray = ReviewComment.Write.Array();
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((SubmissionVersion) obj);
+    }
+    public bool Equals(SubmissionVersion other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return Id == other.Id && Title == other.Title && Code == other.Code && Reviews.SequenceEqual(other.Reviews);
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + Id.GetHashCode();
+        hash = hash * 31 + Title.GetHashCode();
+        hash = hash * 31 + Code.GetHashCode();
+        hash = hash * 31 + Reviews.ContentHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("SubmissionVersion (");
+      using (printer.IndentCookie()) {
+        printer.Print("id = "); Id.PrintEx(printer); printer.Println();
+        printer.Print("title = "); Title.PrintEx(printer); printer.Println();
+        printer.Print("code = "); Code.PrintEx(printer); printer.Println();
+        printer.Print("reviews = "); Reviews.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:54</p>
   /// </summary>
   public sealed class SubmitRequest : IPrintable, IEquatable<SubmitRequest>
   {
@@ -1361,7 +1993,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:47</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:48</p>
   /// </summary>
   public sealed class SubmitResponse : IPrintable, IEquatable<SubmitResponse>
   {

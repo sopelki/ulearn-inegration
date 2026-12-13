@@ -59,9 +59,10 @@ public class SubmissionService(
             var dto = await submissionApiClient.SubmitAsync(practice.CourseId, practice.Id, solution, ct);
 
             var isRight = ParseVerdict(dto.Result);
+            var checkingResult = string.IsNullOrWhiteSpace(dto.Result) ? null : dto.Result;
             return new SubmissionResult(dto.Message, dto.Score, dto.WaitingForManualChecking,
                 isRight,
-                isRight == false ? dto.Output : null);
+                isRight == false ? dto.Output : null, checkingResult);
         }
         finally
         {

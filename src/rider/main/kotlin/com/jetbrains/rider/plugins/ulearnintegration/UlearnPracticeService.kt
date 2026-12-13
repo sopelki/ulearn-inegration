@@ -22,13 +22,17 @@ class UlearnPracticeService(private val project: Project) : Disposable {
     fun loadPractice(refresh: Boolean, onResult: (PracticeResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
+        val started = System.nanoTime()
 
         model.getPractice.start(lifetime, PracticeRequest(refresh)).result.advise(lifetime) { rdResult ->
+            var rdFailed = false
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                rdFailed = true
                 PracticeResponse(false, e.message ?: "Неизвестная ошибка", null)
             }
+            UlearnEvents.rpcCall("get_practice", started, response.isSuccess, rdFailed)
 
             // Возвращаем результат в UI-поток
             ApplicationManager.getApplication().invokeLater {
@@ -54,16 +58,20 @@ class UlearnPracticeService(private val project: Project) : Disposable {
 
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
+        val started = System.nanoTime()
 
         model.submitSolution.start(
             lifetime,
             SubmitRequest(courseId, slideId, solutionFilePath)
         ).result.advise(lifetime) { rdResult ->
+            var rdFailed = false
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                rdFailed = true
                 SubmitResponse(false, e.message ?: "Неизвестная ошибка", null)
             }
+            UlearnEvents.rpcCall("submit_solution", started, response.isSuccess, rdFailed, courseId, slideId)
 
             ApplicationManager.getApplication().invokeLater {
                 onResult(response)
@@ -78,12 +86,37 @@ class UlearnPracticeService(private val project: Project) : Disposable {
     fun loadComments(offset: Int, count: Int, onResult: (SlideCommentsResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
+        val started = System.nanoTime()
 
         model.getComments.start(lifetime, SlideCommentsRequest(offset, count)).result.advise(lifetime) { rdResult ->
+            var rdFailed = false
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                rdFailed = true
                 SlideCommentsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), 0)
+            }
+            UlearnEvents.rpcCall("get_comments", started, response.isSuccess, rdFailed)
+
+            ApplicationManager.getApplication().invokeLater {
+                onResult(response)
+            }
+        }
+    }
+
+    /**
+     * Все посылки по практике из файла .ulearn с кодом и ревью. Нужен вход в аккаунт.
+     */
+    fun loadReviews(onResult: (ReviewsResponse) -> Unit) {
+        val model = project.solution.ulearnModel
+        val lifetime = lifetimeDef.lifetime
+
+        // У вызова нет параметров (void в протоколе), поэтому передаём Unit
+        model.getReviews.start(lifetime, Unit).result.advise(lifetime) { rdResult ->
+            val response = try {
+                rdResult.unwrap()
+            } catch (e: Throwable) {
+                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), null)
             }
 
             ApplicationManager.getApplication().invokeLater {
