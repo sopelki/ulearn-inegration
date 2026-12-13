@@ -1,3 +1,4 @@
+using System;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
@@ -22,6 +23,19 @@ public class CommentsService(IPracticeContextProvider contextProvider, IComments
 
         var page = await apiClient.GetCommentsAsync(context.CourseId, context.SlideId, offset, count, ct);
         return new CommentsPage([.. page.Comments.Select(ToComment)], page.TotalCount);
+    }
+
+    /// <summary>
+    /// Отвечает на комментарий под практикой из файла .ulearn. Пустой текст не отправляем.
+    /// </summary>
+    public Task ReplyAsync(int parentCommentId, string text, CancellationToken ct = default)
+    {
+        var context = contextProvider.GetSelectedPracticeContext()
+                      ?? throw new InvalidOperationException("В этом solution нет файла .ulearn с выбранной практикой.");
+        var trimmed = text?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            throw new ArgumentException("Ответ пустой.");
+        return apiClient.ReplyAsync(context.CourseId, context.SlideId, parentCommentId, trimmed, ct);
     }
 
     private static Comment ToComment(CommentDto dto) =>

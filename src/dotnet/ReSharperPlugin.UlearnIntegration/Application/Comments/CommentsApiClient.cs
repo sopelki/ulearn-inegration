@@ -42,6 +42,27 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
         
     }
 
+    public async Task ReplyAsync(
+        string courseId, string slideId, int parentCommentId, string text, CancellationToken ct = default)
+    {
+        if (!Guid.TryParse(slideId, out var slideGuid))
+            throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
+
+        // POST /comments?courseId=.. { slideId, parentCommentId, text, forInstructors: false }
+        // Без RetryPolicy: при повторе после обрыва связи ответ мог бы опубликоваться дважды
+        await ApiErrors.TranslateAsync(() =>
+            apiClient.Comments.PostAsync(
+                new CreateCommentParameters
+                {
+                    SlideId = slideGuid,
+                    ParentCommentId = parentCommentId,
+                    Text = text,
+                    ForInstructors = false,
+                },
+                config => config.QueryParameters.CourseId = courseId,
+                ct));
+    }
+
     private static CommentDto ToDto(CommentResponse comment) =>
         new(comment.Id ?? 0,
             comment.Author?.VisibleName ?? "Пользователь",

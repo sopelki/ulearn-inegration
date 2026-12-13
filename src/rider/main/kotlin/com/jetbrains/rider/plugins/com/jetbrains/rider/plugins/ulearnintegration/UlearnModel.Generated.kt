@@ -26,6 +26,7 @@ class UlearnModel private constructor(
     private val _getComments: RdCall<SlideCommentsRequest, SlideCommentsResponse>,
     private val _getReviews: RdCall<Unit, ReviewsResponse>,
     private val _replyToReview: RdCall<ReviewReplyRequest, ReviewReplyResponse>,
+    private val _replyToComment: RdCall<CommentReplyRequest, CommentReplyResponse>,
     private val _currentUser: RdProperty<UserInfo?>
 ) : RdExtBase() {
     //companion
@@ -54,6 +55,8 @@ class UlearnModel private constructor(
             serializers.register(LazyCompanionMarshaller(RdId(-5497914803407335191), classLoader, "com.jetbrains.rd.ide.model.ReviewsResponse"))
             serializers.register(LazyCompanionMarshaller(RdId(-561899553719107280), classLoader, "com.jetbrains.rd.ide.model.ReviewReplyRequest"))
             serializers.register(LazyCompanionMarshaller(RdId(1027857908470159808), classLoader, "com.jetbrains.rd.ide.model.ReviewReplyResponse"))
+            serializers.register(LazyCompanionMarshaller(RdId(5356834676136646961), classLoader, "com.jetbrains.rd.ide.model.CommentReplyRequest"))
+            serializers.register(LazyCompanionMarshaller(RdId(41178296903025119), classLoader, "com.jetbrains.rd.ide.model.CommentReplyResponse"))
         }
         
         
@@ -61,7 +64,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = -1112449090044150784L
+        const val serializationHash = 242463783283106170L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -75,6 +78,7 @@ class UlearnModel private constructor(
     val getComments: IRdCall<SlideCommentsRequest, SlideCommentsResponse> get() = _getComments
     val getReviews: IRdCall<Unit, ReviewsResponse> get() = _getReviews
     val replyToReview: IRdCall<ReviewReplyRequest, ReviewReplyResponse> get() = _replyToReview
+    val replyToComment: IRdCall<CommentReplyRequest, CommentReplyResponse> get() = _replyToComment
     val currentUser: IProperty<UserInfo?> get() = _currentUser
     //methods
     //initializer
@@ -90,6 +94,7 @@ class UlearnModel private constructor(
         bindableChildren.add("getComments" to _getComments)
         bindableChildren.add("getReviews" to _getReviews)
         bindableChildren.add("replyToReview" to _replyToReview)
+        bindableChildren.add("replyToComment" to _replyToComment)
         bindableChildren.add("currentUser" to _currentUser)
     }
     
@@ -103,6 +108,7 @@ class UlearnModel private constructor(
         RdCall<SlideCommentsRequest, SlideCommentsResponse>(SlideCommentsRequest, SlideCommentsResponse),
         RdCall<Unit, ReviewsResponse>(FrameworkMarshallers.Void, ReviewsResponse),
         RdCall<ReviewReplyRequest, ReviewReplyResponse>(ReviewReplyRequest, ReviewReplyResponse),
+        RdCall<CommentReplyRequest, CommentReplyResponse>(CommentReplyRequest, CommentReplyResponse),
         RdProperty<UserInfo?>(null, __UserInfoNullableSerializer)
     )
     
@@ -119,6 +125,7 @@ class UlearnModel private constructor(
             print("getComments = "); _getComments.print(printer); println()
             print("getReviews = "); _getReviews.print(printer); println()
             print("replyToReview = "); _replyToReview.print(printer); println()
+            print("replyToComment = "); _replyToComment.print(printer); println()
             print("currentUser = "); _currentUser.print(printer); println()
         }
         printer.print(")")
@@ -133,6 +140,7 @@ class UlearnModel private constructor(
             _getComments.deepClonePolymorphic(),
             _getReviews.deepClonePolymorphic(),
             _replyToReview.deepClonePolymorphic(),
+            _replyToComment.deepClonePolymorphic(),
             _currentUser.deepClonePolymorphic()
         )
     }
@@ -212,6 +220,136 @@ data class AuthorInfo (
             print("lastName = "); lastName.print(printer); println()
             print("visibleName = "); visibleName.print(printer); println()
             print("avatarUrl = "); avatarUrl.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:159]
+ */
+data class CommentReplyRequest (
+    val parentCommentId: Int,
+    val text: String
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<CommentReplyRequest> {
+        override val _type: KClass<CommentReplyRequest> = CommentReplyRequest::class
+        override val id: RdId get() = RdId(5356834676136646961)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): CommentReplyRequest  {
+            val parentCommentId = buffer.readInt()
+            val text = buffer.readString()
+            return CommentReplyRequest(parentCommentId, text)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: CommentReplyRequest)  {
+            buffer.writeInt(value.parentCommentId)
+            buffer.writeString(value.text)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as CommentReplyRequest
+        
+        if (parentCommentId != other.parentCommentId) return false
+        if (text != other.text) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + parentCommentId.hashCode()
+        __r = __r*31 + text.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("CommentReplyRequest (")
+        printer.indent {
+            print("parentCommentId = "); parentCommentId.print(printer); println()
+            print("text = "); text.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:164]
+ */
+data class CommentReplyResponse (
+    val isSuccess: Boolean,
+    val message: String
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<CommentReplyResponse> {
+        override val _type: KClass<CommentReplyResponse> = CommentReplyResponse::class
+        override val id: RdId get() = RdId(41178296903025119)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): CommentReplyResponse  {
+            val isSuccess = buffer.readBool()
+            val message = buffer.readString()
+            return CommentReplyResponse(isSuccess, message)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: CommentReplyResponse)  {
+            buffer.writeBool(value.isSuccess)
+            buffer.writeString(value.message)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as CommentReplyResponse
+        
+        if (isSuccess != other.isSuccess) return false
+        if (message != other.message) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + isSuccess.hashCode()
+        __r = __r*31 + message.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("CommentReplyResponse (")
+        printer.indent {
+            print("isSuccess = "); isSuccess.print(printer); println()
+            print("message = "); message.print(printer); println()
         }
         printer.print(")")
     }

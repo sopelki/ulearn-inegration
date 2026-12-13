@@ -144,6 +144,24 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         }
     }
 
+    /** Ответ на комментарий [parentCommentId] под практикой из .ulearn от имени вошедшего пользователя. */
+    fun replyToComment(parentCommentId: Int, text: String, onResult: (CommentReplyResponse) -> Unit) {
+        val model = project.solution.ulearnModel
+        val lifetime = lifetimeDef.lifetime
+
+        model.replyToComment.start(lifetime, CommentReplyRequest(parentCommentId, text)).result.advise(lifetime) { rdResult ->
+            val response = try {
+                rdResult.unwrap()
+            } catch (e: Throwable) {
+                CommentReplyResponse(false, e.message ?: "Неизвестная ошибка")
+            }
+
+            ApplicationManager.getApplication().invokeLater {
+                onResult(response)
+            }
+        }
+    }
+
     override fun dispose() {
         lifetimeDef.terminate()
     }

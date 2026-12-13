@@ -36,11 +36,20 @@ fun keepScroll(scroll: JScrollPane, position: Int) {
  * Ответы: сначала видны первые [FIRST_REPLIES]. Если их больше, под ними кнопка «Показать все ответы»,
  * после нажатия видны все, а кнопка пропадает. «Скрыть ответы» убирает блок ответов целиком.
  */
-class CommentCard(private val comment: SlideCommentInfo) : RoundedCard(gap = 10) {
+class CommentCard(
+    private val comment: SlideCommentInfo,
+    // Отправка ответа: текст и функция, которую надо вызвать по итогу (текст ошибки или null). null - отвечать нельзя
+    onReply: ((text: String, onDone: (error: String?) -> Unit) -> Unit)? = null,
+    // Сразу показать все ответы (после своего ответа: он последний и иначе был бы скрыт)
+    showAllRepliesAtStart: Boolean = false,
+) : RoundedCard(gap = 10) {
+
+    /** id комментария: по нему вкладка находит карточку, чтобы заменить её после ответа. */
+    val commentId: Int get() = comment.id
 
     // Состояние блока ответов. var: меняется по кнопкам
     private var repliesVisible = true
-    private var showAllReplies = false
+    private var showAllReplies = showAllRepliesAtStart
 
     private val toggleButton: JButton = cardButton("") {
         repliesVisible = !repliesVisible
@@ -66,6 +75,8 @@ class CommentCard(private val comment: SlideCommentInfo) : RoundedCard(gap = 10)
             add(repliesPanel)
             updateReplies()
         }
+        // Форма ответа внизу карточки, как у ревью
+        onReply?.let { add(replyForm(it)) }
     }
 
     /** Аватарка и имя автора слева, пометка «Закреплён» справа. */

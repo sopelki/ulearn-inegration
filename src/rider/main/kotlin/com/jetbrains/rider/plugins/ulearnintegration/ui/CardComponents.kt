@@ -2,18 +2,24 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.ui.ColorUtil
+import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
+import com.intellij.ui.components.JBTextArea
 import com.intellij.util.ui.HTMLEditorKitBuilder
+import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import java.awt.BorderLayout
 import java.awt.Color
 import java.awt.Container
 import java.awt.Dimension
+import java.awt.FlowLayout
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.LayoutManager
 import java.awt.RenderingHints
 import java.net.URI
+import javax.swing.Box
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
@@ -138,6 +144,10 @@ class PillLabel(text: String, private val fill: Color) : JBLabel(text) {
  * "JButton.backgroundColor" и "JButton.textColor" - свойства, которые читает отрисовщик кнопок Rider (DarculaButtonUI).
  */
 fun cardButton(text: String, action: () -> Unit): JButton = JButton(text).apply {
+    // Непрозрачная кнопка сначала заливает весь свой прямоугольник цветом темы, и тёмные уголки
+    // видны вокруг скруглённой рамки. Прозрачная рисует только рамку и заливку внутри неё
+    isOpaque = false
+    background = RoundedCard.background()
     putClientProperty("JButton.backgroundColor", RoundedCard.background())
     putClientProperty("JButton.textColor", JBUI.CurrentTheme.Link.Foreground.ENABLED)
     // SAM-лямбда: { } превращается в ActionListener (как делегат в C#)
@@ -165,3 +175,95 @@ private const val ULEARN_URL = "https://ulearn.me/"
 
 // В карточке абзацы плотнее, чем в тексте практики
 private const val TIGHT_CSS = " p { margin-bottom: 4px; } "
+
+/**
+ * Кнопка «Ответить», а по нажатию на её месте поле для текста и кнопки «Отправить» / «Отмена».
+ * Общая для карточек ревью и комментариев. После успешной отправки поле очищается и сворачивается;
+ * сам ответ появится, когда данные загрузятся заново.
+ *
+ * [send]: отправить текст; по итогу вызвать переданную функцию с текстом ошибки или null.
+ * [onLayoutChanged]: форма раскрылась или свернулась (всплывающему окну надо подогнать размер).
+ */
+fun replyForm(send: (String, (String?) -> Unit) -> Unit, onLayoutChanged: (() -> Unit)? = null): JComponent {
+    val textArea = JBTextArea(3, 0).apply {
+        // У текстовой области по умолчанию свой шрифт; берём шрифт интерфейса (в новом UI Rider это Inter)
+        font = JBFont.label()
+        lineWrap = true          // переносить длинные строки
+        wrapStyleWord = true     // переносить по словам, а не посреди слова
+        border = JBUI.Borders.empty(6)
+    }
+    val textBox = JPanel(BorderLayout()).apply {
+        border = JBUI.Borders.customLine(JBColor.border(), 1)
+        add(textArea, BorderLayout.CENTER)
+    }
+    val errorLabel = JBLabel().apply {
+        foreground = JBColor.namedColor("Label.errorForeground", JBColor.RED)
+        isVisible = false
+    }
+    val form = verticalStack(gap = 6).apply { isVisible = false }
+    // Весь блок: кнопка «Ответить» и форма
+    val root = verticalStack().apply { border = JBUI.Borders.emptyTop(4) }
+    val replyButton = cardButton("Ответить") {}
+    val sendButton = cardButton("Отправить") {}
+    val cancelButton = cardButton("Отмена") {}
+
+    // Локальная функция (внутри функции, как local function в C#): показать форму или кнопку «Ответить»
+    fun setExpanded(expanded: Boolean) {
+        form.isVisible = expanded
+        replyButton.isVisible = !expanded
+        // revalidate поднимается вверх по родителям: карточка тоже пересчитает свою высоту
+        root.revalidate()
+        root.repaint()
+        onLayoutChanged?.invoke()
+        if (expanded) textArea.requestFocusInWindow()
+    }
+
+    replyButton.addActionListener { setExpanded(true) }
+    cancelButton.addActionListener {
+        errorLabel.isVisible = false
+        setExpanded(false)
+    }
+    sendButton.addActionListener {
+        val text = textArea.text.trim()
+        if (text.isEmpty()) return@addActionListener
+        // Пока ответ отправляется, повторно отправить или поменять текст нельзя
+        sendButton.isEnabled = false
+        cancelButton.isEnabled = false
+        textArea.isEditable = false
+        sendButton.text = "Отправка…"
+        errorLabel.isVisible = false
+
+        send(text) { error ->
+            sendButton.isEnabled = true
+            cancelButton.isEnabled = true
+            textArea.isEditable = true
+            sendButton.text = "Отправить"
+            if (error != null) {
+                errorLabel.text = "Не удалось отправить: $error"
+                errorLabel.isVisible = true
+                root.revalidate()
+                onLayoutChanged?.invoke()
+            } else {
+                textArea.text = ""
+                setExpanded(false)
+            }
+        }
+    }
+
+    form.add(textBox)
+    form.add(errorLabel)
+    form.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+        isOpaque = false
+        add(sendButton)
+        add(Box.createHorizontalStrut(JBUI.scale(8)))
+        add(cancelButton)
+    })
+
+    // FlowLayout: кнопка своей ширины, а не на всю карточку
+    root.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+        isOpaque = false
+        add(replyButton)
+    })
+    root.add(form)
+    return root
+}

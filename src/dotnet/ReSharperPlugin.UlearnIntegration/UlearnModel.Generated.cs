@@ -49,6 +49,7 @@ namespace JetBrains.Rider.Model
     [NotNull] public IRdEndpoint<SlideCommentsRequest, SlideCommentsResponse> GetComments => _GetComments;
     [NotNull] public IRdEndpoint<Unit, ReviewsResponse> GetReviews => _GetReviews;
     [NotNull] public IRdEndpoint<ReviewReplyRequest, ReviewReplyResponse> ReplyToReview => _ReplyToReview;
+    [NotNull] public IRdEndpoint<CommentReplyRequest, CommentReplyResponse> ReplyToComment => _ReplyToComment;
     [NotNull] public IViewableProperty<UserInfo> CurrentUser => _CurrentUser;
     
     //private fields
@@ -59,6 +60,7 @@ namespace JetBrains.Rider.Model
     [NotNull] private readonly RdCall<SlideCommentsRequest, SlideCommentsResponse> _GetComments;
     [NotNull] private readonly RdCall<Unit, ReviewsResponse> _GetReviews;
     [NotNull] private readonly RdCall<ReviewReplyRequest, ReviewReplyResponse> _ReplyToReview;
+    [NotNull] private readonly RdCall<CommentReplyRequest, CommentReplyResponse> _ReplyToComment;
     [NotNull] private readonly RdProperty<UserInfo> _CurrentUser;
     
     //primary constructor
@@ -70,6 +72,7 @@ namespace JetBrains.Rider.Model
       [NotNull] RdCall<SlideCommentsRequest, SlideCommentsResponse> getComments,
       [NotNull] RdCall<Unit, ReviewsResponse> getReviews,
       [NotNull] RdCall<ReviewReplyRequest, ReviewReplyResponse> replyToReview,
+      [NotNull] RdCall<CommentReplyRequest, CommentReplyResponse> replyToComment,
       [NotNull] RdProperty<UserInfo> currentUser
     )
     {
@@ -80,6 +83,7 @@ namespace JetBrains.Rider.Model
       if (getComments == null) throw new ArgumentNullException("getComments");
       if (getReviews == null) throw new ArgumentNullException("getReviews");
       if (replyToReview == null) throw new ArgumentNullException("replyToReview");
+      if (replyToComment == null) throw new ArgumentNullException("replyToComment");
       if (currentUser == null) throw new ArgumentNullException("currentUser");
       
       _Login = login;
@@ -89,6 +93,7 @@ namespace JetBrains.Rider.Model
       _GetComments = getComments;
       _GetReviews = getReviews;
       _ReplyToReview = replyToReview;
+      _ReplyToComment = replyToComment;
       _CurrentUser = currentUser;
       _CurrentUser.OptimizeNested = true;
       _CurrentUser.ValueCanBeNull = true;
@@ -99,6 +104,7 @@ namespace JetBrains.Rider.Model
       BindableChildren.Add(new KeyValuePair<string, object>("getComments", _GetComments));
       BindableChildren.Add(new KeyValuePair<string, object>("getReviews", _GetReviews));
       BindableChildren.Add(new KeyValuePair<string, object>("replyToReview", _ReplyToReview));
+      BindableChildren.Add(new KeyValuePair<string, object>("replyToComment", _ReplyToComment));
       BindableChildren.Add(new KeyValuePair<string, object>("currentUser", _CurrentUser));
     }
     //secondary constructor
@@ -111,6 +117,7 @@ namespace JetBrains.Rider.Model
       new RdCall<SlideCommentsRequest, SlideCommentsResponse>(SlideCommentsRequest.Read, SlideCommentsRequest.Write, SlideCommentsResponse.Read, SlideCommentsResponse.Write),
       new RdCall<Unit, ReviewsResponse>(JetBrains.Rd.Impl.Serializers.ReadVoid, JetBrains.Rd.Impl.Serializers.WriteVoid, ReviewsResponse.Read, ReviewsResponse.Write),
       new RdCall<ReviewReplyRequest, ReviewReplyResponse>(ReviewReplyRequest.Read, ReviewReplyRequest.Write, ReviewReplyResponse.Read, ReviewReplyResponse.Write),
+      new RdCall<CommentReplyRequest, CommentReplyResponse>(CommentReplyRequest.Read, CommentReplyRequest.Write, CommentReplyResponse.Read, CommentReplyResponse.Write),
       new RdProperty<UserInfo>(ReadUserInfoNullable, WriteUserInfoNullable)
     ) {}
     //deconstruct trait
@@ -120,7 +127,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => -1112449090044150784L;
+    protected override long SerializationHash => 242463783283106170L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -148,6 +155,7 @@ namespace JetBrains.Rider.Model
         printer.Print("getComments = "); _GetComments.PrintEx(printer); printer.Println();
         printer.Print("getReviews = "); _GetReviews.PrintEx(printer); printer.Println();
         printer.Print("replyToReview = "); _ReplyToReview.PrintEx(printer); printer.Println();
+        printer.Print("replyToComment = "); _ReplyToComment.PrintEx(printer); printer.Println();
         printer.Print("currentUser = "); _CurrentUser.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
@@ -269,6 +277,192 @@ namespace JetBrains.Rider.Model
         printer.Print("lastName = "); LastName.PrintEx(printer); printer.Println();
         printer.Print("visibleName = "); VisibleName.PrintEx(printer); printer.Println();
         printer.Print("avatarUrl = "); AvatarUrl.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:159</p>
+  /// </summary>
+  public sealed class CommentReplyRequest : IPrintable, IEquatable<CommentReplyRequest>
+  {
+    //fields
+    //public fields
+    public int ParentCommentId {get; private set;}
+    [NotNull] public string Text {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public CommentReplyRequest(
+      int parentCommentId,
+      [NotNull] string text
+    )
+    {
+      if (text == null) throw new ArgumentNullException("text");
+      
+      ParentCommentId = parentCommentId;
+      Text = text;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct(out int parentCommentId, [NotNull] out string text)
+    {
+      parentCommentId = ParentCommentId;
+      text = Text;
+    }
+    //statics
+    
+    public static CtxReadDelegate<CommentReplyRequest> Read = (ctx, reader) => 
+    {
+      var parentCommentId = reader.ReadInt();
+      var text = reader.ReadString();
+      var _result = new CommentReplyRequest(parentCommentId, text);
+      return _result;
+    };
+    
+    public static CtxWriteDelegate<CommentReplyRequest> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.ParentCommentId);
+      writer.Write(value.Text);
+    };
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((CommentReplyRequest) obj);
+    }
+    public bool Equals(CommentReplyRequest other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return ParentCommentId == other.ParentCommentId && Text == other.Text;
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + ParentCommentId.GetHashCode();
+        hash = hash * 31 + Text.GetHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("CommentReplyRequest (");
+      using (printer.IndentCookie()) {
+        printer.Print("parentCommentId = "); ParentCommentId.PrintEx(printer); printer.Println();
+        printer.Print("text = "); Text.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:164</p>
+  /// </summary>
+  public sealed class CommentReplyResponse : IPrintable, IEquatable<CommentReplyResponse>
+  {
+    //fields
+    //public fields
+    public bool IsSuccess {get; private set;}
+    [NotNull] public string Message {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public CommentReplyResponse(
+      bool isSuccess,
+      [NotNull] string message
+    )
+    {
+      if (message == null) throw new ArgumentNullException("message");
+      
+      IsSuccess = isSuccess;
+      Message = message;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message)
+    {
+      isSuccess = IsSuccess;
+      message = Message;
+    }
+    //statics
+    
+    public static CtxReadDelegate<CommentReplyResponse> Read = (ctx, reader) => 
+    {
+      var isSuccess = reader.ReadBool();
+      var message = reader.ReadString();
+      var _result = new CommentReplyResponse(isSuccess, message);
+      return _result;
+    };
+    
+    public static CtxWriteDelegate<CommentReplyResponse> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.IsSuccess);
+      writer.Write(value.Message);
+    };
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((CommentReplyResponse) obj);
+    }
+    public bool Equals(CommentReplyResponse other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return IsSuccess == other.IsSuccess && Message == other.Message;
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + IsSuccess.GetHashCode();
+        hash = hash * 31 + Message.GetHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("CommentReplyResponse (");
+      using (printer.IndentCookie()) {
+        printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
+        printer.Print("message = "); Message.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }

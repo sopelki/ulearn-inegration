@@ -155,6 +155,17 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("message", string)   // текст ошибки, если не вышло
     }
 
+    // Ответ на комментарий под практикой
+    private val CommentReplyRequest = structdef {
+        field("parentCommentId", int)
+        field("text", string)
+    }
+
+    private val CommentReplyResponse = structdef {
+        field("isSuccess", bool)
+        field("message", string)   // текст ошибки, если не вышло
+    }
+
     init {
         call("login", LoginRequest, LoginResponse)
         call("logout", void, void)
@@ -163,6 +174,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         call("getComments", SlideCommentsRequest, SlideCommentsResponse)
         call("getReviews", void, ReviewsResponse)
         call("replyToReview", ReviewReplyRequest, ReviewReplyResponse)
+        call("replyToComment", CommentReplyRequest, CommentReplyResponse)
         property("currentUser", UserInfo.nullable)
     }
 }
