@@ -1,8 +1,8 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui
 
+import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
-import com.intellij.util.ui.UIUtil
 import java.awt.Color
 
 /**
@@ -10,6 +10,7 @@ import java.awt.Color
  * Swing понимает урезанный CSS, поэтому часть желаемого делается правкой разметки.
  */
 object PracticeHtml {
+    const val CODE_BLOCK_CONTRAST = 0.03
 
     private val PRE_BLOCK =
         Regex("<pre\\b[^>]*>(.*?)</pre\\s*>", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
@@ -24,7 +25,7 @@ object PracticeHtml {
     private val INLINE_CODE_TEXT = JBColor(Color(0xC7254E), Color(0xE388A1))
     private val INLINE_CODE_BACKGROUND = JBColor(Color(0xFBEAF0), Color(0x38252E))
     private val WHITESPACE = Regex("\\s+")
-    private const val CODE_BLOCK_CONTRAST = 0.03
+    private val ANY_TAG = Regex("<[^>]*>")
 
     /** Правки разметки: переносимые блоки кода и отступы у картинок. */
     fun prepare(html: String): String {
@@ -48,16 +49,15 @@ object PracticeHtml {
 
     /** Стили зависят от текущей темы IDE, поэтому считаются при каждой сборке страницы. */
     fun css(base: Color): String {
-        val border = hex(JBColor.border())
-        val codeBackground = hex(ColorUtil.mix(base, UIUtil.getLabelForeground(), CODE_BLOCK_CONTRAST))
+//        val border = hex(JBColor.border())
+//        val codeBackground = hex(ColorUtil.mix(base, UIUtil.getLabelForeground(), CODE_BLOCK_CONTRAST))
         val inlineBackground = hex(INLINE_CODE_BACKGROUND)
         val inlineText = hex(INLINE_CODE_TEXT)
         return """
         p  { margin-top: 0px; margin-bottom: 10px; }
         li { margin-bottom: 4px; }
         h1, h2, h3 { margin-top: 14px; margin-bottom: 6px; }
-        div.code { margin-top: 4px; margin-bottom: 12px; padding: 6px;
-                   border: 1px solid $border; background-color: $codeBackground; }
+        div.code { margin-top: 4px; margin-bottom: 12px; padding: 6px; }
         code { color: $inlineText; background-color: $inlineBackground; }
     """.trimIndent()
     }
@@ -66,17 +66,13 @@ object PracticeHtml {
 
     private fun wrapCode(inner: String): String {
         val trimmed = inner
-            .replace(LEADING_NEWLINES) { it.groupValues[1] }   // первый перевод строки после <pre> браузеры игнорируют
-            .replace(TRAILING_NEWLINES, "")                    // и пустая строка перед </pre> не нужна
-        // Режем на теги и текст: пробелы и переводы строк правим только в тексте, не внутри тегов
-        return TAG_OR_TEXT.replace(trimmed) { m ->
-            val tag = m.groupValues[1]
-            when {
-                tag.isEmpty() -> preserveWhitespace(m.groupValues[2])
-                CODE_TAG.matches(tag) -> ""
-                else -> tag
-            }
-        }
+            .replace(LEADING_NEWLINES) { it.groupValues[1] }
+            .replace(TRAILING_NEWLINES, "")
+        val plain = StringUtil.unescapeXmlEntities(ANY_TAG.replace(trimmed, ""))
+            .replace("&nbsp;", " ")
+            .replace("\r\n", "\n")
+            .replace("\t", "    ")
+        return highlight(plain)
     }
 
     private fun preserveWhitespace(text: String): String =
@@ -90,4 +86,32 @@ object PracticeHtml {
                 }
                 "&nbsp;".repeat(indent) + rest
             }
+
+    internal fun highlight(code: String): String {
+        // Разбиваем токены по переводам строк, чтобы каждая строка собиралась отдельно
+        val lines = mutableListOf(mutableListOf<CSharpHighlighter.Token>())
+        for (t in CSharpHighlighter.tokenize(code)) {
+            t.text.split("\n").forEachIndexed { i, part ->
+                if (i > 0) lines.add(mutableListOf())
+                if (part.isNotEmpty()) lines.last().add(CSharpHighlighter.Token(part, t.kind))
+            }
+        }
+        return lines.joinToString("<br>") { renderLine(it) }
+    }
+
+    private fun renderLine(tokens: List<CSharpHighlighter.Token>): String = buildString {
+        var atStart = true
+        for (t in tokens) {
+            val escaped = t.text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            val text = if (atStart && t.text.isBlank()) {
+                escaped.replace(" ", "&nbsp;")                    // отступ в начале строки
+            } else {
+                SPACE_RUN.replace(escaped) { "&nbsp;".repeat(it.value.length - 1) + " " }
+            }
+            atStart = false
+            val color = CSharpHighlighter.color(t.kind)
+            if (color == null) append(text) else append("<font color=\"").append(hex(color)).append("\">").append(text)
+                .append("</font>")
+        }
+    }
 }
