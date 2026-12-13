@@ -9,6 +9,7 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewsResponse
 import com.jetbrains.rd.ide.model.SubmissionVersion
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
 import java.awt.BorderLayout
@@ -89,7 +90,10 @@ class ReviewTab(private val project: Project) : UlearnTab {
         // Как в остальных вкладках: перезагружаем при каждом показе вкладки
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
-            if (showingChanged && component.isShowing) reload()
+            if (showingChanged && component.isShowing) {
+                UlearnEvents.tabShown("review")
+                reload()
+            }
         }
         setVersions(emptyList())
     }
