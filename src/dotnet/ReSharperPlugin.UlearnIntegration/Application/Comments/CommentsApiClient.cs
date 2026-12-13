@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using JetBrains.Application;
 using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
+using ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing;
 using ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 using ReSharperPlugin.UlearnIntegration.Protocol;
 using UlearnApi.Client;
@@ -45,7 +46,7 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
         new(comment.Id ?? 0,
             comment.Author?.VisibleName ?? "Пользователь",
             comment.RenderedText ?? "",
-            comment.PublishTime,
+            ServerTime.FromKiota(comment.PublishTime),   // Kiota считает время без пояса местным, а оно московское
             comment.LikesCount ?? 0,
             comment.IsPinnedToTop == true,
             (comment.Replies ?? []).Select(ToDto).ToList());

@@ -92,6 +92,27 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         }
     }
 
+    /**
+     * Все посылки по практике из файла .ulearn с кодом и ревью. Нужен вход в аккаунт.
+     */
+    fun loadReviews(onResult: (ReviewsResponse) -> Unit) {
+        val model = project.solution.ulearnModel
+        val lifetime = lifetimeDef.lifetime
+
+        // У вызова нет параметров (void в протоколе), поэтому передаём Unit
+        model.getReviews.start(lifetime, Unit).result.advise(lifetime) { rdResult ->
+            val response = try {
+                rdResult.unwrap()
+            } catch (e: Throwable) {
+                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), null)
+            }
+
+            ApplicationManager.getApplication().invokeLater {
+                onResult(response)
+            }
+        }
+    }
+
 
     override fun dispose() {
         lifetimeDef.terminate()
