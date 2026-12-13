@@ -20,6 +20,7 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.SubmitResponse
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.BorderLayout
 import java.awt.Color
@@ -140,7 +141,10 @@ class SubmitTab(private val project: Project) : UlearnTab {
         // Как в PracticeTab: узнаём, какая практика выбрана, каждый раз при показе вкладки
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
-            if (showingChanged && component.isShowing) loadPractice()
+            if (showingChanged && component.isShowing) {
+                UlearnEvents.tabShown("submit")
+                loadPractice()
+            }
         }
 
         fileLabel.text = "Загрузка…"
@@ -248,15 +252,22 @@ class SubmitTab(private val project: Project) : UlearnTab {
                 progressBySlide[key(info)] = Progress(submission.score, submission.waitingForManualChecking)
                 showScore(info)
 
+                UlearnEvents.submitResult(info.courseId, info.id)
+
                 when (submission.isRightAnswer) {
                     true -> showVerdict(Verdict.RIGHT, "Решение верное", "")
 
                     // Тесты показываем только при неверном решении
-                    false -> showVerdict(
-                        Verdict.WRONG, "Решение неверное",
-                        submission.output?.takeIf { it.isNotBlank() } ?: "Результаты тестов не найдены"
-                    )
-
+                    false -> {
+                        val title = submission.checkingResult
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "Решение неверное"
+                        showVerdict(
+                            Verdict.WRONG,
+                            title,
+                            submission.output?.takeIf { it.isNotBlank() } ?: "Результаты тестов не найдены"
+                        )
+                    }
                     null -> showVerdict(Verdict.NEUTRAL, "Результат тестов неизвестен", submission.message)
                 }
             }

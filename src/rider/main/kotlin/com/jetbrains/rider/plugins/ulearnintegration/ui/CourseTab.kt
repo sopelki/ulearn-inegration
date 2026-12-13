@@ -9,10 +9,12 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnCatalogService
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
 import com.jetbrains.rider.plugins.ulearnintegration.domain.ProjectBinding
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.UlearnProjectFile
 import java.awt.BorderLayout
+import java.awt.event.HierarchyEvent
 import java.nio.file.Path
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -72,12 +74,19 @@ class CoursesTab(private val project: Project) : UlearnTab {
             picker.reload()
         }
 
-        return JPanel(BorderLayout(0, JBUI.scale(6))).apply {
+        val root = JPanel(BorderLayout(0, JBUI.scale(6))).apply {
             border = JBUI.Borders.empty(2, 8)
             add(hintLabel, BorderLayout.NORTH)
             add(picker.component, BorderLayout.CENTER)
             add(detailsPanel, BorderLayout.SOUTH)
         }
+
+        root.addHierarchyListener { e ->
+            val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
+            if (showingChanged && root.isShowing) UlearnEvents.tabShown("courses")
+        }
+
+        return root
     }
 
     private fun updateSelection(exercise: Exercise?) {
@@ -104,12 +113,15 @@ class CoursesTab(private val project: Project) : UlearnTab {
             return
         }
 
+        val wasBound = picker.isBound(exercise)
         selectButton.isEnabled = false
         catalogService.loadAsync({ UlearnProjectFile.write(Path.of(basePath), exercise) }) { result ->
             result.onSuccess {
                 binding = ProjectBinding(exercise.courseId, exercise.id)
                 picker.repaintTree()   // галочка переезжает на новую практику
                 picker.setStatus("Проект привязан к ${exercise.title}")
+                if (!wasBound)
+                    UlearnEvents.practiceBound(exercise.courseId, exercise.id)
             }.onFailure {
                 picker.setStatus("Не удалось записать ${UlearnProjectFile.FILE_NAME}: ${it.message}")
             }
