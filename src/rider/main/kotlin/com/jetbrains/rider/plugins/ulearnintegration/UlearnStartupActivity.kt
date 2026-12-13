@@ -22,14 +22,14 @@ private fun showConsentNotification(project: Project) {
     val notification = NotificationGroupManager.getInstance()
         .getNotificationGroup("Ulearn Consent")
         .createNotification(
-            "Ulearn: помочь улучшить плагин?",
-            "Плагин может отправлять обезличенную статистику: какие функции используются и успешны ли запросы. " +
-                    "Код решений, пароли, имя и почта не отправляются. Пока вы не разрешите, ничего не уходит.",
+            UlearnBundle.message("consent.title"),
+            UlearnBundle.message("consent.content"),
             NotificationType.INFORMATION
         )
 
-    notification.addAction(ConsentAction("Разрешить", TelemetryConsent.GRANTED, notification))
-    notification.addAction(ConsentAction("Не разрешать", TelemetryConsent.DENIED, notification))
+    notification.addAction(ConsentAction(UlearnBundle.message("consent.allow"), TelemetryConsent.GRANTED, notification))
+    notification.addAction(ConsentAction(UlearnBundle.message("consent.deny"), TelemetryConsent.DENIED, notification))
+
     notification.addAction(OpenTelemetrySettingsAction(project))
     notification.notify(project)
 }
@@ -45,7 +45,8 @@ private class ConsentAction(
     }
 }
 
-private class OpenTelemetrySettingsAction(private val project: Project) : DumbAwareAction("Подробнее…") {
+private class OpenTelemetrySettingsAction(private val project: Project) :
+    DumbAwareAction(UlearnBundle.message("consent.details")) {
     override fun actionPerformed(e: AnActionEvent) {
         ShowSettingsUtil.getInstance().showSettingsDialog(project, UlearnTelemetryConfigurable::class.java)
     }
