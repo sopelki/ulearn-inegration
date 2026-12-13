@@ -159,7 +159,9 @@ fun cardButton(text: String, action: () -> Unit): JButton = JButton(text).apply 
  * [html] уже должен быть подготовлен (PracticeHtml.prepare) и экранирован, где нужно.
  */
 fun htmlText(html: String, background: Color = RoundedCard.background()): JComponent = JEditorPane().apply {
-    editorKit = HTMLEditorKitBuilder().build()
+    editorKit = HTMLEditorKitBuilder()
+        .withViewFactoryExtensions(FitImagesExtension, CodeExtension)
+        .build()
     isEditable = false
     isOpaque = false
     border = JBUI.Borders.empty()

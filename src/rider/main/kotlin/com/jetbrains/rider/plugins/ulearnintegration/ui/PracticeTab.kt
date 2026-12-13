@@ -34,6 +34,7 @@ import javax.swing.text.html.HTML
 import javax.swing.text.html.HTMLDocument
 import javax.swing.text.html.ImageView
 
+
 /** Вкладка с текстом практики, выбранной в текущем solution (файл .ulearn). */
 class PracticeTab(private val project: Project) : UlearnTab {
 
@@ -67,7 +68,9 @@ class PracticeTab(private val project: Project) : UlearnTab {
     private var hoveringImage = false
 
     private val practicePane: JEditorPane = JEditorPane().apply {
-        editorKit = HTMLEditorKitBuilder().withViewFactoryExtensions(FitImagesExtension).build()
+        editorKit = HTMLEditorKitBuilder()
+            .withViewFactoryExtensions(FitImagesExtension, CodeExtension)
+            .build()
         isEditable = false
         border = JBUI.Borders.empty(4, SIDE_PADDING)
         caret.blinkRate = 0
