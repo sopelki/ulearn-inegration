@@ -25,4 +25,9 @@
         <ProjectReference Include="..\UlearnApiClient\UlearnApiClient.csproj"/>
     </ItemGroup>
 
+    <!-- Тестам нужны internal-классы (ProtocolMapper) и internal-конструкторы -->
+    <ItemGroup>
+        <InternalsVisibleTo Include="ReSharperPlugin.UlearnIntegration.Tests"/>
+    </ItemGroup>
+
 </Project>
