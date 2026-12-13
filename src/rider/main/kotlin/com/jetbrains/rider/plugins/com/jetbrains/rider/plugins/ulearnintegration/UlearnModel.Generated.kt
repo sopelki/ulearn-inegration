@@ -52,7 +52,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = 5125098406274012244L
+        const val serializationHash = 5523206446150184474L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -357,7 +357,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:59]
+ * #### Generated from [UlearnIntegrationModel.main.kt:60]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -416,7 +416,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:63]
+ * #### Generated from [UlearnIntegrationModel.main.kt:64]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -487,7 +487,7 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:79]
+ * #### Generated from [UlearnIntegrationModel.main.kt:80]
  */
 data class SlideCommentInfo (
     val id: Int,
@@ -582,7 +582,7 @@ data class SlideCommentInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:71]
+ * #### Generated from [UlearnIntegrationModel.main.kt:72]
  */
 data class SlideCommentReplyInfo (
     val id: Int,
@@ -665,7 +665,7 @@ data class SlideCommentReplyInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:89]
+ * #### Generated from [UlearnIntegrationModel.main.kt:90]
  */
 data class SlideCommentsRequest (
     val offset: Int,
@@ -730,7 +730,7 @@ data class SlideCommentsRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:94]
+ * #### Generated from [UlearnIntegrationModel.main.kt:95]
  */
 data class SlideCommentsResponse (
     val isSuccess: Boolean,
@@ -814,7 +814,8 @@ data class SubmissionInfo (
     val score: Int,
     val waitingForManualChecking: Boolean,
     val isRightAnswer: Boolean?,
-    val output: String?
+    val output: String?,
+    val checkingResult: String?
 ) : IPrintable {
     //companion
     
@@ -829,7 +830,8 @@ data class SubmissionInfo (
             val waitingForManualChecking = buffer.readBool()
             val isRightAnswer = buffer.readNullable { buffer.readBool() }
             val output = buffer.readNullable { buffer.readString() }
-            return SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output)
+            val checkingResult = buffer.readNullable { buffer.readString() }
+            return SubmissionInfo(message, score, waitingForManualChecking, isRightAnswer, output, checkingResult)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmissionInfo)  {
@@ -838,6 +840,7 @@ data class SubmissionInfo (
             buffer.writeBool(value.waitingForManualChecking)
             buffer.writeNullable(value.isRightAnswer) { buffer.writeBool(it) }
             buffer.writeNullable(value.output) { buffer.writeString(it) }
+            buffer.writeNullable(value.checkingResult) { buffer.writeString(it) }
         }
         
         
@@ -858,6 +861,7 @@ data class SubmissionInfo (
         if (waitingForManualChecking != other.waitingForManualChecking) return false
         if (isRightAnswer != other.isRightAnswer) return false
         if (output != other.output) return false
+        if (checkingResult != other.checkingResult) return false
         
         return true
     }
@@ -869,6 +873,7 @@ data class SubmissionInfo (
         __r = __r*31 + waitingForManualChecking.hashCode()
         __r = __r*31 + if (isRightAnswer != null) isRightAnswer.hashCode() else 0
         __r = __r*31 + if (output != null) output.hashCode() else 0
+        __r = __r*31 + if (checkingResult != null) checkingResult.hashCode() else 0
         return __r
     }
     //pretty print
@@ -880,6 +885,7 @@ data class SubmissionInfo (
             print("waitingForManualChecking = "); waitingForManualChecking.print(printer); println()
             print("isRightAnswer = "); isRightAnswer.print(printer); println()
             print("output = "); output.print(printer); println()
+            print("checkingResult = "); checkingResult.print(printer); println()
         }
         printer.print(")")
     }
@@ -890,7 +896,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:53]
+ * #### Generated from [UlearnIntegrationModel.main.kt:54]
  */
 data class SubmitRequest (
     val courseId: String,
@@ -961,7 +967,7 @@ data class SubmitRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:47]
+ * #### Generated from [UlearnIntegrationModel.main.kt:48]
  */
 data class SubmitResponse (
     val isSuccess: Boolean,

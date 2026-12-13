@@ -252,11 +252,16 @@ class SubmitTab(private val project: Project) : UlearnTab {
                     true -> showVerdict(Verdict.RIGHT, "Решение верное", "")
 
                     // Тесты показываем только при неверном решении
-                    false -> showVerdict(
-                        Verdict.WRONG, "Решение неверное",
-                        submission.output?.takeIf { it.isNotBlank() } ?: "Результаты тестов не найдены"
-                    )
-
+                    false -> {
+                        val title = submission.checkingResult
+                            ?.takeIf { it.isNotBlank() }
+                            ?: "Решение неверное"
+                        showVerdict(
+                            Verdict.WRONG,
+                            title,
+                            submission.output?.takeIf { it.isNotBlank() } ?: "Результаты тестов не найдены"
+                        )
+                    }
                     null -> showVerdict(Verdict.NEUTRAL, "Результат тестов неизвестен", submission.message)
                 }
             }

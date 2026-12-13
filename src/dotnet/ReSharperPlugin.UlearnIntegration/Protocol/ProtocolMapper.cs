@@ -21,7 +21,7 @@ internal static class ProtocolMapper
             score: practice.Score);
     
     public static SubmissionInfo ToSubmissionInfo(this SubmissionResult result) =>
-        new(result.Message, result.Score, result.WaitingForManualChecking, result.IsRightAnswer, result.Output);
+        new(result.Message, result.Score, result.WaitingForManualChecking, result.IsRightAnswer, result.Output, result.CheckResult);
     
     public static SlideCommentInfo ToCommentInfo(this Comment comment) =>
         new(comment.Id,
