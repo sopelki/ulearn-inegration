@@ -7,7 +7,6 @@ using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Application.Exceptions;
 
-// ApiErrors переводит технические ошибки HTTP/Kiota в понятные пользователю UlearnException
 [TestFixture]
 public class ApiErrorsTests
 {
@@ -70,7 +69,6 @@ public class ApiErrorsTests
     [Test]
     public void UserCancellation_IsNotTranslated()
     {
-        // Отмена пользователем (без TimeoutException внутри) должна дойти до вызывающего как отмена
         Assert.ThrowsAsync<TaskCanceledException>(() => Throw(new TaskCanceledException()));
     }
 

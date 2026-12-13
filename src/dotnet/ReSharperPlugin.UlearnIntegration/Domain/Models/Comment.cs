@@ -3,7 +3,6 @@ using System.Collections.Generic;
 
 namespace ReSharperPlugin.UlearnIntegration.Domain.Models;
 
-// Комментарий под слайдом. У ответов список Replies пустой: на Ulearn всего два уровня.
 public class Comment(
     int id,
     string authorName,
@@ -16,7 +15,7 @@ public class Comment(
 {
     public int Id { get; } = id;
     public string AuthorName { get; } = authorName;
-    public string AuthorAvatarUrl { get; } = authorAvatarUrl;   // null, если аватарки нет
+    public string AuthorAvatarUrl { get; } = authorAvatarUrl;
     public string Html { get; } = html;
     public DateTimeOffset? PublishTime { get; } = publishTime;
     public int LikesCount { get; } = likesCount;
@@ -24,7 +23,6 @@ public class Comment(
     public IReadOnlyList<Comment> Replies { get; } = replies;
 }
 
-// Порция комментариев верхнего уровня и их общее число под слайдом.
 public class CommentsPage(IReadOnlyList<Comment> comments, int totalCount)
 {
     public IReadOnlyList<Comment> Comments { get; } = comments;

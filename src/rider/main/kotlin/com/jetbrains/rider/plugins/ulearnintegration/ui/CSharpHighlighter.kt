@@ -21,7 +21,6 @@ internal object CSharpHighlighter {
         "where", "while", "yield",
     )
 
-    // Порядок альтернатив важен: комментарии и строки раньше слов и чисел
     private val TOKEN = Regex(
         """(?<comment>//[^\n]*|/\*.*?\*/)""" +
                 """|(?<string>(?:\$@|@\$)"(?:[^"]|"")*"|@"(?:[^"]|"")*"|\$"(?:[^"\\\n]|\\.)*"|"(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)+')""" +
@@ -41,7 +40,6 @@ internal object CSharpHighlighter {
                 m.groups["number"] != null -> Kind.NUMBER
                 m.groups["word"] != null -> when {
                     text in KEYWORDS -> Kind.KEYWORD
-                    // PascalCase без скобки после: скорее всего тип (вызовы методов не красим)
                     text[0].isUpperCase() && code.getOrNull(m.range.last + 1) != '(' -> Kind.TYPE
                     else -> Kind.PLAIN
                 }

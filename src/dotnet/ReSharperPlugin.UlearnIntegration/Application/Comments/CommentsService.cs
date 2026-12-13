@@ -12,10 +12,6 @@ namespace ReSharperPlugin.UlearnIntegration.Application.Comments;
 [SolutionComponent(Instantiation.ContainerAsyncAnyThreadUnsafe)]
 public class CommentsService(IPracticeContextProvider contextProvider, ICommentsApiClient apiClient)
 {
-    /// <summary>
-    /// Комментарии под практикой, выбранной в этом solution (файл .ulearn).
-    /// null: практика не выбрана.
-    /// </summary>
     public async Task<CommentsPage> GetCommentsAsync(int offset, int count, CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext();
@@ -25,9 +21,6 @@ public class CommentsService(IPracticeContextProvider contextProvider, IComments
         return new CommentsPage([.. page.Comments.Select(ToComment)], page.TotalCount);
     }
 
-    /// <summary>
-    /// Отвечает на комментарий под практикой из файла .ulearn. Пустой текст не отправляем.
-    /// </summary>
     public Task ReplyAsync(int parentCommentId, string text, CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext()

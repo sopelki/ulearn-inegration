@@ -25,8 +25,6 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
 
     public async Task ReplyAsync(int reviewId, string text, CancellationToken ct = default)
     {
-        // POST /reviews/{reviewId}/comments { "text": ".." }
-        // Без RetryPolicy: при повторе после обрыва связи ответ мог бы опубликоваться дважды
         await ApiErrors.TranslateAsync(() =>
             apiClient.Reviews[reviewId].Comments.PostAsync(
                 new ReviewCreateCommentParameters { Text = text }, cancellationToken: ct));
@@ -38,9 +36,6 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
         if (!Guid.TryParse(slideId, out var slideGuid))
             throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
 
-        // GET /submissions?userId=..&courseId=..&slideId=..
-        // В swagger модели SubmissionInfo и ReviewInfo пустые, поэтому Kiota только собирает запрос,
-        // а JSON читаем сами (как в UserProgressApiClient).
         using var stream = await ApiErrors.TranslateAsync(() =>
             RetryPolicy.ExecuteAsync(() =>
             {
@@ -71,8 +66,6 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
 
     private static SubmissionReviewsDto ParseSubmission(JsonElement submission)
     {
-        // Замечания встречаются в automaticChecking.reviews (там и бот, и преподаватель),
-        // на всякий случай смотрим и manualChecking.reviews. Повторы убираем по id.
         var reviews = ParseReviews(JsonParser.Find(submission, "automaticChecking"))
             .Concat(ParseReviews(JsonParser.Find(submission, "manualChecking")))
             .GroupBy(r => r.Id)
@@ -122,7 +115,6 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
             JsonParser.GetString(reply, "renderedText") ?? "",
             ServerTime.Parse(JsonParser.GetString(reply, "publishTime")));
 
-    // null: автора нет (замечание автоматической проверки)
     private static ReviewAuthorDto ParseAuthor(JsonElement? author)
     {
         if (author is not { ValueKind: JsonValueKind.Object } obj)

@@ -150,7 +150,6 @@ public class SubmissionServiceTests
     [Test]
     public async Task SecondSubmitWhileFirstIsRunning_Throws()
     {
-        // Первая отправка «зависает» на сервере, пока мы не завершим её сами
         var serverAnswer = new TaskCompletionSource<SubmissionDto>();
         api.SubmitAsync(default!, default!, default!, default).ReturnsForAnyArgs(serverAnswer.Task);
 
@@ -165,7 +164,6 @@ public class SubmissionServiceTests
     [Test]
     public async Task AfterFailedSubmit_NextSubmitIsAllowed()
     {
-        // Первый вызов бросает ошибку, второй возвращает код
         files.ReadSolutionFile("Program.cs").Returns(
             _ => throw new System.InvalidOperationException("файл пустой"),
             _ => "теперь есть код");

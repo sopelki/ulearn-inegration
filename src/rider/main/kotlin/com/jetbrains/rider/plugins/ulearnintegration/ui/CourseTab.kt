@@ -27,7 +27,6 @@ class CoursesTab(private val project: Project) : UlearnTab {
     private val catalogService = service<UlearnCatalogService>()
     private val picker = ExercisePicker()
 
-    // Что записано в .ulearn открытого проекта (null = привязки нет)
     private var binding: ProjectBinding? = null
 
     private val hintLabel =
@@ -60,13 +59,11 @@ class CoursesTab(private val project: Project) : UlearnTab {
         ).installOn(hintLabel)
 
 
-        // Как picker узнаёт, какая практика уже привязана
         picker.isBound = { e -> binding?.let { it.courseId == e.courseId && it.slideId == e.id } == true }
         picker.onSelectionChanged = { updateSelection(it) }
         selectButton.addActionListener { picker.selectedExercise?.let { bindProject(it) } }
         updateSelection(null)
 
-        // Сначала читаем .ulearn, потом запускаем загрузку курсов
         val basePath = project.basePath
         catalogService.loadAsync({ basePath?.let { UlearnProjectFile.read(Path.of(it)) } }) { result ->
             binding = result.getOrNull()
@@ -105,7 +102,6 @@ class CoursesTab(private val project: Project) : UlearnTab {
         selectButton.isEnabled = true
     }
 
-    /** Записывает выбор в .ulearn в корне открытого проекта. */
     private fun bindProject(exercise: Exercise) {
         val basePath = project.basePath
         if (basePath == null) {
@@ -118,14 +114,14 @@ class CoursesTab(private val project: Project) : UlearnTab {
         catalogService.loadAsync({ UlearnProjectFile.write(Path.of(basePath), exercise) }) { result ->
             result.onSuccess {
                 binding = ProjectBinding(exercise.courseId, exercise.id)
-                picker.repaintTree()   // галочка переезжает на новую практику
+                picker.repaintTree()
                 picker.setStatus("Проект привязан к ${exercise.title}")
                 if (!wasBound)
                     UlearnEvents.practiceBound(exercise.courseId, exercise.id)
             }.onFailure {
                 picker.setStatus("Не удалось записать ${UlearnProjectFile.FILE_NAME}: ${it.message}")
             }
-            updateSelection(picker.selectedExercise)   // вернуть кнопке состояние по текущему выбору
+            updateSelection(picker.selectedExercise)
         }
     }
 }

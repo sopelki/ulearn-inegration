@@ -31,7 +31,6 @@ class ProfilePanel(private val project: Project) {
             cell(avatarLabel)
             cell(nameLabel)
             cell(logoutButton)
-//          .customize(UnscaledGaps(12))
         }
             .bottomGap(BottomGap.SMALL)
             .topGap(TopGap.SMALL)
@@ -45,13 +44,13 @@ class ProfilePanel(private val project: Project) {
 
     fun show(user: UserInfo) {
         nameLabel.text = user.visibleName
-        avatarLabel.icon = AllIcons.General.User // заглушка, пока грузится
+        avatarLabel.icon = AllIcons.General.User
         user.avatarUrl?.let { loadAvatar(it) }
     }
 
     private fun loadAvatar(url: String) {
         val app = ApplicationManager.getApplication()
-        app.executeOnPooledThread {          // сеть не в UI-потоке
+        app.executeOnPooledThread {
             val image = runCatching { ImageIO.read(URI(url).toURL()) }.getOrNull()
                 ?: return@executeOnPooledThread
             val icon = ImageIcon(toCircle(image, 40))

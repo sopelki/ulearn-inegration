@@ -13,7 +13,6 @@ class UlearnCatalogService {
 
     val catalog: CourseCatalog = UlearnHttpCatalog()
 
-    /** Выполняет work в фоне, а onDone вызывает в UI-потоке. */
     fun <T> loadAsync(work: () -> T, onDone: (Result<T>) -> Unit) {
         val app = ApplicationManager.getApplication()
         app.executeOnPooledThread {
@@ -22,7 +21,6 @@ class UlearnCatalogService {
         }
     }
 
-    /** Курсы с учётом белого списка. Блокирующий: только из фона. */
     fun visibleCourses(): List<Course> {
         val enabled = service<UlearnSettings>().state.enabledCourseIds
         return catalog.courses().filter { it.id in enabled }

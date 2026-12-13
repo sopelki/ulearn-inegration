@@ -9,33 +9,12 @@ import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
-import java.awt.BorderLayout
-import java.awt.Color
-import java.awt.Container
-import java.awt.Dimension
-import java.awt.FlowLayout
-import java.awt.Graphics
-import java.awt.Graphics2D
-import java.awt.LayoutManager
-import java.awt.RenderingHints
+import java.awt.*
 import java.net.URI
-import javax.swing.Box
-import javax.swing.JButton
-import javax.swing.JComponent
-import javax.swing.JEditorPane
-import javax.swing.JPanel
+import javax.swing.*
 import javax.swing.event.HyperlinkEvent
 import javax.swing.text.html.HTMLDocument
 
-// Общие кусочки для «карточек» (ревью, в будущем комментарии): раскладка, скруглённый фон, HTML-текст.
-
-/**
- * Раскладывает детей друг под другом на всю ширину контейнера с промежутком [gap].
- *
- * Обычный BoxLayout не годится для текста с переносами: высота текста зависит от ширины,
- * а BoxLayout спрашивает высоту, ещё не задав ширину. Здесь сначала ставим ширину, потом спрашиваем высоту
- * (тот же приём, что в WidthLimitedPanel).
- */
 class VerticalStackLayout(private val gap: Int) : LayoutManager {
 
     override fun preferredLayoutSize(parent: Container): Dimension {
@@ -51,7 +30,6 @@ class VerticalStackLayout(private val gap: Int) : LayoutManager {
             maxWidth = maxOf(maxWidth, size.width)
         }
         height += gap * maxOf(children.size - 1, 0)
-        // Пока ширина неизвестна (width <= 0), отдаём ширину самого широкого ребёнка
         val resultWidth = if (width > 0) width else maxWidth
         return Dimension(resultWidth + insets.left + insets.right, height + insets.top + insets.bottom)
     }
@@ -70,27 +48,20 @@ class VerticalStackLayout(private val gap: Int) : LayoutManager {
         }
     }
 
-    // Методы интерфейса, которые нам не нужны: Unit - аналог void, тело пустое
-    override fun addLayoutComponent(name: String?, comp: java.awt.Component?) = Unit
-    override fun removeLayoutComponent(comp: java.awt.Component?) = Unit
+    override fun addLayoutComponent(name: String?, comp: Component?) = Unit
+    override fun removeLayoutComponent(comp: Component?) = Unit
 }
 
-/** Панель, дети которой идут сверху вниз (см. [VerticalStackLayout]). Прозрачная. */
 fun verticalStack(gap: Int = 0): JPanel = JPanel(VerticalStackLayout(JBUI.scale(gap))).apply { isOpaque = false }
 
-/**
- * Карточка со скруглённым фоном, чуть светлее (в тёмной теме) или темнее (в светлой) окна.
- * open: в Kotlin классы по умолчанию закрыты для наследования (как sealed в C#), а от этого наследуется ReviewCard.
- */
 open class RoundedCard(gap: Int = 6) : JPanel(VerticalStackLayout(JBUI.scale(gap))) {
 
     init {
-        isOpaque = false   // фон рисуем сами, со скруглением
+        isOpaque = false
         border = JBUI.Borders.empty(12, 14)
     }
 
     override fun paintComponent(g: Graphics) {
-        // g.create(): копия «кисти», чтобы наши настройки не повлияли на остальную отрисовку
         val g2 = g.create() as Graphics2D
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
@@ -103,24 +74,18 @@ open class RoundedCard(gap: Int = 6) : JPanel(VerticalStackLayout(JBUI.scale(gap
         super.paintComponent(g)
     }
 
-    // companion object: аналог static в C#
     companion object {
         private const val ARC = 12
         private const val CONTRAST = 0.05
 
-        /** Цвет карточки считается из темы при каждой отрисовке, поэтому смена темы подхватывается сама. */
         fun background(): Color = ColorUtil.mix(UIUtil.getPanelBackground(), UIUtil.getLabelForeground(), CONTRAST)
     }
 }
 
-/**
- * Надпись на скруглённой «плашке» цвета [fill] (как метка или тег). Нужна, чтобы важная короткая информация
- * (например, «Строки 11–25») выделялась среди серых подписей.
- */
 class PillLabel(text: String, private val fill: Color) : JBLabel(text) {
 
     init {
-        isOpaque = false   // фон рисуем сами, со скруглением
+        isOpaque = false
         border = JBUI.Borders.empty(2, 8)
     }
 
@@ -134,40 +99,27 @@ class PillLabel(text: String, private val fill: Color) : JBLabel(text) {
         } finally {
             g2.dispose()
         }
-        super.paintComponent(g)   // текст поверх фона
+        super.paintComponent(g)
     }
 }
 
-/**
- * Кнопка для карточки: без своей тёмной заливки (фон как у карточки), только рамка и текст цвета ссылки.
- * Обычная кнопка темы заливается цветом окна, и на светлой карточке выглядит чёрным пятном.
- * "JButton.backgroundColor" и "JButton.textColor" - свойства, которые читает отрисовщик кнопок Rider (DarculaButtonUI).
- */
 fun cardButton(text: String, action: () -> Unit): JButton = JButton(text).apply {
-    // Непрозрачная кнопка сначала заливает весь свой прямоугольник цветом темы, и тёмные уголки
-    // видны вокруг скруглённой рамки. Прозрачная рисует только рамку и заливку внутри неё
     isOpaque = false
     background = RoundedCard.background()
     putClientProperty("JButton.backgroundColor", RoundedCard.background())
     putClientProperty("JButton.textColor", JBUI.CurrentTheme.Link.Foreground.ENABLED)
-    // SAM-лямбда: { } превращается в ActionListener (как делегат в C#)
     addActionListener { action() }
 }
 
-/**
- * Прозрачный нередактируемый HTML-текст с переносом строк. Стили как у текста практики (PracticeHtml).
- * [html] уже должен быть подготовлен (PracticeHtml.prepare) и экранирован, где нужно.
- */
-fun htmlText(html: String, background: Color = RoundedCard.background()): JComponent = JEditorPane().apply {
+fun htmlText(html: String): JComponent = JEditorPane().apply {
     editorKit = HTMLEditorKitBuilder()
         .withViewFactoryExtensions(FitImagesExtension, CodeExtension)
         .build()
     isEditable = false
     isOpaque = false
     border = JBUI.Borders.empty()
-    // Относительные ссылки (/Account/...) в тексте с сервера считаем от ulearn.me
     (document as HTMLDocument).base = URI(ULEARN_URL).toURL()
-    text = "<html><head><style>${PracticeHtml.css(background)}$TIGHT_CSS</style></head><body>$html</body></html>"
+    text = "<html><head><style>${PracticeHtml.css()}$TIGHT_CSS</style></head><body>$html</body></html>"
     addHyperlinkListener { e ->
         if (e.eventType == HyperlinkEvent.EventType.ACTIVATED) e.url?.let { BrowserUtil.browse(it) }
     }
@@ -175,23 +127,13 @@ fun htmlText(html: String, background: Color = RoundedCard.background()): JCompo
 
 private const val ULEARN_URL = "https://ulearn.me/"
 
-// В карточке абзацы плотнее, чем в тексте практики
 private const val TIGHT_CSS = " p { margin-bottom: 4px; } "
 
-/**
- * Кнопка «Ответить», а по нажатию на её месте поле для текста и кнопки «Отправить» / «Отмена».
- * Общая для карточек ревью и комментариев. После успешной отправки поле очищается и сворачивается;
- * сам ответ появится, когда данные загрузятся заново.
- *
- * [send]: отправить текст; по итогу вызвать переданную функцию с текстом ошибки или null.
- * [onLayoutChanged]: форма раскрылась или свернулась (всплывающему окну надо подогнать размер).
- */
 fun replyForm(send: (String, (String?) -> Unit) -> Unit, onLayoutChanged: (() -> Unit)? = null): JComponent {
     val textArea = JBTextArea(3, 0).apply {
-        // У текстовой области по умолчанию свой шрифт; берём шрифт интерфейса (в новом UI Rider это Inter)
         font = JBFont.label()
-        lineWrap = true          // переносить длинные строки
-        wrapStyleWord = true     // переносить по словам, а не посреди слова
+        lineWrap = true
+        wrapStyleWord = true
         border = JBUI.Borders.empty(6)
     }
     val textBox = JPanel(BorderLayout()).apply {
@@ -203,17 +145,14 @@ fun replyForm(send: (String, (String?) -> Unit) -> Unit, onLayoutChanged: (() ->
         isVisible = false
     }
     val form = verticalStack(gap = 6).apply { isVisible = false }
-    // Весь блок: кнопка «Ответить» и форма
     val root = verticalStack().apply { border = JBUI.Borders.emptyTop(4) }
     val replyButton = cardButton("Ответить") {}
     val sendButton = cardButton("Отправить") {}
     val cancelButton = cardButton("Отмена") {}
 
-    // Локальная функция (внутри функции, как local function в C#): показать форму или кнопку «Ответить»
     fun setExpanded(expanded: Boolean) {
         form.isVisible = expanded
         replyButton.isVisible = !expanded
-        // revalidate поднимается вверх по родителям: карточка тоже пересчитает свою высоту
         root.revalidate()
         root.repaint()
         onLayoutChanged?.invoke()
@@ -228,7 +167,6 @@ fun replyForm(send: (String, (String?) -> Unit) -> Unit, onLayoutChanged: (() ->
     sendButton.addActionListener {
         val text = textArea.text.trim()
         if (text.isEmpty()) return@addActionListener
-        // Пока ответ отправляется, повторно отправить или поменять текст нельзя
         sendButton.isEnabled = false
         cancelButton.isEnabled = false
         textArea.isEditable = false
@@ -261,7 +199,6 @@ fun replyForm(send: (String, (String?) -> Unit) -> Unit, onLayoutChanged: (() ->
         add(cancelButton)
     })
 
-    // FlowLayout: кнопка своей ширины, а не на всю карточку
     root.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
         isOpaque = false
         add(replyButton)

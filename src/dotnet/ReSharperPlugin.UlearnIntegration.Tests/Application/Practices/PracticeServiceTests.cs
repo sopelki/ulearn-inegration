@@ -102,7 +102,6 @@ public class PracticeServiceTests
     [Test]
     public async Task ProgressFails_ScoreIsZero()
     {
-        // Без входа прогресс недоступен, но текст задания всё равно нужен
         progress.GetSlideProgressAsync(default!, default!, default).ThrowsAsyncForAnyArgs(new UlearnUnauthorizedException("401"));
 
         var practice = await service.GetPracticeAsync();

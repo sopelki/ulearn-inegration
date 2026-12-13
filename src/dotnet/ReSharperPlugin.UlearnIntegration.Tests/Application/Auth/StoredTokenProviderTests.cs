@@ -8,7 +8,6 @@ using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Application.Auth;
 
-// Токен должен уходить только на серверы Ulearn, а не на любой адрес, к которому обратится клиент
 [TestFixture]
 public class StoredTokenProviderTests
 {

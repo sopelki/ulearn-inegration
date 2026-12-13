@@ -8,13 +8,9 @@ import javax.swing.JPanel
 import javax.swing.Scrollable
 import javax.swing.SwingConstants
 
-/**
- * Прижимает содержимое к левому краю и не даёт ему быть шире maxWidth.
- * Ширина содержимого = min(ширина окна, maxWidth), рамки при этом не меняются.
- */
 class WidthLimitedPanel(
     private val content: JComponent,
-    private val maxWidth: Int,   // в физических пикселях
+    private val maxWidth: Int,
 ) : JPanel(null), Scrollable {
 
     init {
@@ -33,7 +29,6 @@ class WidthLimitedPanel(
 
     private fun contentWidth(): Int = maxOf(minOf(width, maxWidth), content.minimumSize.width)
 
-    // Высота текста зависит от ширины: сначала задаём ширину, потом спрашиваем высоту
     private fun contentHeight(w: Int): Int {
         content.setSize(w, Short.MAX_VALUE.toInt())
         return content.preferredSize.height

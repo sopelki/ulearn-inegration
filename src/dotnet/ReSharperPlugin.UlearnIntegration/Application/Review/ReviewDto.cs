@@ -11,7 +11,6 @@ public sealed record ReviewAuthorDto(string FirstName, string LastName, string V
     public string AvatarUrl { get; } = AvatarUrl;
 }
 
-// Ответ на комментарий ревью (поле comments у ревью).
 public sealed record ReviewReplyDto(
     int Id,
     ReviewAuthorDto Author,
@@ -26,7 +25,6 @@ public sealed record ReviewReplyDto(
     public DateTimeOffset? PublishTime { get; } = PublishTime;
 }
 
-// Комментарий ревью к участку кода. Author == null: замечание автоматической проверки.
 public sealed record ReviewDto(
     int Id,
     ReviewAuthorDto Author,
@@ -49,7 +47,6 @@ public sealed record ReviewDto(
     public IReadOnlyList<ReviewReplyDto> Comments { get; } = Comments;
 }
 
-// Посылка решения вместе с комментариями ревью к ней.
 public sealed record SubmissionReviewsDto(
     long Id,
     DateTimeOffset? Timestamp,

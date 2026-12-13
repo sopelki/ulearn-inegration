@@ -34,7 +34,6 @@ public class ReviewServiceTests
         reviews = Substitute.For<IReviewApiClient>();
         slides = Substitute.For<IPracticeApiClient>();
         files = Substitute.For<ISolutionFileProvider>();
-        // PracticeService - обычный класс, а не интерфейс: собираем настоящий из подделанных зависимостей
         var practices = new PracticeService(context, slides, Substitute.For<IUserProgressApiClient>());
         service = new ReviewService(context, auth, reviews, practices, files);
 
@@ -106,7 +105,6 @@ public class ReviewServiceTests
     [Test]
     public async Task Fragment_SingleLine()
     {
-        // Строка 2 (с нуля): "    int x = 1;", символы 4..7 = "int"
         var review = await SingleReview(Review(1, 2, 4, 2, 7));
 
         Assert.That(review.CodeFragment, Is.EqualTo("int"));
@@ -138,9 +136,9 @@ public class ReviewServiceTests
         Assert.That(review.CodeFragment, Is.EqualTo("class A"));
     }
 
-    [TestCase(10, 0, 10, 5)]   // строки нет в коде
-    [TestCase(2, 0, 1, 0)]     // конец раньше начала
-    [TestCase(-1, 0, 0, 3)]    // отрицательная строка
+    [TestCase(10, 0, 10, 5)]
+    [TestCase(2, 0, 1, 0)]
+    [TestCase(-1, 0, 0, 3)]
     public async Task Fragment_InvalidRange_IsEmpty(int startLine, int startPos, int finishLine, int finishPos)
     {
         var review = await SingleReview(Review(1, startLine, startPos, finishLine, finishPos));

@@ -19,17 +19,12 @@ public class ReviewService(
     PracticeService practiceService,
     ISolutionFileProvider solutionFileProvider)
 {
-    /// <summary>
-    /// Все посылки (версии решения) по практике из файла .ulearn, от новых к старым, с кодом и ревью,
-    /// и путь к файлу решения в solution. null: практика не выбрана. Пустой список посылок: их ещё нет.
-    /// </summary>
     // ReSharper disable once UnusedMember.Global
     public async Task<ReviewHistory> GetHistoryAsync(CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext();
         if (context == null) return null;
 
-        // Сервер отдаёт посылки по userId: берём id текущего пользователя (без входа будет ошибка доступа)
         var account = await authApiClient.GetAccountInfoAsync(ct);
         var submissions = await reviewApiClient.GetSubmissionsAsync(context.CourseId, context.SlideId, account.Id, ct);
 
@@ -41,15 +36,10 @@ public class ReviewService(
         return new ReviewHistory(result, await FindSolutionFileAsync(ct));
     }
 
-    /// <summary>
-    /// Путь к файлу, в котором студент пишет решение (его имя знает слайд практики).
-    /// Без него ревью всё равно показываем, просто не рядом с решением, поэтому ошибки здесь не роняют запрос.
-    /// </summary>
     private async Task<string> FindSolutionFileAsync(CancellationToken ct)
     {
         try
         {
-            // Практика обычно уже в кэше PracticeService (её загрузила вкладка с текстом задания)
             var practice = await practiceService.GetPracticeAsync(ct);
             return string.IsNullOrEmpty(practice?.SolutionFileName)
                 ? null
@@ -65,9 +55,6 @@ public class ReviewService(
         }
     }
 
-    /// <summary>
-    /// Отвечает на замечание ревью. Пустой текст не отправляем: сервер всё равно его отклонит.
-    /// </summary>
     public Task ReplyAsync(int reviewId, string text, CancellationToken ct = default)
     {
         var trimmed = text?.Trim();
@@ -105,10 +92,6 @@ public class ReviewService(
     private static ReviewAuthor ToAuthor(ReviewAuthorDto dto) =>
         dto == null ? null : new ReviewAuthor(dto.FirstName, dto.LastName, dto.VisibleName, dto.AvatarUrl);
 
-    /// <summary>
-    /// Участок кода посылки, к которому относится замечание. Строки считаются с нуля.
-    /// Если координаты выходят за пределы кода, возвращает пустую строку.
-    /// </summary>
     private static string ExtractFragment(string code, int startLine, int startPosition, int finishLine,
         int finishPosition)
     {

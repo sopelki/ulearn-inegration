@@ -4,8 +4,6 @@ using ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Infrastructure.Parsing;
 
-// Результат ServerTime зависит от часового пояса компьютера, поэтому сравниваем моменты времени в UTC,
-// а не часы и минуты на экране: так тесты проходят в любом поясе.
 [TestFixture]
 public class ServerTimeTests
 {
@@ -15,7 +13,6 @@ public class ServerTimeTests
         var result = ServerTime.Parse("2026-12-02T12:40:06.009141");
 
         Assert.That(result, Is.Not.Null);
-        // 12:40 по Москве (UTC+3) = 09:40 UTC
         Assert.That(result!.Value.UtcDateTime, Is.EqualTo(new DateTime(2026, 12, 2, 9, 40, 6, 9)).Within(TimeSpan.FromMilliseconds(1)));
     }
 
@@ -47,7 +44,6 @@ public class ServerTimeTests
     [Test]
     public void FromKiota_LocalOffset_IsReinterpretedAsMoscowTime()
     {
-        // Так Kiota разбирает строку без пояса: часы как есть, пояс - местный
         var wallClock = new DateTime(2026, 12, 2, 12, 40, 0);
         var kiotaValue = new DateTimeOffset(wallClock, TimeZoneInfo.Local.GetUtcOffset(wallClock));
 
@@ -60,7 +56,6 @@ public class ServerTimeTests
     public void FromKiota_OtherOffset_IsKeptAsIs()
     {
         var wallClock = new DateTime(2026, 12, 2, 12, 40, 0);
-        // Пояс заведомо не совпадает с местным: значит, он был указан в строке с сервера
         var otherOffset = TimeZoneInfo.Local.GetUtcOffset(wallClock) + TimeSpan.FromHours(1);
         var value = new DateTimeOffset(wallClock, otherOffset);
 

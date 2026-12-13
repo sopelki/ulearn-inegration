@@ -23,7 +23,6 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
         if (!Guid.TryParse(slideId, out var slideGuid))
             throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
         
-        // GET /comments?courseId=..&slideId=..&offset=..&count=..
         var response = await ApiErrors.TranslateAsync(() =>
             RetryPolicy.ExecuteAsync(() =>
                 apiClient.Comments.GetAsync(config =>
@@ -48,8 +47,6 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
         if (!Guid.TryParse(slideId, out var slideGuid))
             throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
 
-        // POST /comments?courseId=.. { slideId, parentCommentId, text, forInstructors: false }
-        // Без RetryPolicy: при повторе после обрыва связи ответ мог бы опубликоваться дважды
         await ApiErrors.TranslateAsync(() =>
             apiClient.Comments.PostAsync(
                 new CreateCommentParameters
@@ -68,7 +65,7 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
             comment.Author?.VisibleName ?? "Пользователь",
             comment.Author?.AvatarUrl,
             comment.RenderedText ?? "",
-            ServerTime.FromKiota(comment.PublishTime),   // Kiota считает время без пояса местным, а оно московское
+            ServerTime.FromKiota(comment.PublishTime),
             comment.LikesCount ?? 0,
             comment.IsPinnedToTop == true,
             [.. (comment.Replies ?? []).Select(ToDto)]);

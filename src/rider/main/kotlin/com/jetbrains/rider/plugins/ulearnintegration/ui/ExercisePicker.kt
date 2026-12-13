@@ -19,7 +19,6 @@ import javax.swing.JTree
 import javax.swing.tree.DefaultMutableTreeNode
 import javax.swing.tree.DefaultTreeModel
 
-/** Выбор курса и практики. Не знает ни про проект, ни про то, что будет после выбора. */
 class ExercisePicker {
 
     private val catalogService = service<UlearnCatalogService>()
@@ -30,17 +29,14 @@ class ExercisePicker {
     private val statusLabel = JBLabel("").apply { foreground = JBColor.GRAY }
     private var requestId = 0
 
-    /** Выбранная практика или null. */
     var selectedExercise: Exercise? = null
         private set
 
     var selectedUnit: CourseUnit? = null
         private set
 
-    /** Вызывается при каждой смене выбора (в UI-потоке). */
     var onSelectionChanged: (Exercise?) -> Unit = {}
 
-    /** Подсказка, какая практика уже привязана: для галочки и автовыбора. */
     var isBound: (Exercise) -> Boolean = { false }
     var preferredCourseId: String? = null
 

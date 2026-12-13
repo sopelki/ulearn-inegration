@@ -21,7 +21,6 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
     private var cache: BufferedImage? = null
     private var cacheKey: CacheKey? = null
 
-    /** Размер самой картинки без отступов (vspace/hspace/border). Null, пока картинка не загрузилась. */
     private fun contentSize(): Dimension? {
         val img = image ?: return null
         val w = img.getWidth(null)
@@ -29,7 +28,6 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
         return if (w > 0 && h > 0) Dimension(w, h) else null
     }
 
-    /** Отступы вокруг картинки: разница между полным размером вида и размером картинки, пополам. */
     private fun insetX(size: Dimension) = ((super.getPreferredSpan(X_AXIS) - size.width) / 2).coerceAtLeast(0f)
     private fun insetY(size: Dimension) = ((super.getPreferredSpan(Y_AXIS) - size.height) / 2).coerceAtLeast(0f)
 
@@ -39,7 +37,6 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
         return if (size.width > max) max / size.width else 1f
     }
 
-    /** Прямоугольник самой картинки на экране (без отступов). Его же используют paint и поиск картинки под курсором. */
     fun drawnBounds(a: Shape): Rectangle {
         val r = a.bounds
         val size = contentSize() ?: return r
@@ -65,7 +62,7 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
     override fun paint(g: Graphics, a: Shape) {
         val img = image
         if (img == null || contentSize() == null) {
-            super.paint(g, a)   // ещё грузится: штатная отрисовка (рамка-заглушка)
+            super.paint(g, a)
             return
         }
         val rect = drawnBounds(a)
@@ -76,7 +73,6 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
             if (buffer == null) {
                 val (rendered, complete) = render(g2, img, rect.width, rect.height)
                 buffer = rendered
-                // Недогруженную картинку не кэшируем, иначе останется обрезанной
                 if (complete) {
                     cache = rendered
                     cacheKey = key
@@ -89,7 +85,6 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
     }
 
     private fun render(g: Graphics2D, img: Image, w: Int, h: Int): Pair<BufferedImage, Boolean> {
-        // createImage учитывает HiDPI: буфер больше в sysScale раз, но рисуем мы в обычных координатах
         val buffer = ImageUtil.createImage(g, w, h, BufferedImage.TYPE_INT_ARGB)
         val bg = buffer.createGraphics()
         val complete: Boolean
@@ -98,12 +93,10 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
             bg.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC)
             bg.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY)
 
-            // 1. Маска: сглаженный скруглённый прямоугольник
-            val arc = JBUI.scale(CORNER_RADIUS) * 2   // в fillRoundRect это диаметр, а не радиус
+            val arc = JBUI.scale(CORNER_RADIUS) * 2
             bg.color = Color.WHITE
             bg.fillRoundRect(0, 0, w, h, arc, arc)
 
-            // 2. Картинка только там, где маска непрозрачна
             bg.composite = AlphaComposite.SrcIn
             complete = bg.drawImage(img, 0, 0, w, h, null)
         } finally {
@@ -118,7 +111,6 @@ internal class FitImageView(elem: Element) : ImageView(elem) {
     }
 }
 
-/** Подключается к редактору: для тегов img отдаёт FitImageView, остальное оставляет по умолчанию. */
 val FitImagesExtension = object : ExtendableHTMLViewFactory.Extension {
     override fun invoke(elem: Element, view: View): View? =
         if (elem.attributes.getAttribute(StyleConstants.NameAttribute) == HTML.Tag.IMG) FitImageView(elem) else null

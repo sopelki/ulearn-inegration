@@ -8,7 +8,6 @@ import java.awt.CardLayout
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-/** Форма входа или профиль, в зависимости от того, кто вошёл. */
 class AccountPanel(project: Project, parent: Disposable) {
 
     val component: JComponent
@@ -33,7 +32,6 @@ class AccountPanel(project: Project, parent: Disposable) {
             }
         }
 
-        // NORTH, чтобы содержимое не растягивалось на всю высоту страницы
         component = JPanel(BorderLayout()).apply { add(cardsPanel, BorderLayout.NORTH) }
     }
 }

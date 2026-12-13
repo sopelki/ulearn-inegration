@@ -77,14 +77,12 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
         picker.reload()
     }
 
-    /** Полный путь проекта из поля или null, если путь пустой или некорректный. */
     private fun targetPath(): Path? {
         val text = dirField.text.trim()
         if (text.isEmpty()) return null
         return runCatching { Path.of(text) }.getOrNull()
     }
 
-    /** Подставляет в поле путь для выбранной практики. */
     private fun suggestPath(exercise: Exercise?) {
         if (exercise == null) return
 
@@ -119,7 +117,6 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
                 }
             }
 
-            // onSuccess вызывается в UI-потоке
             override fun onSuccess() {
                 result?.onSuccess { openProject(it) }?.onFailure { showError(it.message ?: "Неизвестная ошибка") }
             }
@@ -168,7 +165,6 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
         ProjectUtil.openOrImport(path, OpenProjectTask.build())
     }
 
-    /** Имя папки из названия практики: без символов, запрещённых в путях Windows. */
     private fun folderName(exercise: Exercise) =
         exercise.title.replace(Regex("[\\\\/:*?\"<>|«»]"), "").trim().ifEmpty { exercise.id }
 

@@ -13,8 +13,6 @@ import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
 
-// DTO: повторяют формат API, и только нужные поля.
-// Всё nullable: Gson не проверяет типы Kotlin, и отсутствующее поле станет null.
 private class CoursesResponse(val courses: List<CourseDto>?)
 private class CourseDto(val id: String?, val title: String?)
 
@@ -69,10 +67,6 @@ class UlearnHttpCatalog : CourseCatalog {
         return if (url.startsWith("/")) BASE_URL + url else url
     }
 
-    /**
-     * Единственное место, где решается, какие слайды считаем «практикой с проектом».
-     * Признак косвенный: когда найдутся исключения, менять только здесь.
-     */
     private fun isProjectExercise(slide: SlideDto) = slide.type == "exercise" && slide.requiresReview == true
 
     private fun get(path: String): String {

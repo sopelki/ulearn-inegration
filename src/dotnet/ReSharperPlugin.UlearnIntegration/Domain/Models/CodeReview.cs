@@ -11,7 +11,6 @@ public class ReviewAuthor(string firstName, string lastName, string visibleName,
     public string AvatarUrl { get; } = avatarUrl;
 }
 
-// Ответ на комментарий ревью.
 public class ReviewReply(int id, ReviewAuthor author, string text, string renderedText, DateTimeOffset? publishTime)
 {
     // ReSharper disable once UnusedMember.Global
@@ -22,8 +21,6 @@ public class ReviewReply(int id, ReviewAuthor author, string text, string render
     public DateTimeOffset? PublishTime { get; } = publishTime;
 }
 
-// Комментарий ревью к участку кода посылки. Author == null: замечание автоматической проверки.
-// Строки и позиции как на сервере (считаются с нуля).
 public class CodeReview(
     int id,
     ReviewAuthor author,
@@ -48,15 +45,12 @@ public class CodeReview(
     public IReadOnlyList<ReviewReply> Replies { get; } = replies;
 }
 
-// Все посылки по практике (от новых к старым) и путь к файлу решения в solution,
-// рядом с которым показывать код посылки. SolutionFilePath == null: файл не найден.
 public class ReviewHistory(IReadOnlyList<SubmissionReviews> submissions, string solutionFilePath)
 {
     public IReadOnlyList<SubmissionReviews> Submissions { get; } = submissions;
     public string SolutionFilePath { get; } = solutionFilePath;
 }
 
-// Одна посылка (версия решения) с её кодом и ревью. Reviews пустой: ревью к этой версии нет.
 public class SubmissionReviews(long id, DateTimeOffset? submissionTime, string code, IReadOnlyList<CodeReview> reviews)
 {
     public long Id { get; } = id;

@@ -15,11 +15,9 @@ import javax.swing.text.View
 import javax.swing.text.html.BlockView
 import javax.swing.text.html.HTML
 
-/** Блок кода (<div class="code">) со скруглёнными углами. */
 internal class CodeBlockView(elem: Element) : BlockView(elem, Y_AXIS) {
     override fun paint(g: Graphics, a: Shape) {
         val r = a.bounds
-        // allocation включает CSS-margin (4 сверху, 12 снизу), в заливку его не берём
         val top = JBUI.scale(4)
         val bottom = JBUI.scale(12)
         val base = container?.background ?: UIUtil.getPanelBackground()

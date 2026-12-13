@@ -180,7 +180,6 @@ private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
         catch (OperationCanceledException) { }
         catch (Exception)
         {
-            // ignored
         }
     }
 

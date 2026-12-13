@@ -20,7 +20,6 @@ class UlearnAuthService(private val project: Project) : Disposable {
     private val lifetimeDef = LifetimeDefinition()
     private var userTrackingStarted = false
 
-    // Лямбда callback: (LoginResponse) -> Unit это как Action<LoginResponse> в C#
     fun login(login: String, password: String, onResult: (LoginResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
@@ -34,7 +33,6 @@ class UlearnAuthService(private val project: Project) : Disposable {
                 LoginResponse(false, e.message ?: "Неизвестная ошибка")
             }
 
-            // Возвращаем результат в UI-поток
             ApplicationManager.getApplication().invokeLater({ onResult(response) }, ModalityState.any())
         }
     }
@@ -69,7 +67,6 @@ class UlearnAuthService(private val project: Project) : Disposable {
     }
 
     companion object {
-        // Метод для получения сервиса: UlearnAuthService.getInstance(project)
         fun getInstance(project: Project): UlearnAuthService = project.service()
     }
 }

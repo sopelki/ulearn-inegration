@@ -10,7 +10,6 @@ import javax.swing.ImageIcon
 import javax.swing.JComponent
 import javax.swing.JLabel
 
-/** Диалог с картинкой в натуральном размере. Если картинка большая, появляется прокрутка. */
 class ImageDialog(project: Project, private val image: BufferedImage) : DialogWrapper(project) {
 
     init {

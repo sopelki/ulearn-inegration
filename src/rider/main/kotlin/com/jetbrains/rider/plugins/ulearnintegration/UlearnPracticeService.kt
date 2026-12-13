@@ -15,10 +15,6 @@ class UlearnPracticeService(private val project: Project) : Disposable {
 
     private val lifetimeDef = LifetimeDefinition()
 
-    /**
-     * Запрашивает у бэкенда практику, выбранную в этом solution (файл .ulearn).
-     * refresh = true: игнорировать кэш бэкенда и перезапросить практику у Ulearn.
-     */
     fun loadPractice(refresh: Boolean, onResult: (PracticeResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
@@ -34,24 +30,18 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             }
             UlearnEvents.rpcCall("get_practice", started, response.isSuccess, rdFailed)
 
-            // Возвращаем результат в UI-поток
             ApplicationManager.getApplication().invokeLater {
                 onResult(response)
             }
         }
     }
 
-    /**
-     * Отправляет решение на проверку в Ulearn.
-     * courseId и slideId: практика, которую сейчас показывает вкладка (бэкенд сверит её с .ulearn).
-     */
     fun submitSolution(
         courseId: String,
         slideId: String,
         solutionFilePath: String?,
         onResult: (SubmitResponse) -> Unit
     ) {
-        // Несохранённый текст живёт в памяти редактора, а C# читает файл с диска: сначала сохраняем
         ApplicationManager.getApplication().invokeAndWait {
             FileDocumentManager.getInstance().saveAllDocuments()
         }
@@ -79,10 +69,6 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         }
     }
 
-    /**
-     * Комментарии под практикой, выбранной в этом solution (файл .ulearn).
-     * offset и count считают только комментарии верхнего уровня: ответы приходят внутри них.
-     */
     fun loadComments(offset: Int, count: Int, onResult: (SlideCommentsResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
@@ -104,14 +90,10 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         }
     }
 
-    /**
-     * Все посылки по практике из файла .ulearn с кодом и ревью. Нужен вход в аккаунт.
-     */
     fun loadReviews(onResult: (ReviewsResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
 
-        // У вызова нет параметров (void в протоколе), поэтому передаём Unit
         model.getReviews.start(lifetime, Unit).result.advise(lifetime) { rdResult ->
             val response = try {
                 rdResult.unwrap()
@@ -126,7 +108,6 @@ class UlearnPracticeService(private val project: Project) : Disposable {
     }
 
 
-    /** Ответ на замечание ревью [reviewId] от имени вошедшего пользователя. */
     fun replyToReview(reviewId: Int, text: String, onResult: (ReviewReplyResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
@@ -144,7 +125,6 @@ class UlearnPracticeService(private val project: Project) : Disposable {
         }
     }
 
-    /** Ответ на комментарий [parentCommentId] под практикой из .ulearn от имени вошедшего пользователя. */
     fun replyToComment(parentCommentId: Int, text: String, onResult: (CommentReplyResponse) -> Unit) {
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime

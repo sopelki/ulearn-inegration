@@ -5,7 +5,6 @@ using ReSharperPlugin.UlearnIntegration.Protocol;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Protocol;
 
-// ProtocolMapper - internal, тестам он виден через InternalsVisibleTo
 [TestFixture]
 public class ProtocolMapperTests
 {
@@ -79,7 +78,7 @@ public class ProtocolMapperTests
         Assert.That(info.IsPinned, Is.True);
         Assert.That(info.Replies, Has.Length.EqualTo(1));
         Assert.That(info.Replies[0].Id, Is.EqualTo(2));
-        Assert.That(info.Replies[0].PublishTime, Is.EqualTo(""));   // время неизвестно
+        Assert.That(info.Replies[0].PublishTime, Is.EqualTo(""));
     }
 
     [Test]
@@ -111,7 +110,7 @@ public class ProtocolMapperTests
         Assert.That(first.AddingTime, Is.EqualTo("30.09.2025 09:45"));
         Assert.That(first.Comments[0].RenderedText, Is.EqualTo("<p>текст</p>"));
         Assert.That(first.Comments[0].Author.AvatarUrl, Is.EqualTo("https://t.png"));
-        Assert.That(version.Reviews[1].Author, Is.Null);   // замечание автоматической проверки
+        Assert.That(version.Reviews[1].Author, Is.Null);
     }
 
     [Test]

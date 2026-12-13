@@ -2,7 +2,6 @@ using System;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 
-// сетевая ошибка Ulearn
 public class UlearnException : Exception
 {
     public UlearnException(string message) : base(message) { }

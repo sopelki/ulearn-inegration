@@ -17,27 +17,20 @@ import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-/**
- * Вкладка с комментариями под практикой, выбранной в текущем solution (файл .ulearn). Только чтение.
- * Каждый комментарий - отдельная карточка (CommentCard) со своими кнопками ответов.
- */
 class CommentsTab(private val project: Project) : UlearnTab {
 
     override val title: String = "Комментарии"
 
     override fun createComponent(): JComponent = component
 
-    // Сверху: «Загрузка…», ошибка или «115 комментариев»
     private val statusLabel = JBLabel().apply {
         foreground = UIUtil.getContextHelpForeground()
-        // Линия под надписью, как на макете
         border = JBUI.Borders.compound(
             JBUI.Borders.customLine(JBColor.border(), 0, 0, 1, 0),
             JBUI.Borders.empty(8, 0),
         )
     }
 
-    // Карточки друг под другом; «Показать ещё» добавляет новые в конец, уже показанные не трогаем
     private val cardsList = verticalStack(gap = 10)
 
     private val listWithHeader = verticalStack(gap = 10).apply {
@@ -60,17 +53,14 @@ class CommentsTab(private val project: Project) : UlearnTab {
         }, BorderLayout.SOUTH)
     }
 
-    // Сколько комментариев верхнего уровня уже показано: с этого места догружаем следующую страницу
     private var loadedCount = 0
     private var totalCount = 0
 
-    // Номер последнего запроса: ответы на устаревшие запросы игнорируем (как в PracticeTab)
     private var requestId = 0
 
     init {
         moreButton.addActionListener { loadMore() }
 
-        // Как в остальных вкладках: перезагружаем при каждом показе вкладки
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
             if (showingChanged && component.isShowing) {
@@ -80,7 +70,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
         }
     }
 
-    /** Загружает первую страницу заново. */
     private fun reload() {
         val id = ++requestId
         statusLabel.text = "Загрузка…"
@@ -94,7 +83,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
         }
     }
 
-    /** Догружает следующие PAGE_SIZE комментариев в конец списка. */
     private fun loadMore() {
         val id = ++requestId
         moreButton.isEnabled = false
@@ -102,7 +90,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
         UlearnPracticeService.getInstance(project).loadComments(offset = loadedCount, count = PAGE_SIZE) { response ->
             if (id != requestId) return@loadComments
             moreButton.isEnabled = true
-            // Новые карточки добавляются ниже: остаёмся там, где читали
             val position = scrollPane.verticalScrollBar.value
             handle(response)
             keepScroll(scrollPane, position)
@@ -112,10 +99,9 @@ class CommentsTab(private val project: Project) : UlearnTab {
     private fun handle(response: SlideCommentsResponse) {
         if (!response.isSuccess) {
             statusLabel.text = "Не удалось загрузить комментарии: ${response.message}"
-            moreButton.isVisible = loadedCount > 0   // уже показанное оставляем, можно попробовать ещё раз
+            moreButton.isVisible = loadedCount > 0
             return
         }
-        // Пустое сообщение при успехе: всё хорошо. Непустое: в solution нет .ulearn
         if (response.message.isNotEmpty()) {
             clearCards()
             statusLabel.text = response.message
@@ -133,7 +119,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
         moreButton.isVisible = loadedCount < totalCount
     }
 
-    /** Карточка комментария с формой ответа. */
     private fun createCard(comment: SlideCommentInfo, showAllReplies: Boolean = false): CommentCard =
         CommentCard(
             comment,
@@ -141,10 +126,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
             showAllRepliesAtStart = showAllReplies,
         )
 
-    /**
-     * Отправляет ответ на комментарий [commentId], затем заново загружает только этот комментарий
-     * и заменяет его карточку: остальные карточки, прокрутка и раскрытые ответы не трогаются.
-     */
     private fun sendReply(commentId: Int, text: String, onDone: (String?) -> Unit) {
         val service = UlearnPracticeService.getInstance(project)
         service.replyToComment(commentId, text) { response ->
@@ -154,19 +135,16 @@ class CommentsTab(private val project: Project) : UlearnTab {
             }
             onDone(null)
 
-            // Где сейчас карточка: её номер в списке = её смещение на сервере (комментарии верхнего уровня)
             val index = cardsList.components.indexOfFirst { (it as? CommentCard)?.commentId == commentId }
             if (index < 0) return@replyToComment
             service.loadComments(offset = index, count = 1) { page ->
                 val updated = page.comments.firstOrNull()
-                // Пока отвечали, сверху мог появиться новый комментарий и всё сдвинулось: тогда загружаем заново
                 if (!page.isSuccess || updated == null || updated.id != commentId) {
                     reload()
                     return@loadComments
                 }
                 val position = scrollPane.verticalScrollBar.value
                 cardsList.remove(index)
-                // Свой ответ последний: показываем все ответы, иначе его не будет видно
                 cardsList.add(createCard(updated, showAllReplies = true), index)
                 cardsList.revalidate()
                 cardsList.repaint()
@@ -187,7 +165,6 @@ class CommentsTab(private val project: Project) : UlearnTab {
         const val SIDE_PADDING = 16
         const val MAX_WIDTH = 720
 
-        /** «1 комментарий», «3 комментария», «115 комментариев». */
         fun commentsCountText(count: Int): String {
             val word = when {
                 count % 100 in 11..14 -> "комментариев"

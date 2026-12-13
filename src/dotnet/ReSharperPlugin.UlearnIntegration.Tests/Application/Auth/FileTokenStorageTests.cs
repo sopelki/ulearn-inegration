@@ -8,7 +8,6 @@ using ReSharperPlugin.UlearnIntegration.Tests.TestSupport;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Application.Auth;
 
-// Хранилище работает с настоящими файлами, но во временной папке, а не в %APPDATA% пользователя
 [TestFixture]
 public class FileTokenStorageTests
 {
@@ -84,10 +83,9 @@ public class FileTokenStorageTests
     [Test]
     public async Task TokenIsSharedBetweenInstances()
     {
-        // Как два окна Rider: у каждого свой экземпляр, файл один
         var first = new FileTokenStorage(dir.Path);
         var second = new FileTokenStorage(dir.Path);
-        Assert.That(await second.GetTokenAsync(), Is.Null);   // второй успел закэшировать «нет токена»
+        Assert.That(await second.GetTokenAsync(), Is.Null);
 
         await first.SaveTokenAsync("from-first");
 

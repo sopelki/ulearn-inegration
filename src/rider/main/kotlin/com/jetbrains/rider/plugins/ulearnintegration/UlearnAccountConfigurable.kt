@@ -9,7 +9,6 @@ import javax.swing.JComponent
 
 class UlearnAccountConfigurable(private val project: Project) : Configurable {
 
-    // Живёт, пока открыта страница: к нему привязана подписка на смену пользователя
     private var disposable: Disposable? = null
 
     override fun getDisplayName() = "Аккаунт"
@@ -20,7 +19,6 @@ class UlearnAccountConfigurable(private val project: Project) : Configurable {
         return AccountPanel(project, d).component
     }
 
-    // Вход и выход происходят сразу по кнопкам, Apply не нужен
     override fun isModified() = false
     override fun apply() {}
 

@@ -35,7 +35,6 @@ import javax.swing.text.html.HTMLDocument
 import javax.swing.text.html.ImageView
 
 
-/** Вкладка с текстом практики, выбранной в текущем solution (файл .ulearn). */
 class PracticeTab(private val project: Project) : UlearnTab {
 
     override val title: String = "Задание"
@@ -44,12 +43,10 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
     private val titleLabel = JBLabel().apply {
         font = JBFont.h3().asBold()
-//        border = JBUI.Borders.emptyBottom(5)
         border = JBUI.Borders.empty(6, 0, 5, 0)
     }
 
 
-    // Пометка «показана сохранённая версия»: появляется, когда обновить не удалось
     private val noteLabel = JBLabel("Не удалось обновить: показана сохранённая версия").apply {
         foreground = JBColor.GRAY
         isVisible = false
@@ -97,7 +94,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
         })
     }
 
-    /** Адрес картинки под точкой (в координатах practicePane) или null. */
     private fun imageUrlAt(p: Point): URL? {
         val ui = practicePane.ui as? BasicTextUI ?: return null
         val root = ui.getRootView(practicePane) ?: return null
@@ -114,7 +110,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
         }.getOrNull()
     }
 
-    /** Идёт по дереву view, вычисляя область каждого потомка так же, как при отрисовке. */
     private fun findImageSrc(view: View, alloc: Shape, p: Point): String? {
         if (view is ImageView) {
             val bounds = (view as? FitImageView)?.drawnBounds(alloc) ?: alloc.bounds
@@ -148,19 +143,15 @@ class PracticeTab(private val project: Project) : UlearnTab {
         add(cards, BorderLayout.CENTER)
     }
 
-    // Номер последнего запроса: ответы на устаревшие запросы игнорируем.
     private var requestId = 0
 
-    // Показан ли сейчас настоящий текст практики (а не сообщение)
     private var hasContent = false
 
-    // HTML, который сейчас в панели: если новый такой же, текст не трогаем (сохраняется прокрутка)
     private var shownHtml: String? = null
 
     init {
         retryButton.addActionListener { load() }
 
-        // Загружаем каждый раз, когда вкладка становится видимой на экране
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
             if (showingChanged && component.isShowing) {
@@ -174,7 +165,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
     private fun load() {
         val id = ++requestId
-        // Если текст уже на экране, не заменяем его надписью «Загрузка…»
         if (!hasContent) showMessage("Загрузка…")
 
         val service = UlearnPracticeService.getInstance(project)
@@ -185,7 +175,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
                 handle(fresh, stale = false)
                 return@loadPractice
             }
-            // Обновить не вышло: просим то, что есть в кэше бэкенда
             service.loadPractice(refresh = false) { cached ->
                 if (id != requestId) return@loadPractice
                 handle(cached, stale = true)
@@ -201,8 +190,8 @@ class PracticeTab(private val project: Project) : UlearnTab {
                 noteLabel.isVisible = stale
             }
 
-            response.isSuccess -> showMessage(response.message)   // в solution нет файла .ulearn
-            hasContent -> noteLabel.isVisible = true              // оставляем то, что на экране
+            response.isSuccess -> showMessage(response.message)
+            hasContent -> noteLabel.isVisible = true
             else -> showMessage("Не удалось загрузить практику.\n${response.message}", canRetry = true)
         }
     }
@@ -223,17 +212,16 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
         val html = buildHtml(practice)
         if (html != shownHtml) {
-            // Относительные ссылки и картинки из HTML Ulearn разрешаем относительно сайта.
             (practicePane.document as HTMLDocument).base = URI(BASE_URL).toURL()
             practicePane.text = html
-            practicePane.caretPosition = 0   // иначе JEditorPane прокручивается в конец текста
+            practicePane.caretPosition = 0
             shownHtml = html
         }
         cardLayout.show(cards, CONTENT)
     }
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
-        append("<html><head><style>").append(PracticeHtml.css(practicePane.background)).append("</style></head><body>")
+        append("<html><head><style>").append(PracticeHtml.css()).append("</style></head><body>")
         append(PracticeHtml.prepare(practice.html))
         if (practice.hints.isNotEmpty()) {
             append("<h3>Подсказки</h3><ol>")
@@ -243,7 +231,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
         append("</body></html>")
     }
 
-    /** Загружает картинку в фоне и показывает в диалоге. Если формат не читается, открываем в браузере. */
     private fun openImage(url: URL) {
         ApplicationManager.getApplication().executeOnPooledThread {
             val image = runCatching { ImageIO.read(url) }.getOrNull()
@@ -257,7 +244,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
         const val MESSAGE = "message"
         const val CONTENT = "content"
         const val BASE_URL = "https://ulearn.me/"
-        const val SIDE_PADDING = 16      // отступ от края вкладки до текста
-        const val MAX_TEXT_WIDTH = 620   // максимальная ширина строки текста
+        const val SIDE_PADDING = 16
+        const val MAX_TEXT_WIDTH = 620
     }
 }

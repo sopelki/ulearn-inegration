@@ -19,7 +19,6 @@ public class FileTokenStorage : ITokenStorage
     {
     }
 
-    // Для тестов: хранить токен во временной папке, а не в настоящем %APPDATA% пользователя
     internal FileTokenStorage(string tokenDirectory)
     {
         this.tokenDirectory = tokenDirectory;
@@ -51,7 +50,6 @@ public class FileTokenStorage : ITokenStorage
 
     public Task SaveTokenAsync(string token, CancellationToken ct = default)
     {
-        // ArgumentException.ThrowIfNullOrEmpty есть только в .NET 7+, а плагин собирается под .NET Framework 4.7.2
         if (string.IsNullOrEmpty(token))
             throw new ArgumentException("Токен не может быть пустым.", nameof(token));
 

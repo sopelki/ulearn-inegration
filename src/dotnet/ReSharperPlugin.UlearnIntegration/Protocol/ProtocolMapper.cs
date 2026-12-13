@@ -46,7 +46,6 @@ internal static class ProtocolMapper
             submission.Code,
             [.. submission.Reviews.Select(ToReviewComment)]);
 
-    // Как в списке версий на сайте: "30 сентября 2025 в 09:45", плюс число замечаний, если они есть.
     private static string FormatVersionTitle(SubmissionReviews submission)
     {
         var time = submission.SubmissionTime is { } submissionTime
@@ -56,7 +55,6 @@ internal static class ProtocolMapper
         return count == 0 ? time : $"{time}, {count} {RemarksWord(count)}";
     }
 
-    // 1 замечание, 2 замечания, 5 замечаний, 11 замечаний, 21 замечание
     private static string RemarksWord(int count)
     {
         var lastTwo = count % 100;

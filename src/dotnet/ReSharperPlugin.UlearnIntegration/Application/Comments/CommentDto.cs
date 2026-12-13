@@ -15,7 +15,7 @@ public sealed record CommentDto(
 {
     public int Id { get; } = Id;
     public string AuthorName { get; } = AuthorName;
-    public string AuthorAvatarUrl { get; } = AuthorAvatarUrl;   // null, если аватарки нет
+    public string AuthorAvatarUrl { get; } = AuthorAvatarUrl;
     public string Html { get; } = Html;
     public DateTimeOffset? PublishTime { get; } = PublishTime;
     public int LikesCount { get; } = LikesCount;

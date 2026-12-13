@@ -58,7 +58,6 @@ public class AuthServiceTests
         api.GetAccountInfoAsync(default).ThrowsAsyncForAnyArgs(new UlearnException("сеть"));
 
         Assert.ThrowsAsync<UlearnException>(() => service.LoginAsync("a", "b", CancellationToken.None));
-        // Токен без профиля не нужен: иначе пользователь выглядел бы вошедшим при следующем запуске
         storage.Received(1).ClearTokenAsync(Arg.Any<CancellationToken>());
     }
 
@@ -114,7 +113,6 @@ public class AuthServiceTests
         var profile = await service.TryRestoreAsync(CancellationToken.None);
 
         Assert.That(profile, Is.Null);
-        // Сеть могла пропасть ненадолго: токен остаётся, вход восстановится при следующей попытке
         await storage.DidNotReceiveWithAnyArgs().ClearTokenAsync(default);
     }
 

@@ -6,7 +6,6 @@ using ReSharperPlugin.UlearnIntegration.Tests.TestSupport;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Application.Submission;
 
-// Поиск и чтение файла решения в папке solution. Решение подделано, файлы настоящие во временной папке
 [TestFixture]
 public class LocalSolutionFileProviderTests
 {
@@ -91,7 +90,6 @@ public class LocalSolutionFileProviderTests
     [Test]
     public void ReadByPath_FileOutsideSolution_Throws()
     {
-        // Ручной выбор не должен позволять отправить произвольный файл с диска
         using var other = new TempDirectory();
         var outside = other.CreateFile("secret.txt", "чужое");
         var relative = Path.Combine("..", Path.GetFileName(other.Path), "secret.txt");

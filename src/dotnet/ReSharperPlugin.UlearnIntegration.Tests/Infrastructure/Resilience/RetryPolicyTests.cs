@@ -6,7 +6,6 @@ using ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Infrastructure.Resilience;
 
-// baseDelaySeconds: 0 - паузы между попытками нулевые, тесты не ждут секундами
 [TestFixture]
 public class RetryPolicyTests
 {
@@ -52,7 +51,6 @@ public class RetryPolicyTests
             throw new InvalidOperationException("постоянная ошибка");
         }, CancellationToken.None, maxRetries: 2, baseDelaySeconds: 0));
 
-        // Первая попытка и ещё две повторные
         Assert.That(calls, Is.EqualTo(3));
     }
 

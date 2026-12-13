@@ -7,13 +7,11 @@ import com.jetbrains.rider.model.nova.ide.SolutionModel
 @Suppress("unused")
 object UlearnModel : Ext(SolutionModel.Solution) {
 
-    // Входящие данные
     val LoginRequest = structdef {
         field("login", string)
         field("password", string)
     }
 
-    // Ответ бэкенда
     val LoginResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
@@ -54,7 +52,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val SubmitRequest = structdef {
         field("courseId", string)
         field("slideId", string)
-        field("solutionFilePath", string.nullable)   // относительный путь от корня solution; null — авто
+        field("solutionFilePath", string.nullable)
     }
     
     private val PracticeRequest = structdef {
@@ -67,14 +65,12 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("practice", PracticeInfo.nullable)
     }
 
-    // Комментарии под слайдом. Ответ на комментарий - отдельная структура без вложенных ответов
-    // (на Ulearn всего два уровня).
     private val SlideCommentReplyInfo = structdef {
         field("id", int)
         field("authorName", string)
-        field("authorAvatarUrl", string.nullable)   // null, если аватарки нет
+        field("authorAvatarUrl", string.nullable)
         field("html", string)
-        field("publishTime", string)   // уже отформатировано на бэкенде, "" если неизвестно
+        field("publishTime", string)
         field("likesCount", int)
     }
 
@@ -101,12 +97,11 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("totalCount", int)
     }
     
-    // Ревью посылки (комментарии к участкам кода)
     private val AuthorInfo = structdef {
         field("firstName", string)
         field("lastName", string)
         field("visibleName", string)
-        field("avatarUrl", string.nullable)   // сервер присылает null, если аватарки нет
+        field("avatarUrl", string.nullable)
     }
 
     private val ResponseComment = structdef {
@@ -118,33 +113,31 @@ object UlearnModel : Ext(SolutionModel.Solution) {
 
     private val ReviewComment = structdef {
         field("id", int)
-        field("author", AuthorInfo.nullable)   // null: замечание автоматической проверки
-        field("startLine", int)                // строки и позиции с нуля, как на сервере
+        field("author", AuthorInfo.nullable)
+        field("startLine", int)
         field("startPosition", int)
         field("finishLine", int)
         field("finishPosition", int)
-        field("codeFragment", string)          // участок кода посылки, к которому относится замечание
+        field("codeFragment", string)
         field("renderedComment", string)
-        field("addingTime", string)            // "" если неизвестно
+        field("addingTime", string)
         field("comments", array(ResponseComment))
     }
 
-    // Одна посылка (версия решения): её код и ревью к ней
     private val SubmissionVersion = structdef {
         field("id", long)
-        field("title", string)                 // подпись для списка версий, как на сайте: "30 сентября 2025 в 09:45, 1 замечание"
-        field("code", string)                  // код посылки, к нему относятся строки и позиции замечаний
+        field("title", string)
+        field("code", string)
         field("reviews", array(ReviewComment))
     }
 
     private val ReviewsResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
-        field("submissions", array(SubmissionVersion))   // от новых к старым
-        field("solutionFilePath", string.nullable)       // файл решения в solution, рядом с ним показываем код посылки
+        field("submissions", array(SubmissionVersion))
+        field("solutionFilePath", string.nullable)
     }
 
-    // Ответ на замечание ревью
     private val ReviewReplyRequest = structdef {
         field("reviewId", int)
         field("text", string)
@@ -152,10 +145,9 @@ object UlearnModel : Ext(SolutionModel.Solution) {
 
     private val ReviewReplyResponse = structdef {
         field("isSuccess", bool)
-        field("message", string)   // текст ошибки, если не вышло
+        field("message", string)
     }
 
-    // Ответ на комментарий под практикой
     private val CommentReplyRequest = structdef {
         field("parentCommentId", int)
         field("text", string)
@@ -163,7 +155,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
 
     private val CommentReplyResponse = structdef {
         field("isSuccess", bool)
-        field("message", string)   // текст ошибки, если не вышло
+        field("message", string)
     }
 
     init {

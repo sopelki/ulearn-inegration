@@ -18,7 +18,7 @@ class UlearnConfigurable : Configurable {
     private val list = CheckBoxList<Course>()
     private val statusLabel = JBLabel("Загрузка курсов…")
     private var courses: List<Course> = emptyList()
-    private var loaded = false   // пока курсы не загрузились, сохранять нечего
+    private var loaded = false
 
     override fun getDisplayName() = "Ulearn"
 

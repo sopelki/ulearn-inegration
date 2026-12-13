@@ -5,7 +5,6 @@ using ReSharperPlugin.UlearnIntegration.Tests.TestSupport;
 
 namespace ReSharperPlugin.UlearnIntegration.Tests.Application.Practices;
 
-// Чтение файла .ulearn из папки решения. Решение подделано (SolutionStub), файлы настоящие во временной папке
 [TestFixture]
 public class LocalPracticeContextProviderTests
 {
@@ -50,7 +49,6 @@ public class LocalPracticeContextProviderTests
     [Test]
     public void ExtraFields_AreIgnored()
     {
-        // Kotlin-часть сохраняет посторонние поля при записи, C# не должен на них падать
         dir.CreateFile(".ulearn", """{ "version": 1, "courseId": "cs2", "slideId": "xyz", "note": "моё" }""");
 
         Assert.That(provider.GetSelectedPracticeContext(), Is.Not.Null);

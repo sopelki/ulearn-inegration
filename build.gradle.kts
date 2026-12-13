@@ -2,6 +2,7 @@ import com.jetbrains.plugin.structure.base.utils.isFile
 import groovy.ant.FileNameFinder
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.jetbrains.intellij.platform.gradle.Constants
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.ByteArrayOutputStream
 
 plugins {
@@ -37,7 +38,8 @@ repositories {
 tasks.wrapper {
     gradleVersion = "8.8"
     distributionType = Wrapper.DistributionType.ALL
-    distributionUrl = "https://cache-redirector.jetbrains.com/services.gradle.org/distributions/gradle-${gradleVersion}-all.zip"
+    distributionUrl =
+        "https://cache-redirector.jetbrains.com/services.gradle.org/distributions/gradle-${gradleVersion}-all.zip"
 }
 
 version = extra["PluginVersion"] as String
@@ -61,8 +63,8 @@ allprojects {
     }
 
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
-        kotlinOptions {
-            jvmTarget = "17"
+        compilerOptions {
+            jvmTarget.set(JvmTarget.JVM_17)
         }
     }
 }
@@ -114,7 +116,7 @@ val testDotNet by tasks.registering {
     doLast {
         exec {
             executable("dotnet")
-            args("test","${DotnetSolution}","--logger","GitHubActions")
+            args("test", "${DotnetSolution}", "--logger", "GitHubActions")
             workingDir(rootDir)
         }
     }
@@ -131,7 +133,8 @@ tasks.buildPlugin {
         val changelogText = file("${rootDir}/CHANGELOG.md").readText()
         val changelogMatches = Regex("(?s)(-.+?)(?=##|$)").findAll(changelogText)
         val changeNotes = changelogMatches.map {
-            it.groups[1]!!.value.replace("(?s)- ".toRegex(), "\u2022 ").replace("`", "").replace(",", "%2C").replace(";", "%3B")
+            it.groups[1]!!.value.replace("(?s)- ".toRegex(), "\u2022 ").replace("`", "").replace(",", "%2C")
+                .replace(";", "%3B")
         }.take(1).joinToString()
 
         val executable: String by setBuildTool.get().extra
@@ -179,19 +182,19 @@ tasks.prepareSandbox {
 
     val outputFolder = "${rootDir}/src/dotnet/${DotnetPluginId}/bin/${DotnetPluginId}.Rider/${BuildConfiguration}"
     val dllFiles = listOf(
-            "$outputFolder/${DotnetPluginId}.dll",
-            "$outputFolder/${DotnetPluginId}.pdb",
-            "$outputFolder/UlearnApiClient.dll",
-            "$outputFolder/UlearnApiClient.pdb",
-            "$outputFolder/Microsoft.Kiota.Abstractions.dll",
-            "$outputFolder/Microsoft.Kiota.Http.HttpClientLibrary.dll",
-            "$outputFolder/Microsoft.Kiota.Serialization.Form.dll",
-            "$outputFolder/Microsoft.Kiota.Serialization.Json.dll",
-            "$outputFolder/Microsoft.Kiota.Serialization.Multipart.dll",
-            "$outputFolder/Microsoft.Kiota.Serialization.Text.dll",
-            "$outputFolder/Std.UriTemplate.dll"
+        "$outputFolder/${DotnetPluginId}.dll",
+        "$outputFolder/${DotnetPluginId}.pdb",
+        "$outputFolder/UlearnApiClient.dll",
+        "$outputFolder/UlearnApiClient.pdb",
+        "$outputFolder/Microsoft.Kiota.Abstractions.dll",
+        "$outputFolder/Microsoft.Kiota.Http.HttpClientLibrary.dll",
+        "$outputFolder/Microsoft.Kiota.Serialization.Form.dll",
+        "$outputFolder/Microsoft.Kiota.Serialization.Json.dll",
+        "$outputFolder/Microsoft.Kiota.Serialization.Multipart.dll",
+        "$outputFolder/Microsoft.Kiota.Serialization.Text.dll",
+        "$outputFolder/Std.UriTemplate.dll"
 
-            // TODO: add additional assemblies
+        // TODO: add additional assemblies
     )
 
     dllFiles.forEach({ f ->
@@ -215,7 +218,15 @@ tasks.publishPlugin {
     doLast {
         exec {
             executable("dotnet")
-            args("nuget","push","output/${DotnetPluginId}.${version}.nupkg","--api-key","${PublishToken}","--source","https://plugins.jetbrains.com")
+            args(
+                "nuget",
+                "push",
+                "output/${DotnetPluginId}.${version}.nupkg",
+                "--api-key",
+                "${PublishToken}",
+                "--source",
+                "https://plugins.jetbrains.com"
+            )
             workingDir(rootDir)
         }
     }

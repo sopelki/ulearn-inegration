@@ -72,7 +72,6 @@ class LoginPanel(private val project: Project) {
         })
     }
 
-    /** Вызывается при выходе из аккаунта: возвращает форму в исходное состояние. */
     fun reset() {
         passwordField.text = ""
         loginButton.isEnabled = true
@@ -118,7 +117,6 @@ class LoginPanel(private val project: Project) {
             hideSpinner()
             loginField.removeExtension(spinnerExtension)
 
-            // При успехе ничего не делаем: AccountTab сам переключится на профиль, когда придёт обновление currentUser.
             if (!response.isSuccess) {
                 statusLabel.icon = AllIcons.General.Error
                 statusLabel.foreground = JBColor.RED

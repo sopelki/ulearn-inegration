@@ -12,7 +12,6 @@ import java.nio.file.StandardCopyOption
 import java.time.Duration
 import java.util.zip.ZipInputStream
 
-/** Скачивает zip, распаковывает, пишет .ulearn. Блокирующий: только из фона. */
 object ProjectDownloader {
 
     private val http =
@@ -38,7 +37,6 @@ object ProjectDownloader {
         }
     }
 
-    /** Ближайший к корню .sln или .slnx, не глубже 3 уровней. */
     private fun findSolutionFile(root: Path): Path? = Files.walk(root, 3).use { stream ->
         stream.filter { p -> p.fileName.toString().let { it.endsWith(".sln") || it.endsWith(".slnx") } }
             .min(compareBy<Path> { it.nameCount }).orElse(null)
@@ -49,7 +47,6 @@ object ProjectDownloader {
         ZipInputStream(Files.newInputStream(zip)).use { zis ->
             generateSequence { zis.nextEntry }.forEach { entry ->
                 val out = root.resolve(entry.name).normalize()
-                // Запись не должна выходить за пределы папки
                 if (!out.startsWith(root)) throw IOException("Недопустимый путь в архиве: ${entry.name}")
                 if (entry.isDirectory) {
                     Files.createDirectories(out)

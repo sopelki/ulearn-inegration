@@ -4,8 +4,6 @@ using System.Threading.Tasks;
 
 namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 
-//TODO: что делать с 403 (её юлёрн выдаёт и при неправильном пароле и просто как кайф), + чуть уменьшила шаг
-// стоит ли просто не повторять логин через retrypolicy, а просто писать проверьте логин/пароль и попробуйте ещё раз
 public static class RetryPolicy
 {
     private const int DefaultBaseDelaySeconds = 1;
@@ -25,7 +23,7 @@ public static class RetryPolicy
             {
                 return await action();
             }
-            catch (Exception) when (attempt < maxRetries && !ct.IsCancellationRequested) // && IsTransient(ex))
+            catch (Exception) when (attempt < maxRetries && !ct.IsCancellationRequested)
             {
                 attempt++;
                 var delay = TimeSpan.FromSeconds(Math.Pow(ExponentialStep, attempt - 1) * baseDelaySeconds);
@@ -34,13 +32,4 @@ public static class RetryPolicy
         }
     }
 
-/*
-    private static bool IsTransient(Exception ex) => ex switch
-    {
-        ApiException api => api.ResponseStatusCode is >= 500 or 408 or 429 or 403,
-        HttpRequestException => true,
-        TaskCanceledException { InnerException: TimeoutException } => true,
-        _ => false
-    };
-*/
 }

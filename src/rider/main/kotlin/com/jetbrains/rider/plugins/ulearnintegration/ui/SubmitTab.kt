@@ -29,7 +29,6 @@ import javax.swing.JComponent
 import javax.swing.JPanel
 import javax.swing.SwingConstants
 
-/** Вкладка отправки решения выбранной практики (файл .ulearn) на проверку в Ulearn. */
 class SubmitTab(private val project: Project) : UlearnTab {
 
     override val title: String = "Отправка"
@@ -58,13 +57,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
             iconTextGap = JBUI.scale(6)
         }
 
-    // Рядом с кнопкой: итоговые баллы, показываются всегда
-//    private val statusLabel = JBLabel().apply { iconTextGap = JBUI.scale(8) }
-
-    // Под кнопкой: «Отправка…», верно / неверно / ошибка
     private val verdictLabel = JBLabel().apply { iconTextGap = JBUI.scale(6) }
 
-    // Вывод тестов: моноширинный шрифт, чтобы отступы не ехали
     private val resultArea = JBTextArea().apply {
         isEditable = false
         isFocusable = true
@@ -75,16 +69,15 @@ class SubmitTab(private val project: Project) : UlearnTab {
         border = JBUI.Borders.empty(8)
     }
 
-    // Вывод может быть длинным, поэтому он в прокрутке; пока текста нет, прячем
     private val resultScroll = object : JBScrollPane(resultArea) {
         override fun getPreferredSize(): Dimension {
             val pref = super.getPreferredSize()
-            val maxHeight = (parent?.parent?.height ?: 0) - JBUI.scale(8)   // теперь parent это обёртка
+            val maxHeight = (parent?.parent?.height ?: 0) - JBUI.scale(8)
             if (maxHeight > 0 && pref.height > maxHeight) pref.height = maxHeight
             return pref
         }
     }.apply {
-        border = JBUI.Borders.empty(4) // чтобы текст и скроллбар не залезали на скруглённые углы
+        border = JBUI.Borders.empty(4)
         isOpaque = false
         viewport.isOpaque = false
     }
@@ -106,7 +99,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         row {
             cell(submitButton)
             cell(hintLabel)
-//            cell(statusLabel)
         }.bottomGap(BottomGap.SMALL)
         row { cell(chooseButton); cell(resetButton) }.bottomGap(BottomGap.SMALL)
         row { cell(verdictLabel) }
@@ -117,7 +109,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         add(resultContainer, BorderLayout.CENTER)
     }
 
-    /** Контейнер со скруглённым фоном и рамкой. */
     private class RoundedBackgroundPanel(private val arc: Int = 12) : JPanel(BorderLayout()) {
         init {
             isOpaque = false
@@ -138,7 +129,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         }
     }
 
-    // Практика, которую вкладка показывает и которую отправит
     private var practice: PracticeInfo? = null
     private var busy = false
     private var requestId = 0
@@ -146,7 +136,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private val manualFileBySlide = HashMap<String, String>()
     private fun manualFile(): String? = practice?.let { manualFileBySlide[key(it)] }
 
-    // Баллы из ответов сервера на отправку (накопленный итог за слайд). Хранятся, пока открыта IDE.
     private data class Progress(val score: Int, val waitingForReview: Boolean)
 
     private val progressBySlide = HashMap<String, Progress>()
@@ -161,7 +150,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
             updateFileLabel(); updateButton()
         }
 
-        // Как в PracticeTab: узнаём, какая практика выбрана, каждый раз при показе вкладки
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
             if (showingChanged && component.isShowing) {
@@ -205,12 +193,9 @@ class SubmitTab(private val project: Project) : UlearnTab {
         chooseButton.isEnabled = !busy && practice != null
     }
 
-    //    private fun updateButton() {
-//        submitButton.isEnabled = !busy && practice?.solutionFileName != null
 //    }
 
     private fun showPractice(info: PracticeInfo) {
-        // Другая практика (другой курс или слайд): старый результат не нужен
         if (practice?.id != info.id || practice?.courseId != info.courseId) clearResult()
         practice = info
         titleLabel.text = info.title
@@ -222,7 +207,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
     }
 
     private fun loadPractice() {
-        if (busy) return   // во время отправки не трогаем состояние
+        if (busy) return
         val id = ++requestId
 
         UlearnPracticeService.getInstance(project).loadPractice(refresh = false) { response ->
@@ -231,7 +216,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
             val info = response.practice
             when {
                 !response.isSuccess -> showProblem("Не удалось загрузить практику: ${response.message}")
-                info == null -> showProblem(response.message)   // в solution нет файла .ulearn
+                info == null -> showProblem(response.message)
                 else -> showPractice(info)
             }
         }
@@ -266,7 +251,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private fun showResult(response: SubmitResponse, info: PracticeInfo) {
         val submission = response.submission
         when {
-            // Баллы при ошибке не трогаем: остаётся то, что было известно раньше
             !response.isSuccess -> showVerdict(Verdict.ERROR, "Не удалось отправить решение", response.message)
 
             submission == null -> showVerdict(Verdict.ERROR, "Сервер не вернул результат", "")
@@ -280,7 +264,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
                 when (submission.isRightAnswer) {
                     true -> showVerdict(Verdict.RIGHT, "Решение верное", "")
 
-                    // Тесты показываем только при неверном решении
                     false -> {
                         val title = submission.checkingResult
                             ?.takeIf { it.isNotBlank() }
@@ -298,17 +281,15 @@ class SubmitTab(private val project: Project) : UlearnTab {
         }
     }
 
-    /** Итоговые баллы показываются всегда и не зависят от вердикта последней отправки. */
     private fun showScore(info: PracticeInfo) {
         val progress = progressBySlide[key(info)]
         val score = progress?.score ?: info.score
         hintLabel.text = "Итоговые баллы: ${formatScore(score, info.maxScore)}"
     }
 
-    /** Строка под кнопкой: верно / неверно и вывод тестов. */
     private fun showVerdict(verdict: Verdict, text: String, details: String) {
         verdictLabel.icon = when (verdict) {
-            Verdict.RIGHT -> null   // у верного решения зелёный символ в тексте
+            Verdict.RIGHT -> null
             Verdict.WRONG, Verdict.ERROR -> AllIcons.General.Error
             Verdict.NEUTRAL -> AllIcons.General.Information
         }
@@ -332,14 +313,12 @@ class SubmitTab(private val project: Project) : UlearnTab {
         resultContainer.repaint()
     }
 
-    /** Сбрасывает вердикт и вывод тестов. Баллы не трогает: они показываются всегда. */
     private fun clearResult() {
         verdictLabel.icon = null
         verdictLabel.text = ""
         setResultText("")
     }
 
-    /** Например, "10/10". Если максимум неизвестен (0), показываем только баллы. */
     private fun formatScore(score: Int, maxScore: Int): String =
         if (maxScore > 0) "$score/$maxScore" else "$score"
 
@@ -348,7 +327,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private companion object {
         const val SIDE_PADDING = 16
 
-        // Зелёный, читаемый и в светлой, и в тёмной теме
         val SUCCESS_COLOR = JBColor(Color(0x2E7D32), Color(0x6AAB73))
     }
 }
