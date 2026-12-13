@@ -19,6 +19,8 @@
                     icon="/icons/ulearn_u.svg"/>
         <notificationGroup id="Ulearn Notifications" displayType="BALLOON"/>
 
+        <notificationGroup id="Ulearn Consent" displayType="STICKY_BALLOON"/>
+
         <applicationService serviceImplementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnCatalogService"/>
 
         <applicationConfigurable
@@ -31,6 +33,11 @@
                 id="ulearn.settings"
                 displayName="Курсы"
                 instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnConfigurable"/>
+        <applicationConfigurable
+                parentId="ulearn"
+                id="ulearn.telemetry"
+                displayName="Статистика"
+                instance="com.jetbrains.rider.plugins.ulearnintegration.UlearnTelemetryConfigurable"/>
         <projectConfigurable
                 parentId="ulearn"
                 id="ulearn.account"
@@ -39,6 +46,7 @@
 
         <openapi.vcs.ui.cloneDialog.VcsCloneDialogExtension
                 implementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnCloneDialogExtension"/>
+        <postStartupActivity implementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnStartupActivity"/>
     </extensions>
 
 </idea-plugin>

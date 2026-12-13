@@ -14,6 +14,7 @@ import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.PracticeResponse
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import java.awt.*
 import java.awt.event.HierarchyEvent
@@ -159,7 +160,10 @@ class PracticeTab(private val project: Project) : UlearnTab {
         // Загружаем каждый раз, когда вкладка становится видимой на экране
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
-            if (showingChanged && component.isShowing) load()
+            if (showingChanged && component.isShowing) {
+                UlearnEvents.tabShown("practice")
+                load()
+            }
         }
 
         showMessage("Загрузка…")

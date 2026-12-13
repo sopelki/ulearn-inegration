@@ -110,7 +110,13 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
             override fun run(indicator: ProgressIndicator) {
                 indicator.isIndeterminate = true
                 indicator.text = exercise.title
-                result = runCatching { downloadProject(exercise, target) }
+                val startedNanos = System.nanoTime()
+                val outcome = runCatching { downloadProject(exercise, target) }
+                result = outcome
+
+                if (!indicator.isCanceled) {
+                    UlearnEvents.cloneFinished(exercise.courseId, exercise.id, startedNanos, outcome.exceptionOrNull())
+                }
             }
 
             // onSuccess вызывается в UI-потоке
