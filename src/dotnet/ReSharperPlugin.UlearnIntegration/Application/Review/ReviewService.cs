@@ -11,7 +11,7 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Review;
 
-[SolutionComponent(Instantiation.ContainerAsyncAnyThreadSafe)]
+[SolutionComponent(Instantiation.ContainerAsyncAnyThreadUnsafe)]
 public class ReviewService(
     IPracticeContextProvider contextProvider,
     IAuthApiClient authApiClient,
@@ -58,9 +58,9 @@ public class ReviewService(
     public Task ReplyAsync(int reviewId, string text, CancellationToken ct = default)
     {
         var trimmed = text?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
-            throw new ArgumentException("Ответ пустой.");
-        return reviewApiClient.ReplyAsync(reviewId, trimmed, ct);
+        return string.IsNullOrEmpty(trimmed)
+            ? throw new ArgumentException("Ответ пустой.")
+            : reviewApiClient.ReplyAsync(reviewId, trimmed, ct);
     }
 
     private static SubmissionReviews ToSubmission(SubmissionReviewsDto dto)
