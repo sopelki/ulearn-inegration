@@ -71,6 +71,7 @@ class UlearnTelemetry : Disposable {
         scheduler.scheduleWithFixedDelay({ flushSafely() }, FLUSH_SECONDS, FLUSH_SECONDS, TimeUnit.SECONDS)
     }
 
+    @Suppress("unused")
     val consent: TelemetryConsent get() = settings.consent
 
     fun setConsent(value: TelemetryConsent) {
