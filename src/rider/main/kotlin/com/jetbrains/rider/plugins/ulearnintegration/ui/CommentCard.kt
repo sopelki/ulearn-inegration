@@ -10,6 +10,7 @@ import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.SlideCommentInfo
 import java.awt.BorderLayout
 import java.awt.FlowLayout
+import java.awt.GridBagLayout
 import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
@@ -29,7 +30,7 @@ fun keepScroll(scroll: JScrollPane, position: Int) {
 }
 
 /**
- * Карточка комментария под практикой: автор (и пометка «Закреплён»), текст, дата и лайки,
+ * Карточка комментария под практикой: аватарка и автор (и пометка «Закреплён»), текст, дата и лайки,
  * затем, если есть ответы, кнопка «Скрыть ответы» / «Показать ответы» с их количеством и сами ответы.
  *
  * Ответы: сначала видны первые [FIRST_REPLIES]. Если их больше, под ними кнопка «Показать все ответы»,
@@ -41,7 +42,10 @@ class CommentCard(private val comment: SlideCommentInfo) : RoundedCard(gap = 10)
     private var repliesVisible = true
     private var showAllReplies = false
 
-    private val toggleButton = JButton()
+    private val toggleButton: JButton = cardButton("") {
+        repliesVisible = !repliesVisible
+        updateReplies()
+    }
 
     // Блок ответов: линия сверху, отступ слева, внутри ответы и, если нужно, «Показать все ответы»
     private val repliesPanel = verticalStack(gap = 14).apply {
@@ -60,24 +64,24 @@ class CommentCard(private val comment: SlideCommentInfo) : RoundedCard(gap = 10)
         if (comment.replies.isNotEmpty()) {
             add(repliesToggleRow())
             add(repliesPanel)
-            // SAM-лямбда: { } превращается в ActionListener (как делегат в C#)
-            toggleButton.addActionListener {
-                repliesVisible = !repliesVisible
-                updateReplies()
-            }
             updateReplies()
         }
     }
 
-    /** Имя автора слева, пометка «Закреплён» справа. */
+    /** Аватарка и имя автора слева, пометка «Закреплён» справа. */
     private fun header(): JComponent = JPanel(BorderLayout()).apply {
         isOpaque = false
-        add(JBLabel(comment.authorName).apply { font = JBFont.label().biggerOn(2f).asBold() }, BorderLayout.WEST)
+        add(author(comment.authorName, comment.authorAvatarUrl, AVATAR_SIZE, JBFont.label().biggerOn(2f).asBold()),
+            BorderLayout.WEST)
         if (comment.isPinned) {
             val pin = PillLabel("Закреплён", ColorUtil.mix(RoundedCard.background(), UIUtil.getLabelForeground(), 0.08))
             pin.icon = AllIcons.General.Pin
             pin.foreground = UIUtil.getContextHelpForeground()
-            add(pin, BorderLayout.EAST)
+            // GridBagLayout держит плашку в её размере и по центру по высоте, а не растянутой до высоты аватарки
+            add(JPanel(GridBagLayout()).apply {
+                isOpaque = false
+                add(pin)
+            }, BorderLayout.EAST)
         }
     }
 
@@ -111,17 +115,15 @@ class CommentCard(private val comment: SlideCommentInfo) : RoundedCard(gap = 10)
         val shown = if (showAllReplies) replies.toList() else replies.take(FIRST_REPLIES)
         for (reply in shown) {
             repliesPanel.add(verticalStack(gap = 6).apply {
-                add(JBLabel(reply.authorName).apply { font = JBFont.label().biggerOn(1f).asBold() })
+                add(author(reply.authorName, reply.authorAvatarUrl, REPLY_AVATAR_SIZE, JBFont.label().biggerOn(1f).asBold()))
                 add(htmlText(PracticeHtml.prepare(reply.html)))
                 add(metaLabel(reply.publishTime, reply.likesCount))
             })
         }
         if (!showAllReplies && replies.size > FIRST_REPLIES) {
-            val showAllButton = JButton("Показать все ответы").apply {
-                addActionListener {
-                    showAllReplies = true
-                    updateReplies()
-                }
+            val showAllButton = cardButton("Показать все ответы") {
+                showAllReplies = true
+                updateReplies()
             }
             // FlowLayout: кнопка своей ширины, а не растянута на всю карточку
             repliesPanel.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
@@ -137,6 +139,17 @@ class CommentCard(private val comment: SlideCommentInfo) : RoundedCard(gap = 10)
     private companion object {
         const val FIRST_REPLIES = 2
         const val REPLY_INDENT = 40
+        const val AVATAR_SIZE = 32
+        const val REPLY_AVATAR_SIZE = 24
+
+        /** Аватарка и рядом имя, по центру по высоте. */
+        fun author(name: String, avatarUrl: String?, avatarSize: Int, nameFont: JBFont): JComponent =
+            // BorderLayout(отступ по горизонтали, по вертикали)
+            JPanel(BorderLayout(JBUI.scale(10), 0)).apply {
+                isOpaque = false
+                add(AvatarView(name, avatarUrl, avatarSize), BorderLayout.WEST)
+                add(JBLabel(name).apply { font = nameFont }, BorderLayout.CENTER)
+            }
 
         /** Серая строка «03.05.2022 22:45   ♡ 186». */
         fun metaLabel(time: String, likes: Int): JComponent = JBLabel("$time     ♡ $likes").apply {

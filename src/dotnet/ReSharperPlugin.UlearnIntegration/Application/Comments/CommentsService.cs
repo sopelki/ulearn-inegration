@@ -25,6 +25,6 @@ public class CommentsService(IPracticeContextProvider contextProvider, IComments
     }
 
     private static Comment ToComment(CommentDto dto) =>
-        new(dto.Id, dto.AuthorName, dto.Html, dto.PublishTime, dto.LikesCount, dto.IsPinned,
+        new(dto.Id, dto.AuthorName, dto.AuthorAvatarUrl, dto.Html, dto.PublishTime, dto.LikesCount, dto.IsPinned,
             [.. dto.Replies.Select(ToComment)]);
 }

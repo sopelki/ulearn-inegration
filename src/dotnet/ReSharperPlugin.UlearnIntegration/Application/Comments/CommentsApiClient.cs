@@ -45,6 +45,7 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
     private static CommentDto ToDto(CommentResponse comment) =>
         new(comment.Id ?? 0,
             comment.Author?.VisibleName ?? "Пользователь",
+            comment.Author?.AvatarUrl,
             comment.RenderedText ?? "",
             ServerTime.FromKiota(comment.PublishTime),   // Kiota считает время без пояса местным, а оно московское
             comment.LikesCount ?? 0,

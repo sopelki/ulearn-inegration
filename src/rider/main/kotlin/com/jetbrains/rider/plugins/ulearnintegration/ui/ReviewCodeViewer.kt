@@ -37,7 +37,10 @@ import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
+import com.jetbrains.rd.ide.model.ReviewsResponse
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import com.intellij.openapi.ui.popup.JBPopupListener
 import com.intellij.openapi.ui.popup.LightweightWindowEvent
 import com.intellij.openapi.util.text.StringUtil
@@ -80,7 +83,8 @@ import javax.swing.SwingUtilities
 class ReviewCodeViewer(private val project: Project) : Disposable {
 
     /** Замечание и его подсветка в документе. */
-    private class ReviewMark(val review: ReviewComment, val highlighter: RangeHighlighter) {
+    // review - var: после ответа замечание приходит с сервера заново (с новым ответом), подсветка остаётся та же
+    private class ReviewMark(var review: ReviewComment, val highlighter: RangeHighlighter) {
         val start: Int get() = highlighter.startOffset
         val end: Int get() = highlighter.endOffset
         val length: Int get() = end - start
@@ -120,6 +124,53 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
 
     // Подписка привязана к this, отдельно освобождать нечего
     override fun dispose() = Unit
+
+    /**
+     * Кто ещё хочет получить свежий список ревью после ответа (вкладка «Ревью» перерисовывает карточки).
+     * Функция в переменной - как событие/делегат в C#; null - никто не подписан.
+     */
+    var onReviewsLoaded: ((ReviewsResponse) -> Unit)? = null
+
+    // После ответа из всплывающего окна: в каком редакторе и для какого замечания открыть окно снова
+    private var reopenEditor: Editor? = null
+    private var reopenReviewId: Int? = null
+
+    /**
+     * Отправляет ответ на замечание [reviewId]. [onDone] получает текст ошибки или null, если всё прошло.
+     * После успешной отправки загружает ревью заново: новый ответ появится и в карточках, и во всплывающем окне.
+     */
+    fun reply(reviewId: Int, text: String, onDone: (error: String?) -> Unit) {
+        val service = UlearnPracticeService.getInstance(project)
+        service.replyToReview(reviewId, text) { response ->
+            if (!response.isSuccess) {
+                onDone(response.message.ifEmpty { "Не удалось отправить ответ" })
+                return@replyToReview
+            }
+            onDone(null)
+            service.loadReviews { reviews ->
+                onReviewsLoaded?.invoke(reviews)
+                // find: первый подходящий элемент или null (как FirstOrDefault в LINQ)
+                reviews.submissions.find { it.id == shownVersionId }?.let { refresh(it) }
+            }
+        }
+    }
+
+    /**
+     * Обновляет тексты замечаний открытой версии (например, появился ответ), не переоткрывая вкладку.
+     * Если версия другая или вкладка закрыта, ничего не делает.
+     */
+    fun refresh(version: SubmissionVersion) {
+        if (version.id != shownVersionId || !isOpen) return
+        val byId = version.reviews.associateBy { it.id }   // словарь id -> замечание (как ToDictionary)
+        for (mark in marks) byId[mark.review.id]?.let { mark.review = it }
+
+        // Окно закрылось при отправке ответа: открываем его снова, уже с новым ответом
+        val editor = reopenEditor
+        val mark = marks.firstOrNull { it.review.id == reopenReviewId }
+        reopenEditor = null
+        reopenReviewId = null
+        if (editor != null && !editor.isDisposed && mark != null) showPopup(editor, mark, null)
+    }
 
     /** Открыта ли вкладка с кодом (пользователь мог её закрыть). */
     val isOpen: Boolean
@@ -398,13 +449,36 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
      */
     private fun showPopup(editor: Editor, mark: ReviewMark, click: Point?) {
         val width = JBUI.scale(POPUP_WIDTH)
-        val card = ReviewCard(mark.review, onShowInCode = null)
+        // Окно создаётся ниже, а карточке оно нужно уже сейчас (закрыть после ответа, подогнать размер).
+        // Поэтому переменная, которую заполним позже; лямбды карточки прочитают её уже заполненной
+        var popupRef: JBPopup? = null
+        lateinit var scroll: JBScrollPane
+
+        lateinit var card: ReviewCard
+        card = ReviewCard(
+            mark.review,
+            onShowInCode = null,
+            onReply = { text, onDone ->
+                reply(mark.review.id, text) { error ->
+                    onDone(error)
+                    if (error == null) {
+                        // Окно закрываем, а когда ревью загрузится заново, refresh откроет его уже с ответом
+                        reopenEditor = editor
+                        reopenReviewId = mark.review.id
+                        popupRef?.cancel()
+                    }
+                }
+            },
+            // Поле ответа раскрылось или свернулось: подгоняем высоту окна под карточку
+            onLayoutChanged = {
+                scroll.preferredSize = Dimension(width, popupHeight(card, width))
+                popupRef?.pack(false, true)
+            },
+        )
         val content = WidthLimitedPanel(card, width)
 
-        // Высота по содержимому, но не больше POPUP_MAX_HEIGHT: дальше прокрутка
-        card.setSize(width, Short.MAX_VALUE.toInt())
-        val height = minOf(card.preferredSize.height, JBUI.scale(POPUP_MAX_HEIGHT))
-        val scroll = JBScrollPane(content).apply {
+        val height = popupHeight(card, width)
+        scroll = JBScrollPane(content).apply {
             border = JBUI.Borders.empty()
             preferredSize = Dimension(width, height)
         }
@@ -436,6 +510,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
             .setMovable(true)
             .setRequestFocus(true)
             .createPopup()
+        popupRef = popup
 
         // object : Интерфейс { } - анонимный класс (в C# пришлось бы объявить класс или подписаться на событие)
         popup.addListener(object : JBPopupListener {
@@ -447,6 +522,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
             }
         })
         popup.show(RelativePoint(editor.contentComponent, Point(x, y)))
+    }
+
+    /** Высота окна по содержимому карточки, но не больше POPUP_MAX_HEIGHT: дальше прокрутка. */
+    private fun popupHeight(card: ReviewCard, width: Int): Int {
+        card.setSize(width, Short.MAX_VALUE.toInt())
+        return minOf(card.preferredSize.height, JBUI.scale(POPUP_MAX_HEIGHT))
     }
 
     /** Точка клика в координатах текста редактора (событие мыши приходит в координатах своего компонента). */

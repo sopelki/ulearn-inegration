@@ -126,6 +126,24 @@ class UlearnPracticeService(private val project: Project) : Disposable {
     }
 
 
+    /** Ответ на замечание ревью [reviewId] от имени вошедшего пользователя. */
+    fun replyToReview(reviewId: Int, text: String, onResult: (ReviewReplyResponse) -> Unit) {
+        val model = project.solution.ulearnModel
+        val lifetime = lifetimeDef.lifetime
+
+        model.replyToReview.start(lifetime, ReviewReplyRequest(reviewId, text)).result.advise(lifetime) { rdResult ->
+            val response = try {
+                rdResult.unwrap()
+            } catch (e: Throwable) {
+                ReviewReplyResponse(false, e.message ?: "Неизвестная ошибка")
+            }
+
+            ApplicationManager.getApplication().invokeLater {
+                onResult(response)
+            }
+        }
+    }
+
     override fun dispose() {
         lifetimeDef.terminate()
     }

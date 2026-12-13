@@ -96,6 +96,13 @@ class ReviewTab(private val project: Project) : UlearnTab {
             }
         }
         setVersions(emptyList())
+
+        // После ответа на замечание (здесь или во всплывающем окне) просмотрщик загружает ревью заново
+        // и отдаёт их сюда. ++requestId: ответ уже идущей обычной загрузки станет устаревшим и не перетрёт свежий
+        codeViewer.onReviewsLoaded = { response ->
+            ++requestId
+            handle(response)
+        }
     }
 
     private fun reload() {
@@ -157,7 +164,11 @@ class ReviewTab(private val project: Project) : UlearnTab {
         }
 
         versionPanel.isVisible = newVersions.isNotEmpty()
-        showCards(selectedVersion)
+        // Та же версия, что и была (например, после ответа): прокрутку не сбрасываем
+        val sameVersion = previousId != null && selectedVersion?.id == previousId
+        showCards(selectedVersion, resetScroll = !sameVersion)
+        // Открытая вкладка с кодом этой версии подхватит новые ответы в окнах замечаний
+        selectedVersion?.let { codeViewer.refresh(it) }
     }
 
     private fun onVersionSelected() {
@@ -167,7 +178,8 @@ class ReviewTab(private val project: Project) : UlearnTab {
         if (codeViewer.isOpen) codeViewer.show(version)
     }
 
-    private fun showCards(version: SubmissionVersion?) {
+    private fun showCards(version: SubmissionVersion?, resetScroll: Boolean = true) {
+        val position = scrollPane.verticalScrollBar.value
         cardsList.removeAll()
         // Настройку читаем при каждой перерисовке: изменение подхватится при следующем показе вкладки
         val showCode = service<UlearnSettings>().state.showReviewCode
@@ -178,12 +190,18 @@ class ReviewTab(private val project: Project) : UlearnTab {
                 })
             }
             for (review in version.reviews) {
-                cardsList.add(ReviewCard(review, onShowInCode = { codeViewer.show(version, review) }, showCode = showCode))
+                cardsList.add(ReviewCard(
+                    review,
+                    onShowInCode = { codeViewer.show(version, review) },
+                    showCode = showCode,
+                    onReply = { text, onDone -> codeViewer.reply(review.id, text, onDone) },
+                ))
             }
         }
         cardsList.revalidate()
         cardsList.repaint()
-        scrollPane.verticalScrollBar.value = 0
+        // Через очередь событий: тексты в новых карточках сами просят прокрутить к себе (см. keepScroll)
+        keepScroll(scrollPane, if (resetScroll) 0 else position)
     }
 
     private companion object {

@@ -25,6 +25,7 @@ class UlearnModel private constructor(
     private val _submitSolution: RdCall<SubmitRequest, SubmitResponse>,
     private val _getComments: RdCall<SlideCommentsRequest, SlideCommentsResponse>,
     private val _getReviews: RdCall<Unit, ReviewsResponse>,
+    private val _replyToReview: RdCall<ReviewReplyRequest, ReviewReplyResponse>,
     private val _currentUser: RdProperty<UserInfo?>
 ) : RdExtBase() {
     //companion
@@ -51,6 +52,8 @@ class UlearnModel private constructor(
             serializers.register(LazyCompanionMarshaller(RdId(-3768012271992159596), classLoader, "com.jetbrains.rd.ide.model.ReviewComment"))
             serializers.register(LazyCompanionMarshaller(RdId(-1517360538525338599), classLoader, "com.jetbrains.rd.ide.model.SubmissionVersion"))
             serializers.register(LazyCompanionMarshaller(RdId(-5497914803407335191), classLoader, "com.jetbrains.rd.ide.model.ReviewsResponse"))
+            serializers.register(LazyCompanionMarshaller(RdId(-561899553719107280), classLoader, "com.jetbrains.rd.ide.model.ReviewReplyRequest"))
+            serializers.register(LazyCompanionMarshaller(RdId(1027857908470159808), classLoader, "com.jetbrains.rd.ide.model.ReviewReplyResponse"))
         }
         
         
@@ -58,7 +61,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = 8799332481672347237L
+        const val serializationHash = -1112449090044150784L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -71,6 +74,7 @@ class UlearnModel private constructor(
     val submitSolution: IRdCall<SubmitRequest, SubmitResponse> get() = _submitSolution
     val getComments: IRdCall<SlideCommentsRequest, SlideCommentsResponse> get() = _getComments
     val getReviews: IRdCall<Unit, ReviewsResponse> get() = _getReviews
+    val replyToReview: IRdCall<ReviewReplyRequest, ReviewReplyResponse> get() = _replyToReview
     val currentUser: IProperty<UserInfo?> get() = _currentUser
     //methods
     //initializer
@@ -85,6 +89,7 @@ class UlearnModel private constructor(
         bindableChildren.add("submitSolution" to _submitSolution)
         bindableChildren.add("getComments" to _getComments)
         bindableChildren.add("getReviews" to _getReviews)
+        bindableChildren.add("replyToReview" to _replyToReview)
         bindableChildren.add("currentUser" to _currentUser)
     }
     
@@ -97,6 +102,7 @@ class UlearnModel private constructor(
         RdCall<SubmitRequest, SubmitResponse>(SubmitRequest, SubmitResponse),
         RdCall<SlideCommentsRequest, SlideCommentsResponse>(SlideCommentsRequest, SlideCommentsResponse),
         RdCall<Unit, ReviewsResponse>(FrameworkMarshallers.Void, ReviewsResponse),
+        RdCall<ReviewReplyRequest, ReviewReplyResponse>(ReviewReplyRequest, ReviewReplyResponse),
         RdProperty<UserInfo?>(null, __UserInfoNullableSerializer)
     )
     
@@ -112,6 +118,7 @@ class UlearnModel private constructor(
             print("submitSolution = "); _submitSolution.print(printer); println()
             print("getComments = "); _getComments.print(printer); println()
             print("getReviews = "); _getReviews.print(printer); println()
+            print("replyToReview = "); _replyToReview.print(printer); println()
             print("currentUser = "); _currentUser.print(printer); println()
         }
         printer.print(")")
@@ -125,6 +132,7 @@ class UlearnModel private constructor(
             _submitSolution.deepClonePolymorphic(),
             _getComments.deepClonePolymorphic(),
             _getReviews.deepClonePolymorphic(),
+            _replyToReview.deepClonePolymorphic(),
             _currentUser.deepClonePolymorphic()
         )
     }
@@ -137,7 +145,7 @@ val Solution.ulearnModel get() = getOrCreateExtension("ulearnModel", ::UlearnMod
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:101]
+ * #### Generated from [UlearnIntegrationModel.main.kt:105]
  */
 data class AuthorInfo (
     val firstName: String,
@@ -575,7 +583,7 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:108]
+ * #### Generated from [UlearnIntegrationModel.main.kt:112]
  */
 data class ResponseComment (
     val text: String,
@@ -652,7 +660,7 @@ data class ResponseComment (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:115]
+ * #### Generated from [UlearnIntegrationModel.main.kt:119]
  */
 data class ReviewComment (
     val id: Int,
@@ -765,7 +773,137 @@ data class ReviewComment (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:136]
+ * #### Generated from [UlearnIntegrationModel.main.kt:148]
+ */
+data class ReviewReplyRequest (
+    val reviewId: Int,
+    val text: String
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<ReviewReplyRequest> {
+        override val _type: KClass<ReviewReplyRequest> = ReviewReplyRequest::class
+        override val id: RdId get() = RdId(-561899553719107280)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): ReviewReplyRequest  {
+            val reviewId = buffer.readInt()
+            val text = buffer.readString()
+            return ReviewReplyRequest(reviewId, text)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewReplyRequest)  {
+            buffer.writeInt(value.reviewId)
+            buffer.writeString(value.text)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as ReviewReplyRequest
+        
+        if (reviewId != other.reviewId) return false
+        if (text != other.text) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + reviewId.hashCode()
+        __r = __r*31 + text.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("ReviewReplyRequest (")
+        printer.indent {
+            print("reviewId = "); reviewId.print(printer); println()
+            print("text = "); text.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:153]
+ */
+data class ReviewReplyResponse (
+    val isSuccess: Boolean,
+    val message: String
+) : IPrintable {
+    //companion
+    
+    companion object : IMarshaller<ReviewReplyResponse> {
+        override val _type: KClass<ReviewReplyResponse> = ReviewReplyResponse::class
+        override val id: RdId get() = RdId(1027857908470159808)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): ReviewReplyResponse  {
+            val isSuccess = buffer.readBool()
+            val message = buffer.readString()
+            return ReviewReplyResponse(isSuccess, message)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewReplyResponse)  {
+            buffer.writeBool(value.isSuccess)
+            buffer.writeString(value.message)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as ReviewReplyResponse
+        
+        if (isSuccess != other.isSuccess) return false
+        if (message != other.message) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + isSuccess.hashCode()
+        __r = __r*31 + message.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("ReviewReplyResponse (")
+        printer.indent {
+            print("isSuccess = "); isSuccess.print(printer); println()
+            print("message = "); message.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:140]
  */
 data class ReviewsResponse (
     val isSuccess: Boolean,
@@ -842,11 +980,12 @@ data class ReviewsResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:80]
+ * #### Generated from [UlearnIntegrationModel.main.kt:81]
  */
 data class SlideCommentInfo (
     val id: Int,
     val authorName: String,
+    val authorAvatarUrl: String?,
     val html: String,
     val publishTime: String,
     val likesCount: Int,
@@ -863,17 +1002,19 @@ data class SlideCommentInfo (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SlideCommentInfo  {
             val id = buffer.readInt()
             val authorName = buffer.readString()
+            val authorAvatarUrl = buffer.readNullable { buffer.readString() }
             val html = buffer.readString()
             val publishTime = buffer.readString()
             val likesCount = buffer.readInt()
             val isPinned = buffer.readBool()
             val replies = buffer.readArray {SlideCommentReplyInfo.read(ctx, buffer)}
-            return SlideCommentInfo(id, authorName, html, publishTime, likesCount, isPinned, replies)
+            return SlideCommentInfo(id, authorName, authorAvatarUrl, html, publishTime, likesCount, isPinned, replies)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentInfo)  {
             buffer.writeInt(value.id)
             buffer.writeString(value.authorName)
+            buffer.writeNullable(value.authorAvatarUrl) { buffer.writeString(it) }
             buffer.writeString(value.html)
             buffer.writeString(value.publishTime)
             buffer.writeInt(value.likesCount)
@@ -896,6 +1037,7 @@ data class SlideCommentInfo (
         
         if (id != other.id) return false
         if (authorName != other.authorName) return false
+        if (authorAvatarUrl != other.authorAvatarUrl) return false
         if (html != other.html) return false
         if (publishTime != other.publishTime) return false
         if (likesCount != other.likesCount) return false
@@ -909,6 +1051,7 @@ data class SlideCommentInfo (
         var __r = 0
         __r = __r*31 + id.hashCode()
         __r = __r*31 + authorName.hashCode()
+        __r = __r*31 + if (authorAvatarUrl != null) authorAvatarUrl.hashCode() else 0
         __r = __r*31 + html.hashCode()
         __r = __r*31 + publishTime.hashCode()
         __r = __r*31 + likesCount.hashCode()
@@ -922,6 +1065,7 @@ data class SlideCommentInfo (
         printer.indent {
             print("id = "); id.print(printer); println()
             print("authorName = "); authorName.print(printer); println()
+            print("authorAvatarUrl = "); authorAvatarUrl.print(printer); println()
             print("html = "); html.print(printer); println()
             print("publishTime = "); publishTime.print(printer); println()
             print("likesCount = "); likesCount.print(printer); println()
@@ -942,6 +1086,7 @@ data class SlideCommentInfo (
 data class SlideCommentReplyInfo (
     val id: Int,
     val authorName: String,
+    val authorAvatarUrl: String?,
     val html: String,
     val publishTime: String,
     val likesCount: Int
@@ -956,15 +1101,17 @@ data class SlideCommentReplyInfo (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): SlideCommentReplyInfo  {
             val id = buffer.readInt()
             val authorName = buffer.readString()
+            val authorAvatarUrl = buffer.readNullable { buffer.readString() }
             val html = buffer.readString()
             val publishTime = buffer.readString()
             val likesCount = buffer.readInt()
-            return SlideCommentReplyInfo(id, authorName, html, publishTime, likesCount)
+            return SlideCommentReplyInfo(id, authorName, authorAvatarUrl, html, publishTime, likesCount)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentReplyInfo)  {
             buffer.writeInt(value.id)
             buffer.writeString(value.authorName)
+            buffer.writeNullable(value.authorAvatarUrl) { buffer.writeString(it) }
             buffer.writeString(value.html)
             buffer.writeString(value.publishTime)
             buffer.writeInt(value.likesCount)
@@ -985,6 +1132,7 @@ data class SlideCommentReplyInfo (
         
         if (id != other.id) return false
         if (authorName != other.authorName) return false
+        if (authorAvatarUrl != other.authorAvatarUrl) return false
         if (html != other.html) return false
         if (publishTime != other.publishTime) return false
         if (likesCount != other.likesCount) return false
@@ -996,6 +1144,7 @@ data class SlideCommentReplyInfo (
         var __r = 0
         __r = __r*31 + id.hashCode()
         __r = __r*31 + authorName.hashCode()
+        __r = __r*31 + if (authorAvatarUrl != null) authorAvatarUrl.hashCode() else 0
         __r = __r*31 + html.hashCode()
         __r = __r*31 + publishTime.hashCode()
         __r = __r*31 + likesCount.hashCode()
@@ -1007,6 +1156,7 @@ data class SlideCommentReplyInfo (
         printer.indent {
             print("id = "); id.print(printer); println()
             print("authorName = "); authorName.print(printer); println()
+            print("authorAvatarUrl = "); authorAvatarUrl.print(printer); println()
             print("html = "); html.print(printer); println()
             print("publishTime = "); publishTime.print(printer); println()
             print("likesCount = "); likesCount.print(printer); println()
@@ -1020,7 +1170,7 @@ data class SlideCommentReplyInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:90]
+ * #### Generated from [UlearnIntegrationModel.main.kt:92]
  */
 data class SlideCommentsRequest (
     val offset: Int,
@@ -1085,7 +1235,7 @@ data class SlideCommentsRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:95]
+ * #### Generated from [UlearnIntegrationModel.main.kt:97]
  */
 data class SlideCommentsResponse (
     val isSuccess: Boolean,
@@ -1251,7 +1401,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:129]
+ * #### Generated from [UlearnIntegrationModel.main.kt:133]
  */
 data class SubmissionVersion (
     val id: Long,

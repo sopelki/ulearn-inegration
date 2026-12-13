@@ -3,13 +3,15 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
+import com.intellij.ui.components.JBTextArea
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewComment
 import java.awt.BorderLayout
+import java.awt.FlowLayout
 import java.awt.GridBagLayout
-import javax.swing.JButton
+import javax.swing.Box
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -30,6 +32,10 @@ class ReviewCard(
     review: ReviewComment,
     onShowInCode: (() -> Unit)?,
     showCode: Boolean = false,
+    // Отправка ответа: текст и функция, которую надо вызвать по итогу (текст ошибки или null). null - отвечать нельзя
+    private val onReply: ((text: String, onDone: (error: String?) -> Unit) -> Unit)? = null,
+    // Карточка поменяла высоту (раскрылось поле ответа): всплывающему окну нужно подогнать размер
+    private val onLayoutChanged: (() -> Unit)? = null,
 ) : RoundedCard(gap = 8) {
 
     init {
@@ -53,6 +59,91 @@ class ReviewCard(
         }
 
         if (review.comments.isNotEmpty()) add(replies(review))
+        onReply?.let { add(replyForm(it)) }
+    }
+
+    /**
+     * Внизу карточки кнопка «Ответить». По нажатию на её месте поле для текста и кнопки «Отправить» / «Отмена».
+     * После успешной отправки поле очищается и сворачивается; новый ответ появится, когда ревью загрузится заново.
+     */
+    private fun replyForm(send: (String, (String?) -> Unit) -> Unit): JComponent {
+        val textArea = JBTextArea(3, 0).apply {
+            lineWrap = true          // переносить длинные строки
+            wrapStyleWord = true     // переносить по словам, а не посреди слова
+            border = JBUI.Borders.empty(6)
+        }
+        val textBox = JPanel(BorderLayout()).apply {
+            border = JBUI.Borders.customLine(JBColor.border(), 1)
+            add(textArea, BorderLayout.CENTER)
+        }
+        val errorLabel = JBLabel().apply {
+            foreground = JBColor.namedColor("Label.errorForeground", JBColor.RED)
+            isVisible = false
+        }
+        val form = verticalStack(gap = 6).apply { isVisible = false }
+        val replyButton = cardButton("Ответить") {}
+        val sendButton = cardButton("Отправить") {}
+        val cancelButton = cardButton("Отмена") {}
+
+        // Показать форму или кнопку «Ответить»; высота карточки поменялась - сообщаем наружу
+        fun setExpanded(expanded: Boolean) {
+            form.isVisible = expanded
+            replyButton.isVisible = !expanded
+            revalidate()
+            repaint()
+            onLayoutChanged?.invoke()
+            if (expanded) textArea.requestFocusInWindow()
+        }
+
+        replyButton.addActionListener { setExpanded(true) }
+        cancelButton.addActionListener {
+            errorLabel.isVisible = false
+            setExpanded(false)
+        }
+        sendButton.addActionListener {
+            val text = textArea.text.trim()
+            if (text.isEmpty()) return@addActionListener
+            // Пока ответ отправляется, повторно отправить или поменять текст нельзя
+            sendButton.isEnabled = false
+            cancelButton.isEnabled = false
+            textArea.isEditable = false
+            sendButton.text = "Отправка…"
+            errorLabel.isVisible = false
+
+            send(text) { error ->
+                sendButton.isEnabled = true
+                cancelButton.isEnabled = true
+                textArea.isEditable = true
+                sendButton.text = "Отправить"
+                if (error != null) {
+                    errorLabel.text = "Не удалось отправить: $error"
+                    errorLabel.isVisible = true
+                    onLayoutChanged?.invoke()
+                } else {
+                    textArea.text = ""
+                    setExpanded(false)
+                }
+            }
+        }
+
+        form.add(textBox)
+        form.add(errorLabel)
+        form.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+            isOpaque = false
+            add(sendButton)
+            add(Box.createHorizontalStrut(JBUI.scale(8)))
+            add(cancelButton)
+        })
+
+        return verticalStack().apply {
+            border = JBUI.Borders.emptyTop(4)
+            // FlowLayout: кнопка своей ширины, а не на всю карточку
+            add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+                isOpaque = false
+                add(replyButton)
+            })
+            add(form)
+        }
     }
 
     /** Жёлтая плашка «Строки 11–25» слева (цвет как у подсветки в редакторе) и кнопка справа. */
@@ -71,7 +162,7 @@ class ReviewCard(
         return JPanel(BorderLayout()).apply {
             isOpaque = false
             add(pill, BorderLayout.WEST)
-            add(JButton("Показать в коде").apply { addActionListener { onShowInCode() } }, BorderLayout.EAST)
+            add(cardButton("Показать в коде") { onShowInCode() }, BorderLayout.EAST)
         }
     }
 

@@ -14,6 +14,7 @@ import java.awt.Graphics2D
 import java.awt.LayoutManager
 import java.awt.RenderingHints
 import java.net.URI
+import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JPanel
@@ -129,6 +130,18 @@ class PillLabel(text: String, private val fill: Color) : JBLabel(text) {
         }
         super.paintComponent(g)   // текст поверх фона
     }
+}
+
+/**
+ * Кнопка для карточки: без своей тёмной заливки (фон как у карточки), только рамка и текст цвета ссылки.
+ * Обычная кнопка темы заливается цветом окна, и на светлой карточке выглядит чёрным пятном.
+ * "JButton.backgroundColor" и "JButton.textColor" - свойства, которые читает отрисовщик кнопок Rider (DarculaButtonUI).
+ */
+fun cardButton(text: String, action: () -> Unit): JButton = JButton(text).apply {
+    putClientProperty("JButton.backgroundColor", RoundedCard.background())
+    putClientProperty("JButton.textColor", JBUI.CurrentTheme.Link.Foreground.ENABLED)
+    // SAM-лямбда: { } превращается в ActionListener (как делегат в C#)
+    addActionListener { action() }
 }
 
 /**

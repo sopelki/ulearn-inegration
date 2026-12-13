@@ -72,6 +72,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val SlideCommentReplyInfo = structdef {
         field("id", int)
         field("authorName", string)
+        field("authorAvatarUrl", string.nullable)   // null, если аватарки нет
         field("html", string)
         field("publishTime", string)   // уже отформатировано на бэкенде, "" если неизвестно
         field("likesCount", int)
@@ -80,6 +81,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val SlideCommentInfo = structdef {
         field("id", int)
         field("authorName", string)
+        field("authorAvatarUrl", string.nullable)
         field("html", string)
         field("publishTime", string)
         field("likesCount", int)
@@ -142,6 +144,17 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("solutionFilePath", string.nullable)       // файл решения в solution, рядом с ним показываем код посылки
     }
 
+    // Ответ на замечание ревью
+    private val ReviewReplyRequest = structdef {
+        field("reviewId", int)
+        field("text", string)
+    }
+
+    private val ReviewReplyResponse = structdef {
+        field("isSuccess", bool)
+        field("message", string)   // текст ошибки, если не вышло
+    }
+
     init {
         call("login", LoginRequest, LoginResponse)
         call("logout", void, void)
@@ -149,6 +162,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         call("submitSolution", SubmitRequest, SubmitResponse)
         call("getComments", SlideCommentsRequest, SlideCommentsResponse)
         call("getReviews", void, ReviewsResponse)
+        call("replyToReview", ReviewReplyRequest, ReviewReplyResponse)
         property("currentUser", UserInfo.nullable)
     }
 }
