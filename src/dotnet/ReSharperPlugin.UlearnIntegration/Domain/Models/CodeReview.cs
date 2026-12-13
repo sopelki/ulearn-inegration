@@ -14,6 +14,7 @@ public class ReviewAuthor(string firstName, string lastName, string visibleName,
 // Ответ на комментарий ревью.
 public class ReviewReply(int id, ReviewAuthor author, string text, string renderedText, DateTimeOffset? publishTime)
 {
+    // ReSharper disable once UnusedMember.Global
     public int Id { get; } = id;
     public ReviewAuthor Author { get; } = author;
     public string Text { get; } = text;

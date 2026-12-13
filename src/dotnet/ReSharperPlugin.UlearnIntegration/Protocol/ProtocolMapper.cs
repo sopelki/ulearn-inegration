@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using System.Linq;
 using JetBrains.Rider.Model;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
@@ -37,6 +35,7 @@ internal static class ProtocolMapper
     private static SlideCommentReplyInfo ToReplyInfo(Comment reply) =>
         new(reply.Id, reply.AuthorName, reply.Html, ServerTime.Format(reply.PublishTime), reply.LikesCount);
     
+    // ReSharper disable once UnusedMember.Global
     public static ReviewsResponse ToReviewsResponse(this ReviewHistory history) =>
         new(true, "", [.. history.Submissions.Select(ToSubmissionVersion)], history.SolutionFilePath);
 

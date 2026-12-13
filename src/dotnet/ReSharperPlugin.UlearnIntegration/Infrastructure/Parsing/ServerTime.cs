@@ -12,8 +12,8 @@ namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing;
 /// </summary>
 public static class ServerTime
 {
-    private static readonly TimeSpan ServerUtcOffset = TimeSpan.FromHours(3);
-    private static readonly CultureInfo RussianCulture = CultureInfo.GetCultureInfo("ru-RU");
+    private static readonly TimeSpan serverUtcOffset = TimeSpan.FromHours(3);
+    private static readonly CultureInfo russianCulture = CultureInfo.GetCultureInfo("ru-RU");
 
     /// <summary>
     /// Время из строки JSON. null: строки нет или она не разбирается.
@@ -26,7 +26,7 @@ public static class ServerTime
             return null;
 
         return time.Kind == DateTimeKind.Unspecified
-            ? new DateTimeOffset(time, ServerUtcOffset).ToLocalTime()
+            ? new DateTimeOffset(time, serverUtcOffset).ToLocalTime()
             : new DateTimeOffset(time).ToLocalTime();
     }
 
@@ -41,7 +41,7 @@ public static class ServerTime
 
         var looksLikeNoZone = value.Offset == TimeZoneInfo.Local.GetUtcOffset(value.DateTime);
         return looksLikeNoZone
-            ? new DateTimeOffset(value.DateTime, ServerUtcOffset).ToLocalTime()
+            ? new DateTimeOffset(value.DateTime, serverUtcOffset).ToLocalTime()
             : value.ToLocalTime();
     }
 
@@ -54,5 +54,5 @@ public static class ServerTime
     /// "d MMMM" в культуре ru-RU даёт месяц в родительном падеже ("сентября").
     /// </summary>
     public static string FormatLong(DateTimeOffset time) =>
-        time.ToString("d MMMM yyyy 'в' HH:mm", RussianCulture);
+        time.ToString("d MMMM yyyy 'в' HH:mm", russianCulture);
 }

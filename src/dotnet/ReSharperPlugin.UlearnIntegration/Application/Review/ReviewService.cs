@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -24,6 +23,7 @@ public class ReviewService(
     /// Все посылки (версии решения) по практике из файла .ulearn, от новых к старым, с кодом и ревью,
     /// и путь к файлу решения в solution. null: практика не выбрана. Пустой список посылок: их ещё нет.
     /// </summary>
+    // ReSharper disable once UnusedMember.Global
     public async Task<ReviewHistory> GetHistoryAsync(CancellationToken ct = default)
     {
         var context = contextProvider.GetSelectedPracticeContext();
@@ -86,8 +86,10 @@ public class ReviewService(
             ExtractFragment(code, dto.StartLine, dto.StartPosition, dto.FinishLine, dto.FinishPosition),
             dto.RenderedComment,
             dto.AddingTime,
-            dto.Comments.Select(c => new ReviewReply(c.Id, ToAuthor(c.Author), c.Text, c.RenderedText, c.PublishTime))
-                .ToList());
+            [
+                .. dto.Comments.Select(c =>
+                    new ReviewReply(c.Id, ToAuthor(c.Author), c.Text, c.RenderedText, c.PublishTime))
+            ]);
 
     private static ReviewAuthor ToAuthor(ReviewAuthorDto dto) =>
         dto == null ? null : new ReviewAuthor(dto.FirstName, dto.LastName, dto.VisibleName, dto.AvatarUrl);

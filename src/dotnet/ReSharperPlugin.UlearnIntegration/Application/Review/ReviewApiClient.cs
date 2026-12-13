@@ -51,10 +51,12 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
         if (JsonParser.Find(doc.RootElement, "submissions") is not { ValueKind: JsonValueKind.Array } submissions)
             return [];
 
-        return submissions.EnumerateArray()
-            .Where(s => s.ValueKind == JsonValueKind.Object)
-            .Select(ParseSubmission)
-            .ToList();
+        return
+        [
+            .. submissions.EnumerateArray()
+                .Where(s => s.ValueKind == JsonValueKind.Object)
+                .Select(ParseSubmission)
+        ];
     }
 
     private static SubmissionReviewsDto ParseSubmission(JsonElement submission)
@@ -105,7 +107,7 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
 
     private static ReviewReplyDto ParseReply(JsonElement reply) =>
         new(JsonParser.GetInt(reply, "id"),
-            ParseAuthor(JsonParser.Find(reply, "author")) ?? UnknownAuthor,
+            ParseAuthor(JsonParser.Find(reply, "author")) ?? unknownAuthor,
             JsonParser.GetString(reply, "text") ?? "",
             JsonParser.GetString(reply, "renderedText") ?? "",
             ServerTime.Parse(JsonParser.GetString(reply, "publishTime")));
@@ -123,7 +125,7 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
             JsonParser.GetString(obj, "avatarUrl"));
     }
 
-    private static readonly ReviewAuthorDto UnknownAuthor = new("", "", "Пользователь", null);
+    private static readonly ReviewAuthorDto unknownAuthor = new("", "", "Пользователь", null);
 
     private static long GetLong(JsonElement obj, string name) =>
         JsonParser.Find(obj, name) is { ValueKind: JsonValueKind.Number } number && number.TryGetInt64(out var value)
