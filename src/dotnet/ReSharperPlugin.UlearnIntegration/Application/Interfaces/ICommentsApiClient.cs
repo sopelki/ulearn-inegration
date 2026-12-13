@@ -12,4 +12,7 @@ public interface ICommentsApiClient
     /// </summary>
     Task<CommentsPageDto> GetCommentsAsync(
         string courseId, string slideId, int offset, int count, CancellationToken ct = default);
+
+    /// <summary>Ответ на комментарий [parentCommentId] под слайдом от имени текущего пользователя. Нужен вход.</summary>
+    Task ReplyAsync(string courseId, string slideId, int parentCommentId, string text, CancellationToken ct = default);
 }

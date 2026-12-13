@@ -62,6 +62,14 @@ this.reviewService = reviewService;
             GetReviewsAsync,
             msg => new ReviewsResponse(false, msg, [], null)));
 
+        model.ReplyToReview.Set((lt, request) => RunAsync(lt,
+            ct => ReplyToReviewAsync(request, ct),
+            msg => new ReviewReplyResponse(false, msg)));
+
+        model.ReplyToComment.Set((lt, request) => RunAsync(lt,
+            ct => ReplyToCommentAsync(request, ct),
+            msg => new CommentReplyResponse(false, msg)));
+
         _ = RestoreSessionAsync();
     }
 
@@ -145,6 +153,18 @@ private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
         return history == null
             ? new ReviewsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", [], null)
             : history.ToReviewsResponse();
+    }
+
+    private async Task<ReviewReplyResponse> ReplyToReviewAsync(ReviewReplyRequest request, CancellationToken ct)
+    {
+        await reviewService.ReplyAsync(request.ReviewId, request.Text, ct);
+        return new ReviewReplyResponse(true, "");
+    }
+
+    private async Task<CommentReplyResponse> ReplyToCommentAsync(CommentReplyRequest request, CancellationToken ct)
+    {
+        await commentsService.ReplyAsync(request.ParentCommentId, request.Text, ct);
+        return new CommentReplyResponse(true, "");
     }
     private async Task RestoreSessionAsync()
     {

@@ -13,6 +13,7 @@ using ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing;
 using ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 using ReSharperPlugin.UlearnIntegration.Protocol;
 using UlearnApi.Client;
+using UlearnApi.Client.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Review;
 
@@ -21,6 +22,15 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
 {
     private readonly ApiClient apiClient = api.Client;
     private readonly IRequestAdapter requestAdapter = api.RequestAdapter;
+
+    public async Task ReplyAsync(int reviewId, string text, CancellationToken ct = default)
+    {
+        // POST /reviews/{reviewId}/comments { "text": ".." }
+        // Без RetryPolicy: при повторе после обрыва связи ответ мог бы опубликоваться дважды
+        await ApiErrors.TranslateAsync(() =>
+            apiClient.Reviews[reviewId].Comments.PostAsync(
+                new ReviewCreateCommentParameters { Text = text }, cancellationToken: ct));
+    }
 
     public async Task<IReadOnlyList<SubmissionReviewsDto>> GetSubmissionsAsync(
         string courseId, string slideId, string userId, CancellationToken ct = default)

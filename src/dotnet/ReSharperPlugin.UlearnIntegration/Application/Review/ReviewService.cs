@@ -65,6 +65,17 @@ public class ReviewService(
         }
     }
 
+    /// <summary>
+    /// Отвечает на замечание ревью. Пустой текст не отправляем: сервер всё равно его отклонит.
+    /// </summary>
+    public Task ReplyAsync(int reviewId, string text, CancellationToken ct = default)
+    {
+        var trimmed = text?.Trim();
+        if (string.IsNullOrEmpty(trimmed))
+            throw new ArgumentException("Ответ пустой.");
+        return reviewApiClient.ReplyAsync(reviewId, trimmed, ct);
+    }
+
     private static SubmissionReviews ToSubmission(SubmissionReviewsDto dto)
     {
         var reviews = dto.Reviews

@@ -6,6 +6,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import com.jetbrains.rd.ide.model.SlideCommentInfo
 import com.jetbrains.rd.ide.model.SlideCommentsResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
@@ -122,7 +123,7 @@ class CommentsTab(private val project: Project) : UlearnTab {
             return
         }
 
-        for (comment in response.comments) cardsList.add(CommentCard(comment))
+        for (comment in response.comments) cardsList.add(createCard(comment))
         loadedCount += response.comments.size
         totalCount = response.totalCount
         cardsList.revalidate()
@@ -130,6 +131,48 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
         statusLabel.text = if (totalCount == 0) "Комментариев пока нет" else commentsCountText(totalCount)
         moreButton.isVisible = loadedCount < totalCount
+    }
+
+    /** Карточка комментария с формой ответа. */
+    private fun createCard(comment: SlideCommentInfo, showAllReplies: Boolean = false): CommentCard =
+        CommentCard(
+            comment,
+            onReply = { text, onDone -> sendReply(comment.id, text, onDone) },
+            showAllRepliesAtStart = showAllReplies,
+        )
+
+    /**
+     * Отправляет ответ на комментарий [commentId], затем заново загружает только этот комментарий
+     * и заменяет его карточку: остальные карточки, прокрутка и раскрытые ответы не трогаются.
+     */
+    private fun sendReply(commentId: Int, text: String, onDone: (String?) -> Unit) {
+        val service = UlearnPracticeService.getInstance(project)
+        service.replyToComment(commentId, text) { response ->
+            if (!response.isSuccess) {
+                onDone(response.message.ifEmpty { "Не удалось отправить ответ" })
+                return@replyToComment
+            }
+            onDone(null)
+
+            // Где сейчас карточка: её номер в списке = её смещение на сервере (комментарии верхнего уровня)
+            val index = cardsList.components.indexOfFirst { (it as? CommentCard)?.commentId == commentId }
+            if (index < 0) return@replyToComment
+            service.loadComments(offset = index, count = 1) { page ->
+                val updated = page.comments.firstOrNull()
+                // Пока отвечали, сверху мог появиться новый комментарий и всё сдвинулось: тогда загружаем заново
+                if (!page.isSuccess || updated == null || updated.id != commentId) {
+                    reload()
+                    return@loadComments
+                }
+                val position = scrollPane.verticalScrollBar.value
+                cardsList.remove(index)
+                // Свой ответ последний: показываем все ответы, иначе его не будет видно
+                cardsList.add(createCard(updated, showAllReplies = true), index)
+                cardsList.revalidate()
+                cardsList.repaint()
+                keepScroll(scrollPane, position)
+            }
+        }
     }
 
     private fun clearCards() {

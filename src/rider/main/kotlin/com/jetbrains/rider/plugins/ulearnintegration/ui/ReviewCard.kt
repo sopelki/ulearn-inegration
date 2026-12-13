@@ -9,7 +9,6 @@ import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewComment
 import java.awt.BorderLayout
 import java.awt.GridBagLayout
-import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
 
@@ -30,6 +29,10 @@ class ReviewCard(
     review: ReviewComment,
     onShowInCode: (() -> Unit)?,
     showCode: Boolean = false,
+    // Отправка ответа: текст и функция, которую надо вызвать по итогу (текст ошибки или null). null - отвечать нельзя
+    private val onReply: ((text: String, onDone: (error: String?) -> Unit) -> Unit)? = null,
+    // Карточка поменяла высоту (раскрылось поле ответа): всплывающему окну нужно подогнать размер
+    private val onLayoutChanged: (() -> Unit)? = null,
 ) : RoundedCard(gap = 8) {
 
     init {
@@ -53,6 +56,7 @@ class ReviewCard(
         }
 
         if (review.comments.isNotEmpty()) add(replies(review))
+        onReply?.let { add(replyForm(it, onLayoutChanged)) }
     }
 
     /** Жёлтая плашка «Строки 11–25» слева (цвет как у подсветки в редакторе) и кнопка справа. */
@@ -71,7 +75,7 @@ class ReviewCard(
         return JPanel(BorderLayout()).apply {
             isOpaque = false
             add(pill, BorderLayout.WEST)
-            add(JButton("Показать в коде").apply { addActionListener { onShowInCode() } }, BorderLayout.EAST)
+            add(cardButton("Показать в коде") { onShowInCode() }, BorderLayout.EAST)
         }
     }
 

@@ -7,6 +7,7 @@ namespace ReSharperPlugin.UlearnIntegration.Domain.Models;
 public class Comment(
     int id,
     string authorName,
+    string authorAvatarUrl,
     string html,
     DateTimeOffset? publishTime,
     int likesCount,
@@ -15,6 +16,7 @@ public class Comment(
 {
     public int Id { get; } = id;
     public string AuthorName { get; } = authorName;
+    public string AuthorAvatarUrl { get; } = authorAvatarUrl;   // null, если аватарки нет
     public string Html { get; } = html;
     public DateTimeOffset? PublishTime { get; } = publishTime;
     public int LikesCount { get; } = likesCount;
