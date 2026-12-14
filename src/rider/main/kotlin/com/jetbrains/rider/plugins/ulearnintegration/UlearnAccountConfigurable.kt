@@ -6,6 +6,7 @@ import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
 import com.jetbrains.rider.plugins.ulearnintegration.ui.AccountPanel
 import javax.swing.JComponent
+import javax.swing.JPanel
 
 class UlearnAccountConfigurable(private val project: Project) : Configurable {
 
@@ -14,6 +15,9 @@ class UlearnAccountConfigurable(private val project: Project) : Configurable {
     override fun getDisplayName() = "Аккаунт"
 
     override fun createComponent(): JComponent {
+        if (project.isDefault) {
+            return JPanel()
+        }
         val d = Disposer.newDisposable("UlearnAccountConfigurable")
         disposable = d
         return AccountPanel(project, d).component
