@@ -76,8 +76,6 @@ allprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_25)
-            // Не генерировать в классах заглушки для методов интерфейсов платформы, которые мы не переопределяем:
-            // верификатор маркетплейса считал их вызовами deprecated/experimental API
             jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
         }
     }
