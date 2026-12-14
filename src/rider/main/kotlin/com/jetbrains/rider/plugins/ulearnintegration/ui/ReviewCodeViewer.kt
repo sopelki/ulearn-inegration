@@ -20,7 +20,6 @@ import com.intellij.openapi.fileEditor.FileEditorManager
 import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
 import com.intellij.openapi.fileEditor.impl.EditorWindow
-import com.intellij.openapi.fileEditor.impl.FileEditorOpenOptions
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopup
@@ -135,7 +134,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
             val newFile = file
             if (oldWindow != null && newFile != null) {
                 oldWindow.setAsCurrentWindow(true)
-                editorManagerEx.openFile(newFile, oldWindow, FileEditorOpenOptions(requestFocus = true))
+                editorManagerEx.openFile(newFile, true)
             }
             current?.let { editorManager.closeFile(it) }
         }
@@ -148,13 +147,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         }
         scrollSync.pair(solution?.let { FileDocumentManager.getInstance().getDocument(it) }, document)
 
-        // Вместо устаревшего openTextEditor:
-        val composite = editorManagerEx.openFile(
-            openFile,
-            editorManagerEx.currentWindow,
-            FileEditorOpenOptions(requestFocus = true)
-        )
-        val editor = composite.allEditors
+        val editor = editorManagerEx.openFile(openFile, true)
             .filterIsInstance<TextEditor>()
             .firstOrNull()
             ?.editor

@@ -3,6 +3,7 @@ import groovy.ant.FileNameFinder
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.jetbrains.intellij.platform.gradle.Constants
 import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.ByteArrayOutputStream
 import java.util.*
@@ -75,6 +76,9 @@ allprojects {
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_25)
+            // Не генерировать в классах заглушки для методов интерфейсов платформы, которые мы не переопределяем:
+            // верификатор маркетплейса считал их вызовами deprecated/experimental API
+            jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
         }
     }
 }
