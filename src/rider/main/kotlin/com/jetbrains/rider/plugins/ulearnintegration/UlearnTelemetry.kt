@@ -84,9 +84,6 @@ class UlearnTelemetry : Disposable {
         }
     }
 
-    fun shouldAskConsent(): Boolean =
-        settings.consent == TelemetryConsent.UNKNOWN && askedThisLaunch.compareAndSet(false, true)
-
     fun track(
         event: String,
         courseId: String? = null,
