@@ -2,8 +2,11 @@ import com.jetbrains.plugin.structure.base.utils.isFile
 import groovy.ant.FileNameFinder
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.jetbrains.intellij.platform.gradle.Constants
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.ByteArrayOutputStream
+import java.util.*
+
 
 plugins {
     id("java")
@@ -187,7 +190,7 @@ tasks.patchPluginXml {
     }.take(1).joinToString())
 }
 
-tasks.prepareSandbox {
+tasks.withType<PrepareSandboxTask>().configureEach {
     dependsOn(compileDotNet)
 
     val outputFolder = "${rootDir}/src/dotnet/${DotnetPluginId}/bin/${DotnetPluginId}.Rider/${BuildConfiguration}"
@@ -203,19 +206,15 @@ tasks.prepareSandbox {
         "$outputFolder/Microsoft.Kiota.Serialization.Multipart.dll",
         "$outputFolder/Microsoft.Kiota.Serialization.Text.dll",
         "$outputFolder/Std.UriTemplate.dll"
-
-        // TODO: add additional assemblies
     )
 
-    dllFiles.forEach { f ->
-        val file = file(f)
-        from(file) { into("${rootProject.name}/dotnet") }
-    }
+    dllFiles.forEach { f -> from(file(f)) { into("${rootProject.name}/dotnet") } }
 
-    doLast {
+    doFirst {
         dllFiles.forEach { f ->
             val file = file(f)
-            if (!file.exists()) throw RuntimeException("File $file does not exist")
+            require(file.exists()) { "File $file does not exist" }
+            logger.lifecycle("sandbox <- $file (${Date(file.lastModified())})")
         }
     }
 }
