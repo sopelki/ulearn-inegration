@@ -162,7 +162,7 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
     }
 
     private fun openProject(path: Path) {
-        ProjectUtil.openOrImport(path, OpenProjectTask.build())
+        ProjectUtil.openOrImport(path, OpenProjectTask { })
     }
 
     private fun folderName(exercise: Exercise) =

@@ -5,6 +5,7 @@ import com.intellij.ide.HelpTooltip
 import com.intellij.openapi.fileChooser.FileChooser
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.project.Project
+import com.intellij.openapi.util.text.HtmlChunk
 import com.intellij.openapi.vfs.LocalFileSystem
 import com.intellij.openapi.vfs.VfsUtil
 import com.intellij.ui.AnimatedIcon
@@ -35,11 +36,13 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     override fun createComponent(): JComponent {
         HelpTooltip().setDescription(
-            """
-        <span style="font-family: 'Inter'; font-size: 10px;">
-            Эти баллы останутся в ведомости курса.
-        </span>
-        """.trimIndent()
+            HtmlChunk.raw(
+                """
+                <span style="font-family: 'Inter'; font-size: 10px;">
+                    Эти баллы останутся в ведомости курса.
+                </span>
+                """.trimIndent()
+            )
         ).installOn(hintLabel)
         return component
     }

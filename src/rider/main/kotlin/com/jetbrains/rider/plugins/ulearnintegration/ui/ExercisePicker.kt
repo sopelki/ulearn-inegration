@@ -2,9 +2,13 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.openapi.components.service
 import com.intellij.openapi.ui.ComboBox
-import com.intellij.ui.*
+import com.intellij.ui.CollectionComboBoxModel
+import com.intellij.ui.ColoredTreeCellRenderer
+import com.intellij.ui.JBColor
+import com.intellij.ui.SimpleTextAttributes
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
+import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.ui.treeStructure.Tree
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.tree.TreeUtil
@@ -49,7 +53,7 @@ class ExercisePicker {
     }
 
     private fun build(): JComponent {
-        courseBox.renderer = SimpleListCellRenderer.create("") { it.title }
+        courseBox.renderer = textListCellRenderer { it.title }
 
         tree.isRootVisible = false
         tree.showsRootHandles = true

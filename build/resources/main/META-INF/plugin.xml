@@ -4,8 +4,9 @@
   <name>UlearnIntegration</name>
   <version>1.0</version>
   <vendor url="https://project-url">Author</vendor>
-  <idea-version since-build="253.28294" />
+  <idea-version since-build="263" />
   <depends>com.intellij.modules.rider</depends>
+  <depends>com.intellij.modules.vcs</depends>
   <resource-bundle>messages.UlearnBundle</resource-bundle>
   <description><![CDATA[<p>Sample description</p>]]></description>
   <extensions defaultExtensionNs="com.intellij">
