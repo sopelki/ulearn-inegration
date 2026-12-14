@@ -174,7 +174,8 @@ class UlearnTelemetry : Disposable {
     }
 
     companion object {
-        private const val PLUGIN_ID = "com.jetbrains.rider.plugins.ulearnintegration"
+        // Должен совпадать с <id> в plugin.xml
+        private const val PLUGIN_ID = "ulearn.integration"
         private const val FLUSH_SECONDS = 30L
         private const val TIMEOUT_SECONDS = 10L
         private const val BATCH_SIZE = 50
