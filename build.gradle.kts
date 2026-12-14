@@ -22,12 +22,12 @@ interface InjectedExecOps {
 
 val injected = objects.newInstance<InjectedExecOps>()
 
-val DotnetSolution: String by project
-val BuildConfiguration: String by project
-val ProductVersion: String by project
-val DotnetPluginId: String by project
-val RiderPluginId: String by project
-val PublishToken: String by project
+val dotnetSolution: String by project
+val buildConfiguration: String by project
+val productVersion: String by project
+val dotnetPluginId: String by project
+val riderPluginId: String by project
+val publishToken: String by project
 
 allprojects {
     repositories {
@@ -77,6 +77,7 @@ allprojects {
 }
 
 val setBuildTool by tasks.registering {
+    description = ""
     doLast {
         extra["executable"] = "dotnet"
         var args = mutableListOf("msbuild")
@@ -93,19 +94,20 @@ val setBuildTool by tasks.registering {
             val directory = stdout.toString().trim()
             if (directory.isNotEmpty()) {
                 val files = FileNameFinder().getFileNames("${directory}\\MSBuild", "**/MSBuild.exe")
-                extra["executable"] = files.get(0)
+                extra["executable"] = files[0]
                 args = mutableListOf("/v:minimal")
             }
         }
 
-        args.add("${DotnetSolution}")
-        args.add("/p:Configuration=${BuildConfiguration}")
+        args.add(dotnetSolution)
+        args.add("/p:Configuration=${buildConfiguration}")
         args.add("/p:HostFullIdentifier=")
         extra["args"] = args
     }
 }
 
 val compileDotNet by tasks.registering {
+    description = ""
     dependsOn(setBuildTool)
     doLast {
         val executable: String by setBuildTool.get().extra
@@ -120,10 +122,11 @@ val compileDotNet by tasks.registering {
 }
 
 val testDotNet by tasks.registering {
+    description = ""
     doLast {
         injected.execOps.exec {
             executable("dotnet")
-            args("test", "${DotnetSolution}", "--logger", "GitHubActions")
+            args("test", dotnetSolution, "--logger", "GitHubActions")
             workingDir(rootDir)
         }
     }
@@ -160,7 +163,7 @@ tasks.buildPlugin {
 
 dependencies {
     intellijPlatform {
-        rider(ProductVersion) { useInstaller = false }
+        rider(productVersion) { useInstaller = false }
         jetbrainsRuntime()
 
         bundledPlugin("com.intellij.platform.vcs")
@@ -177,7 +180,7 @@ tasks.runIde {
 tasks.patchPluginXml {
     // TODO: See also org.jetbrains.changelog: https://github.com/JetBrains/gradle-changelog-plugin
     val changelogText = file("${rootDir}/CHANGELOG.md").readText()
-    val changelogMatches = Regex("(?s)(-.+?)(?=##|\$)").findAll(changelogText)
+    val changelogMatches = Regex("(?s)(-.+?)(?=##|$)").findAll(changelogText)
 
     changeNotes.set(changelogMatches.map {
         it.groups[1]!!.value.replace("(?s)\r?\n".toRegex(), "<br />\n")
@@ -187,10 +190,10 @@ tasks.patchPluginXml {
 tasks.prepareSandbox {
     dependsOn(compileDotNet)
 
-    val outputFolder = "${rootDir}/src/dotnet/${DotnetPluginId}/bin/${DotnetPluginId}.Rider/${BuildConfiguration}"
+    val outputFolder = "${rootDir}/src/dotnet/${dotnetPluginId}/bin/${dotnetPluginId}.Rider/${buildConfiguration}"
     val dllFiles = listOf(
-        "$outputFolder/${DotnetPluginId}.dll",
-        "$outputFolder/${DotnetPluginId}.pdb",
+        "$outputFolder/${dotnetPluginId}.dll",
+        "$outputFolder/${dotnetPluginId}.pdb",
         "$outputFolder/UlearnApiClient.dll",
         "$outputFolder/UlearnApiClient.pdb",
         "$outputFolder/Microsoft.Kiota.Abstractions.dll",
@@ -204,23 +207,23 @@ tasks.prepareSandbox {
         // TODO: add additional assemblies
     )
 
-    dllFiles.forEach({ f ->
+    dllFiles.forEach { f ->
         val file = file(f)
-        from(file, { into("${rootProject.name}/dotnet") })
-    })
+        from(file) { into("${rootProject.name}/dotnet") }
+    }
 
     doLast {
-        dllFiles.forEach({ f ->
+        dllFiles.forEach { f ->
             val file = file(f)
-            if (!file.exists()) throw RuntimeException("File ${file} does not exist")
-        })
+            if (!file.exists()) throw RuntimeException("File $file does not exist")
+        }
     }
 }
 
 tasks.publishPlugin {
     dependsOn(testDotNet)
     dependsOn(tasks.buildPlugin)
-    token.set("${PublishToken}")
+    token.set(publishToken)
 
     doLast {
         injected.execOps.exec {
@@ -228,9 +231,9 @@ tasks.publishPlugin {
             args(
                 "nuget",
                 "push",
-                "output/${DotnetPluginId}.${version}.nupkg",
+                "output/${dotnetPluginId}.${version}.nupkg",
                 "--api-key",
-                "${PublishToken}",
+                publishToken,
                 "--source",
                 "https://plugins.jetbrains.com"
             )
