@@ -1,9 +1,9 @@
 <idea-plugin require-restart="true">
   <change-notes><![CDATA[- Initial version]]></change-notes>
   <id>com.jetbrains.rider.plugins.ulearnintegration</id>
-  <name>UlearnIntegration</name>
+  <name>Ulearn Integration</name>
   <version>1.0</version>
-  <vendor url="https://project-url">Author</vendor>
+  <vendor url="https://plugins.jetbrains.com/vendor/teameleven">TeamEleven</vendor>
   <idea-version since-build="263" />
   <depends>com.intellij.modules.rider</depends>
   <depends>com.intellij.modules.vcs</depends>
