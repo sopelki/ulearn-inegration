@@ -104,10 +104,10 @@ class SubmitTab(private val project: Project) : UlearnTab {
         row { cell(verdictLabel) }
     }.apply { border = JBUI.Borders.empty(6, SIDE_PADDING, 16, SIDE_PADDING) }
 
-    private val component: JComponent = JPanel(BorderLayout()).apply {
+    private val component = TabContent(JPanel(BorderLayout()).apply {
         add(header, BorderLayout.NORTH)
         add(resultContainer, BorderLayout.CENTER)
-    }
+    })
 
     private class RoundedBackgroundPanel(private val arc: Int = 12) : JPanel(BorderLayout()) {
         init {
@@ -157,8 +157,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
                 loadPractice()
             }
         }
-
-        fileLabel.text = "Загрузка…"
     }
 
     private fun chooseFile() {
@@ -202,6 +200,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
             ?: "Не удалось определить файл для отправки: на слайде нет задачи"
         showScore(info)
         updateButton()
+        component.showContent()
     }
 
     private fun loadPractice() {
@@ -222,10 +221,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     private fun showProblem(text: String) {
         practice = null
-        titleLabel.text = ""
-        fileLabel.text = text
-        hintLabel.text = ""
         updateButton()
+        component.showMessage(text)
     }
 
 

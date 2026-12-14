@@ -3,12 +3,9 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.project.Project
-import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
-import com.intellij.ui.dsl.builder.AlignX
-import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
@@ -23,7 +20,6 @@ import java.awt.event.MouseEvent
 import java.net.URI
 import java.net.URL
 import javax.imageio.ImageIO
-import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JPanel
@@ -50,16 +46,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
     private val noteLabel = JBLabel("Не удалось обновить: показана сохранённая версия").apply {
         foreground = JBColor.GRAY
         isVisible = false
-    }
-
-    private val messageLabel = JBLabel().apply { isAllowAutoWrapping = true }
-    private val retryButton = JButton("Повторить")
-
-    private val messagePanel: JComponent = panel {
-        row { cell(messageLabel).align(AlignX.FILL) }
-        row { cell(retryButton) }
-    }.apply {
-        border = JBUI.Borders.empty(8, SIDE_PADDING)
     }
 
     private var hoveringImage = false
@@ -128,19 +114,17 @@ class PracticeTab(private val project: Project) : UlearnTab {
         WidthLimitedPanel(practicePane, JBUI.scale(MAX_TEXT_WIDTH + 2 * SIDE_PADDING))
     ).apply { border = JBUI.Borders.empty() }
 
-    private val cardLayout = CardLayout()
-    private val cards = JPanel(cardLayout).apply {
-        add(messagePanel, MESSAGE)
-        add(scrollPane, CONTENT)
+    private val content = TabContent(scrollPane)
+
+    private val header = JPanel(BorderLayout()).apply {
+        border = JBUI.Borders.empty(6, SIDE_PADDING)
+        add(titleLabel, BorderLayout.CENTER)
+        add(noteLabel, BorderLayout.SOUTH)
     }
 
     private val component: JComponent = JPanel(BorderLayout()).apply {
-        add(JPanel(BorderLayout()).apply {
-            border = JBUI.Borders.empty(6, SIDE_PADDING)
-            add(titleLabel, BorderLayout.CENTER)
-            add(noteLabel, BorderLayout.SOUTH)
-        }, BorderLayout.NORTH)
-        add(cards, BorderLayout.CENTER)
+        add(header, BorderLayout.NORTH)
+        add(content, BorderLayout.CENTER)
     }
 
     private var requestId = 0
@@ -150,8 +134,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
     private var shownHtml: String? = null
 
     init {
-        retryButton.addActionListener { load() }
-
         component.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
             if (showingChanged && component.isShowing) {
@@ -201,13 +183,13 @@ class PracticeTab(private val project: Project) : UlearnTab {
         shownHtml = null
         titleLabel.text = ""
         noteLabel.isVisible = false
-        messageLabel.text = "<html>${StringUtil.escapeXmlEntities(text).replace("\n", "<br>")}</html>"
-        retryButton.isVisible = canRetry
-        cardLayout.show(cards, MESSAGE)
+        header.isVisible = false
+        content.showMessage(text, if (canRetry) "Повторить" else null) { load() }
     }
 
     private fun showPractice(practice: PracticeInfo) {
         titleLabel.text = practice.title
+        header.isVisible = true
         hasContent = true
 
         val html = buildHtml(practice)
@@ -217,7 +199,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
             practicePane.caretPosition = 0
             shownHtml = html
         }
-        cardLayout.show(cards, CONTENT)
+        content.showContent()
     }
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
@@ -241,8 +223,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
     }
 
     private companion object {
-        const val MESSAGE = "message"
-        const val CONTENT = "content"
         const val BASE_URL = "https://ulearn.me/"
         const val SIDE_PADDING = 16
         const val MAX_TEXT_WIDTH = 620
