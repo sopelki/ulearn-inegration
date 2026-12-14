@@ -22,12 +22,12 @@ interface InjectedExecOps {
 
 val injected = objects.newInstance<InjectedExecOps>()
 
-val dotnetSolution: String by project
-val buildConfiguration: String by project
-val productVersion: String by project
-val dotnetPluginId: String by project
-val riderPluginId: String by project
-val publishToken: String by project
+val DotnetSolution: String by project
+val BuildConfiguration: String by project
+val ProductVersion: String by project
+val DotnetPluginId: String by project
+val RiderPluginId: String by project
+val PublishToken: String by project
 
 allprojects {
     repositories {
@@ -99,8 +99,8 @@ val setBuildTool by tasks.registering {
             }
         }
 
-        args.add(dotnetSolution)
-        args.add("/p:Configuration=${buildConfiguration}")
+        args.add(DotnetSolution)
+        args.add("/p:Configuration=${BuildConfiguration}")
         args.add("/p:HostFullIdentifier=")
         extra["args"] = args
     }
@@ -126,7 +126,7 @@ val testDotNet by tasks.registering {
     doLast {
         injected.execOps.exec {
             executable("dotnet")
-            args("test", dotnetSolution, "--logger", "GitHubActions")
+            args("test", DotnetSolution, "--logger", "GitHubActions")
             workingDir(rootDir)
         }
     }
@@ -163,7 +163,7 @@ tasks.buildPlugin {
 
 dependencies {
     intellijPlatform {
-        rider(productVersion) { useInstaller = false }
+        rider(ProductVersion) { useInstaller = false }
         jetbrainsRuntime()
 
         bundledPlugin("com.intellij.platform.vcs")
@@ -190,10 +190,10 @@ tasks.patchPluginXml {
 tasks.prepareSandbox {
     dependsOn(compileDotNet)
 
-    val outputFolder = "${rootDir}/src/dotnet/${dotnetPluginId}/bin/${dotnetPluginId}.Rider/${buildConfiguration}"
+    val outputFolder = "${rootDir}/src/dotnet/${DotnetPluginId}/bin/${DotnetPluginId}.Rider/${BuildConfiguration}"
     val dllFiles = listOf(
-        "$outputFolder/${dotnetPluginId}.dll",
-        "$outputFolder/${dotnetPluginId}.pdb",
+        "$outputFolder/${DotnetPluginId}.dll",
+        "$outputFolder/${DotnetPluginId}.pdb",
         "$outputFolder/UlearnApiClient.dll",
         "$outputFolder/UlearnApiClient.pdb",
         "$outputFolder/Microsoft.Kiota.Abstractions.dll",
@@ -223,7 +223,7 @@ tasks.prepareSandbox {
 tasks.publishPlugin {
     dependsOn(testDotNet)
     dependsOn(tasks.buildPlugin)
-    token.set(publishToken)
+    token.set(PublishToken)
 
     doLast {
         injected.execOps.exec {
@@ -231,9 +231,9 @@ tasks.publishPlugin {
             args(
                 "nuget",
                 "push",
-                "output/${dotnetPluginId}.${version}.nupkg",
+                "output/${DotnetPluginId}.${version}.nupkg",
                 "--api-key",
-                publishToken,
+                PublishToken,
                 "--source",
                 "https://plugins.jetbrains.com"
             )
