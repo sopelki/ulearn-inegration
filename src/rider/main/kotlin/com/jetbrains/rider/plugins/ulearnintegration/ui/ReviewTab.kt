@@ -185,6 +185,6 @@ class ReviewTab(private val project: Project) : UlearnTab {
 
     private companion object {
         const val SIDE_PADDING = 16
-        const val MAX_WIDTH = 720
+        const val MAX_WIDTH = 640
     }
 }
