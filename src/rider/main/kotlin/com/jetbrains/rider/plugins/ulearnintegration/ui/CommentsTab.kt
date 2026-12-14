@@ -45,13 +45,13 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     private val moreButton = JButton("Показать ещё").apply { isVisible = false }
 
-    private val component: JComponent = JPanel(BorderLayout()).apply {
+    private val component = TabContent(JPanel(BorderLayout()).apply {
         add(scrollPane, BorderLayout.CENTER)
         add(JPanel(FlowLayout(FlowLayout.LEFT, SIDE_PADDING, 8)).apply {
             border = JBUI.Borders.customLine(JBColor.border(), 1, 0, 0, 0)
             add(moreButton)
         }, BorderLayout.SOUTH)
-    }
+    })
 
     private var loadedCount = 0
     private var totalCount = 0
@@ -72,7 +72,7 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     private fun reload() {
         val id = ++requestId
-        statusLabel.text = "Загрузка…"
+        if (component.isShowingMessage) component.showMessage("Загрузка…") else statusLabel.text = "Загрузка…"
         moreButton.isVisible = false
 
         UlearnPracticeService.getInstance(project).loadComments(offset = 0, count = PAGE_SIZE) { response ->
@@ -98,13 +98,14 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     private fun handle(response: SlideCommentsResponse) {
         if (!response.isSuccess) {
-            statusLabel.text = "Не удалось загрузить комментарии: ${response.message}"
+            val text = "Не удалось загрузить комментарии: ${response.message}"
+            if (loadedCount == 0) component.showMessage(text) else statusLabel.text = text
             moreButton.isVisible = loadedCount > 0
             return
         }
         if (response.message.isNotEmpty()) {
             clearCards()
-            statusLabel.text = response.message
+            component.showMessage(response.message)
             moreButton.isVisible = false
             return
         }
@@ -115,7 +116,12 @@ class CommentsTab(private val project: Project) : UlearnTab {
         cardsList.revalidate()
         cardsList.repaint()
 
-        statusLabel.text = if (totalCount == 0) "Комментариев пока нет" else commentsCountText(totalCount)
+        if (totalCount == 0) {
+            component.showMessage("Комментариев пока нет")
+        } else {
+            statusLabel.text = commentsCountText(totalCount)
+            component.showContent()
+        }
         moreButton.isVisible = loadedCount < totalCount
     }
 
