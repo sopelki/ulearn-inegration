@@ -80,10 +80,24 @@ class CoursesTab(private val project: Project) : UlearnTab {
 
         root.addHierarchyListener { e ->
             val showingChanged = (e.changeFlags and HierarchyEvent.SHOWING_CHANGED.toLong()) != 0L
-            if (showingChanged && root.isShowing) UlearnEvents.tabShown("courses")
+            if (showingChanged && root.isShowing) {
+                UlearnEvents.tabShown("courses")
+                refreshBinding()
+            }
         }
 
         return root
+    }
+
+    // Перечитываем .ulearn с диска при каждом показе вкладки:
+    // если файл удалили или поменяли, галочка обновится.
+    private fun refreshBinding() {
+        val basePath = project.basePath ?: return
+        catalogService.loadAsync({ UlearnProjectFile.read(Path.of(basePath)) }) { result ->
+            binding = result.getOrNull()
+            picker.repaintTree()
+            updateSelection(picker.selectedExercise)
+        }
     }
 
     private fun updateSelection(exercise: Exercise?) {
