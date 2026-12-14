@@ -2,6 +2,7 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.diagnostic.thisLogger
 import com.intellij.openapi.project.Project
 import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
@@ -148,6 +149,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
     private fun load() {
         val id = ++requestId
         if (!hasContent) showMessage("Загрузка…")
+        thisLogger().info("PracticeTab.load #$id, hasContent=$hasContent")
 
         val service = UlearnPracticeService.getInstance(project)
         service.loadPractice(refresh = true) { fresh ->

@@ -11,47 +11,37 @@ import com.intellij.openapi.editor.Document
 import com.intellij.openapi.editor.Editor
 import com.intellij.openapi.editor.EditorFactory
 import com.intellij.openapi.editor.ScrollType
-import com.intellij.openapi.editor.event.EditorFactoryEvent
-import com.intellij.openapi.editor.event.EditorFactoryListener
-import com.intellij.openapi.editor.event.EditorMouseEvent
-import com.intellij.openapi.editor.event.EditorMouseEventArea
-import com.intellij.openapi.editor.event.EditorMouseListener
-import com.intellij.openapi.editor.event.EditorMouseMotionListener
+import com.intellij.openapi.editor.event.*
 import com.intellij.openapi.editor.ex.EditorEx
 import com.intellij.openapi.editor.impl.DocumentMarkupModel
-import com.intellij.openapi.editor.markup.EffectType
-import com.intellij.openapi.editor.markup.GutterIconRenderer
-import com.intellij.openapi.editor.markup.HighlighterLayer
-import com.intellij.openapi.editor.markup.HighlighterTargetArea
-import com.intellij.openapi.editor.markup.MarkupModel
-import com.intellij.openapi.editor.markup.RangeHighlighter
-import com.intellij.openapi.editor.markup.TextAttributes
+import com.intellij.openapi.editor.markup.*
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.fileEditor.FileEditorManager
-import com.intellij.openapi.fileEditor.OpenFileDescriptor
+import com.intellij.openapi.fileEditor.TextEditor
 import com.intellij.openapi.fileEditor.ex.FileEditorManagerEx
 import com.intellij.openapi.fileEditor.impl.EditorWindow
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings.ReviewPosition
-import com.intellij.openapi.vfs.LocalFileSystem
-import com.intellij.openapi.vfs.VirtualFile
+import com.intellij.openapi.fileEditor.impl.FileEditorOpenOptions
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.popup.JBPopup
 import com.intellij.openapi.ui.popup.JBPopupFactory
-import com.jetbrains.rd.ide.model.ReviewsResponse
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import com.intellij.openapi.ui.popup.JBPopupListener
 import com.intellij.openapi.ui.popup.LightweightWindowEvent
 import com.intellij.openapi.util.text.StringUtil
+import com.intellij.openapi.vfs.LocalFileSystem
+import com.intellij.openapi.vfs.VirtualFile
 import com.intellij.testFramework.LightVirtualFile
 import com.intellij.ui.JBColor
 import com.intellij.ui.awt.RelativePoint
 import com.intellij.ui.components.JBScrollPane
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.ReviewComment
+import com.jetbrains.rd.ide.model.ReviewsResponse
 import com.jetbrains.rd.ide.model.SubmissionVersion
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings.ReviewPosition
 import java.awt.Color
 import java.awt.Cursor
 import java.awt.Dimension
@@ -133,18 +123,19 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
 
     fun show(version: SubmissionVersion, review: ReviewComment? = null) {
         val editorManager = FileEditorManager.getInstance(project)
+        val editorManagerEx = FileEditorManagerEx.getInstanceEx(project)
         val current = file
 
         if (current == null || shownVersionId != version.id || !isOpen) {
             val oldWindow = current?.let { old ->
-                FileEditorManagerEx.getInstanceEx(project).windows.firstOrNull { it.isFileOpen(old) }
+                editorManagerEx.windows.firstOrNull { it.isFileOpen(old) }
             }
             prepare(version)
 
             val newFile = file
             if (oldWindow != null && newFile != null) {
                 oldWindow.setAsCurrentWindow(true)
-                editorManager.openFile(newFile, true)
+                editorManagerEx.openFile(newFile, oldWindow, FileEditorOpenOptions(requestFocus = true))
             }
             current?.let { editorManager.closeFile(it) }
         }
@@ -157,7 +148,17 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         }
         scrollSync.pair(solution?.let { FileDocumentManager.getInstance().getDocument(it) }, document)
 
-        val editor = editorManager.openTextEditor(OpenFileDescriptor(project, openFile), true) ?: return
+        // Вместо устаревшего openTextEditor:
+        val composite = editorManagerEx.openFile(
+            openFile,
+            editorManagerEx.currentWindow,
+            FileEditorOpenOptions(requestFocus = true)
+        )
+        val editor = composite.allEditors
+            .filterIsInstance<TextEditor>()
+            .firstOrNull()
+            ?.editor
+            ?: return
 
         if (review == null) return
         val mark = marks.firstOrNull { it.review.id == review.id } ?: return

@@ -9,29 +9,44 @@ import com.intellij.openapi.project.Project
 import com.jetbrains.rd.ide.model.*
 import com.jetbrains.rd.util.lifetime.LifetimeDefinition
 import com.jetbrains.rider.projectView.solution
+import com.intellij.openapi.diagnostic.Logger
 
 @Service(Service.Level.PROJECT)
 class UlearnPracticeService(private val project: Project) : Disposable {
 
+    private val log = Logger.getInstance(UlearnPracticeService::class.java)
     private val lifetimeDef = LifetimeDefinition()
 
     fun loadPractice(refresh: Boolean, onResult: (PracticeResponse) -> Unit) {
+        log.info("getPractice: start, refresh=$refresh")
         val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
         val started = System.nanoTime()
 
         model.getPractice.start(lifetime, PracticeRequest(refresh)).result.advise(lifetime) { rdResult ->
-            var rdFailed = false
+            val elapsedMs = (System.nanoTime() - started) / 1_000_000
+            log.info("getPractice: result received after $elapsedMs ms")
+
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                rdFailed = true
+                log.warn("getPractice: RD fault", e)
                 PracticeResponse(false, e.message ?: "Неизвестная ошибка", null)
             }
-            UlearnEvents.rpcCall("get_practice", started, response.isSuccess, rdFailed)
 
             ApplicationManager.getApplication().invokeLater {
-                onResult(response)
+                try {
+                    onResult(response)
+                    log.info("getPractice: onResult done, isSuccess=${response.isSuccess}")
+                } catch (e: Throwable) {
+                    log.error("getPractice: onResult failed", e)
+                }
+            }
+
+            try {
+                UlearnEvents.rpcCall("get_practice", started, response.isSuccess, false)
+            } catch (e: Throwable) {
+                log.warn("getPractice: rpcCall failed", e)
             }
         }
     }

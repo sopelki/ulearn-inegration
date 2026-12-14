@@ -16,7 +16,7 @@ import kotlin.jvm.JvmStatic
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:8]
+ * #### Generated from [UlearnIntegrationModel.main.kt:7]
  */
 class UlearnModel private constructor(
     private val _login: RdCall<LoginRequest, LoginResponse>,
@@ -161,6 +161,13 @@ data class AuthorInfo (
     val visibleName: String,
     val avatarUrl: String?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(firstName)
+        buffer.writeString(lastName)
+        buffer.writeString(visibleName)
+        buffer.writeNullable(avatarUrl) { buffer.writeString(it) }
+    }
     //companion
     
     companion object : IMarshaller<AuthorInfo> {
@@ -177,10 +184,7 @@ data class AuthorInfo (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: AuthorInfo)  {
-            buffer.writeString(value.firstName)
-            buffer.writeString(value.lastName)
-            buffer.writeString(value.visibleName)
-            buffer.writeNullable(value.avatarUrl) { buffer.writeString(it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -236,6 +240,11 @@ data class CommentReplyRequest (
     val parentCommentId: Int,
     val text: String
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeInt(parentCommentId)
+        buffer.writeString(text)
+    }
     //companion
     
     companion object : IMarshaller<CommentReplyRequest> {
@@ -250,8 +259,7 @@ data class CommentReplyRequest (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: CommentReplyRequest)  {
-            buffer.writeInt(value.parentCommentId)
-            buffer.writeString(value.text)
+            value.write(ctx, buffer)
         }
         
         
@@ -301,6 +309,11 @@ data class CommentReplyResponse (
     val isSuccess: Boolean,
     val message: String
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+    }
     //companion
     
     companion object : IMarshaller<CommentReplyResponse> {
@@ -315,8 +328,7 @@ data class CommentReplyResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: CommentReplyResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
+            value.write(ctx, buffer)
         }
         
         
@@ -366,6 +378,11 @@ data class LoginRequest (
     val login: String,
     val password: String
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(login)
+        buffer.writeString(password)
+    }
     //companion
     
     companion object : IMarshaller<LoginRequest> {
@@ -380,8 +397,7 @@ data class LoginRequest (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: LoginRequest)  {
-            buffer.writeString(value.login)
-            buffer.writeString(value.password)
+            value.write(ctx, buffer)
         }
         
         
@@ -431,6 +447,11 @@ data class LoginResponse (
     val isSuccess: Boolean,
     val message: String
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+    }
     //companion
     
     companion object : IMarshaller<LoginResponse> {
@@ -445,8 +466,7 @@ data class LoginResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: LoginResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
+            value.write(ctx, buffer)
         }
         
         
@@ -502,6 +522,17 @@ data class PracticeInfo (
     val maxScore: Int,
     val score: Int
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(id)
+        buffer.writeString(title)
+        buffer.writeString(courseId)
+        buffer.writeString(html)
+        buffer.writeArray(hints) { buffer.writeString(it) }
+        buffer.writeNullable(solutionFileName) { buffer.writeString(it) }
+        buffer.writeInt(maxScore)
+        buffer.writeInt(score)
+    }
     //companion
     
     companion object : IMarshaller<PracticeInfo> {
@@ -522,14 +553,7 @@ data class PracticeInfo (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeInfo)  {
-            buffer.writeString(value.id)
-            buffer.writeString(value.title)
-            buffer.writeString(value.courseId)
-            buffer.writeString(value.html)
-            buffer.writeArray(value.hints) { buffer.writeString(it) }
-            buffer.writeNullable(value.solutionFileName) { buffer.writeString(it) }
-            buffer.writeInt(value.maxScore)
-            buffer.writeInt(value.score)
+            value.write(ctx, buffer)
         }
         
         
@@ -596,6 +620,10 @@ data class PracticeInfo (
 data class PracticeRequest (
     val refresh: Boolean
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(refresh)
+    }
     //companion
     
     companion object : IMarshaller<PracticeRequest> {
@@ -609,7 +637,7 @@ data class PracticeRequest (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeRequest)  {
-            buffer.writeBool(value.refresh)
+            value.write(ctx, buffer)
         }
         
         
@@ -657,6 +685,12 @@ data class PracticeResponse (
     val message: String,
     val practice: PracticeInfo?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+        buffer.writeNullable(practice) { PracticeInfo.write(ctx, buffer, it) }
+    }
     //companion
     
     companion object : IMarshaller<PracticeResponse> {
@@ -672,9 +706,7 @@ data class PracticeResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
-            buffer.writeNullable(value.practice) { PracticeInfo.write(ctx, buffer, it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -729,6 +761,13 @@ data class ResponseComment (
     val publishTime: String,
     val author: AuthorInfo
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(text)
+        buffer.writeString(renderedText)
+        buffer.writeString(publishTime)
+        AuthorInfo.write(ctx, buffer, author)
+    }
     //companion
     
     companion object : IMarshaller<ResponseComment> {
@@ -745,10 +784,7 @@ data class ResponseComment (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ResponseComment)  {
-            buffer.writeString(value.text)
-            buffer.writeString(value.renderedText)
-            buffer.writeString(value.publishTime)
-            AuthorInfo.write(ctx, buffer, value.author)
+            value.write(ctx, buffer)
         }
         
         
@@ -812,6 +848,19 @@ data class ReviewComment (
     val addingTime: String,
     val comments: Array<ResponseComment>
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeInt(id)
+        buffer.writeNullable(author) { AuthorInfo.write(ctx, buffer, it) }
+        buffer.writeInt(startLine)
+        buffer.writeInt(startPosition)
+        buffer.writeInt(finishLine)
+        buffer.writeInt(finishPosition)
+        buffer.writeString(codeFragment)
+        buffer.writeString(renderedComment)
+        buffer.writeString(addingTime)
+        buffer.writeArray(comments) { ResponseComment.write(ctx, buffer, it) }
+    }
     //companion
     
     companion object : IMarshaller<ReviewComment> {
@@ -834,16 +883,7 @@ data class ReviewComment (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewComment)  {
-            buffer.writeInt(value.id)
-            buffer.writeNullable(value.author) { AuthorInfo.write(ctx, buffer, it) }
-            buffer.writeInt(value.startLine)
-            buffer.writeInt(value.startPosition)
-            buffer.writeInt(value.finishLine)
-            buffer.writeInt(value.finishPosition)
-            buffer.writeString(value.codeFragment)
-            buffer.writeString(value.renderedComment)
-            buffer.writeString(value.addingTime)
-            buffer.writeArray(value.comments) { ResponseComment.write(ctx, buffer, it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -917,6 +957,11 @@ data class ReviewReplyRequest (
     val reviewId: Int,
     val text: String
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeInt(reviewId)
+        buffer.writeString(text)
+    }
     //companion
     
     companion object : IMarshaller<ReviewReplyRequest> {
@@ -931,8 +976,7 @@ data class ReviewReplyRequest (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewReplyRequest)  {
-            buffer.writeInt(value.reviewId)
-            buffer.writeString(value.text)
+            value.write(ctx, buffer)
         }
         
         
@@ -982,6 +1026,11 @@ data class ReviewReplyResponse (
     val isSuccess: Boolean,
     val message: String
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+    }
     //companion
     
     companion object : IMarshaller<ReviewReplyResponse> {
@@ -996,8 +1045,7 @@ data class ReviewReplyResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewReplyResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
+            value.write(ctx, buffer)
         }
         
         
@@ -1049,6 +1097,13 @@ data class ReviewsResponse (
     val submissions: Array<SubmissionVersion>,
     val solutionFilePath: String?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+        buffer.writeArray(submissions) { SubmissionVersion.write(ctx, buffer, it) }
+        buffer.writeNullable(solutionFilePath) { buffer.writeString(it) }
+    }
     //companion
     
     companion object : IMarshaller<ReviewsResponse> {
@@ -1065,10 +1120,7 @@ data class ReviewsResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewsResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
-            buffer.writeArray(value.submissions) { SubmissionVersion.write(ctx, buffer, it) }
-            buffer.writeNullable(value.solutionFilePath) { buffer.writeString(it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -1130,6 +1182,17 @@ data class SlideCommentInfo (
     val isPinned: Boolean,
     val replies: Array<SlideCommentReplyInfo>
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeInt(id)
+        buffer.writeString(authorName)
+        buffer.writeNullable(authorAvatarUrl) { buffer.writeString(it) }
+        buffer.writeString(html)
+        buffer.writeString(publishTime)
+        buffer.writeInt(likesCount)
+        buffer.writeBool(isPinned)
+        buffer.writeArray(replies) { SlideCommentReplyInfo.write(ctx, buffer, it) }
+    }
     //companion
     
     companion object : IMarshaller<SlideCommentInfo> {
@@ -1150,14 +1213,7 @@ data class SlideCommentInfo (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentInfo)  {
-            buffer.writeInt(value.id)
-            buffer.writeString(value.authorName)
-            buffer.writeNullable(value.authorAvatarUrl) { buffer.writeString(it) }
-            buffer.writeString(value.html)
-            buffer.writeString(value.publishTime)
-            buffer.writeInt(value.likesCount)
-            buffer.writeBool(value.isPinned)
-            buffer.writeArray(value.replies) { SlideCommentReplyInfo.write(ctx, buffer, it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -1229,6 +1285,15 @@ data class SlideCommentReplyInfo (
     val publishTime: String,
     val likesCount: Int
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeInt(id)
+        buffer.writeString(authorName)
+        buffer.writeNullable(authorAvatarUrl) { buffer.writeString(it) }
+        buffer.writeString(html)
+        buffer.writeString(publishTime)
+        buffer.writeInt(likesCount)
+    }
     //companion
     
     companion object : IMarshaller<SlideCommentReplyInfo> {
@@ -1247,12 +1312,7 @@ data class SlideCommentReplyInfo (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentReplyInfo)  {
-            buffer.writeInt(value.id)
-            buffer.writeString(value.authorName)
-            buffer.writeNullable(value.authorAvatarUrl) { buffer.writeString(it) }
-            buffer.writeString(value.html)
-            buffer.writeString(value.publishTime)
-            buffer.writeInt(value.likesCount)
+            value.write(ctx, buffer)
         }
         
         
@@ -1314,6 +1374,11 @@ data class SlideCommentsRequest (
     val offset: Int,
     val count: Int
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeInt(offset)
+        buffer.writeInt(count)
+    }
     //companion
     
     companion object : IMarshaller<SlideCommentsRequest> {
@@ -1328,8 +1393,7 @@ data class SlideCommentsRequest (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentsRequest)  {
-            buffer.writeInt(value.offset)
-            buffer.writeInt(value.count)
+            value.write(ctx, buffer)
         }
         
         
@@ -1381,6 +1445,13 @@ data class SlideCommentsResponse (
     val comments: Array<SlideCommentInfo>,
     val totalCount: Int
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+        buffer.writeArray(comments) { SlideCommentInfo.write(ctx, buffer, it) }
+        buffer.writeInt(totalCount)
+    }
     //companion
     
     companion object : IMarshaller<SlideCommentsResponse> {
@@ -1397,10 +1468,7 @@ data class SlideCommentsResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentsResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
-            buffer.writeArray(value.comments) { SlideCommentInfo.write(ctx, buffer, it) }
-            buffer.writeInt(value.totalCount)
+            value.write(ctx, buffer)
         }
         
         
@@ -1460,6 +1528,15 @@ data class SubmissionInfo (
     val output: String?,
     val checkingResult: String?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(message)
+        buffer.writeInt(score)
+        buffer.writeBool(waitingForManualChecking)
+        buffer.writeNullable(isRightAnswer) { buffer.writeBool(it) }
+        buffer.writeNullable(output) { buffer.writeString(it) }
+        buffer.writeNullable(checkingResult) { buffer.writeString(it) }
+    }
     //companion
     
     companion object : IMarshaller<SubmissionInfo> {
@@ -1478,12 +1555,7 @@ data class SubmissionInfo (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmissionInfo)  {
-            buffer.writeString(value.message)
-            buffer.writeInt(value.score)
-            buffer.writeBool(value.waitingForManualChecking)
-            buffer.writeNullable(value.isRightAnswer) { buffer.writeBool(it) }
-            buffer.writeNullable(value.output) { buffer.writeString(it) }
-            buffer.writeNullable(value.checkingResult) { buffer.writeString(it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -1547,6 +1619,13 @@ data class SubmissionVersion (
     val code: String,
     val reviews: Array<ReviewComment>
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeLong(id)
+        buffer.writeString(title)
+        buffer.writeString(code)
+        buffer.writeArray(reviews) { ReviewComment.write(ctx, buffer, it) }
+    }
     //companion
     
     companion object : IMarshaller<SubmissionVersion> {
@@ -1563,10 +1642,7 @@ data class SubmissionVersion (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmissionVersion)  {
-            buffer.writeLong(value.id)
-            buffer.writeString(value.title)
-            buffer.writeString(value.code)
-            buffer.writeArray(value.reviews) { ReviewComment.write(ctx, buffer, it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -1623,6 +1699,12 @@ data class SubmitRequest (
     val slideId: String,
     val solutionFilePath: String?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(courseId)
+        buffer.writeString(slideId)
+        buffer.writeNullable(solutionFilePath) { buffer.writeString(it) }
+    }
     //companion
     
     companion object : IMarshaller<SubmitRequest> {
@@ -1638,9 +1720,7 @@ data class SubmitRequest (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmitRequest)  {
-            buffer.writeString(value.courseId)
-            buffer.writeString(value.slideId)
-            buffer.writeNullable(value.solutionFilePath) { buffer.writeString(it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -1694,6 +1774,12 @@ data class SubmitResponse (
     val message: String,
     val submission: SubmissionInfo?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeBool(isSuccess)
+        buffer.writeString(message)
+        buffer.writeNullable(submission) { SubmissionInfo.write(ctx, buffer, it) }
+    }
     //companion
     
     companion object : IMarshaller<SubmitResponse> {
@@ -1709,9 +1795,7 @@ data class SubmitResponse (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmitResponse)  {
-            buffer.writeBool(value.isSuccess)
-            buffer.writeString(value.message)
-            buffer.writeNullable(value.submission) { SubmissionInfo.write(ctx, buffer, it) }
+            value.write(ctx, buffer)
         }
         
         
@@ -1765,6 +1849,12 @@ data class UserInfo (
     val visibleName: String,
     val avatarUrl: String?
 ) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(id)
+        buffer.writeString(visibleName)
+        buffer.writeNullable(avatarUrl) { buffer.writeString(it) }
+    }
     //companion
     
     companion object : IMarshaller<UserInfo> {
@@ -1780,9 +1870,7 @@ data class UserInfo (
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: UserInfo)  {
-            buffer.writeString(value.id)
-            buffer.writeString(value.visibleName)
-            buffer.writeNullable(value.avatarUrl) { buffer.writeString(it) }
+            value.write(ctx, buffer)
         }
         
         

@@ -6,7 +6,7 @@ import org.jetbrains.annotations.PropertyKey
 
 private const val BUNDLE = "messages.UlearnBundle"
 
-object UlearnBundle : DynamicBundle(BUNDLE) {
+object UlearnBundle : DynamicBundle(UlearnBundle::class.java, BUNDLE) {
     @JvmStatic
     @Nls
     fun message(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any): String =

@@ -2,18 +2,28 @@ import com.jetbrains.plugin.structure.base.utils.isFile
 import groovy.ant.FileNameFinder
 import org.apache.tools.ant.taskdefs.condition.Os
 import org.jetbrains.intellij.platform.gradle.Constants
+import org.jetbrains.intellij.platform.gradle.tasks.PrepareSandboxTask
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import java.io.ByteArrayOutputStream
+import java.util.*
+
 
 plugins {
     id("java")
     alias(libs.plugins.kotlinJvm)
-    id("org.jetbrains.intellij.platform") version "2.10.4"     // See https://github.com/JetBrains/intellij-platform-gradle-plugin/releases
+    id("org.jetbrains.intellij.platform") version "2.20.1"     // See https://github.com/JetBrains/intellij-platform-gradle-plugin/releases
     id("me.filippov.gradle.jvm.wrapper") version "0.14.0"
 }
 
 val isWindows = Os.isFamily(Os.FAMILY_WINDOWS)
 extra["isWindows"] = isWindows
+
+interface InjectedExecOps {
+    @get:Inject
+    val execOps: ExecOperations
+}
+
+val injected = objects.newInstance<InjectedExecOps>()
 
 val DotnetSolution: String by project
 val BuildConfiguration: String by project
@@ -36,7 +46,7 @@ repositories {
 }
 
 tasks.wrapper {
-    gradleVersion = "8.8"
+    gradleVersion = "9.1.0"
     distributionType = Wrapper.DistributionType.ALL
     distributionUrl =
         "https://cache-redirector.jetbrains.com/services.gradle.org/distributions/gradle-${gradleVersion}-all.zip"
@@ -58,25 +68,26 @@ sourceSets {
 
 allprojects {
     tasks.withType<JavaCompile>().configureEach {
-        sourceCompatibility = "17"
-        targetCompatibility = "17"
+        sourceCompatibility = "25"
+        targetCompatibility = "25"
     }
 
     tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
         compilerOptions {
-            jvmTarget.set(JvmTarget.JVM_17)
+            jvmTarget.set(JvmTarget.JVM_25)
         }
     }
 }
 
 val setBuildTool by tasks.registering {
+    description = ""
     doLast {
         extra["executable"] = "dotnet"
         var args = mutableListOf("msbuild")
 
         if (isWindows) {
             val stdout = ByteArrayOutputStream()
-            exec {
+            injected.execOps.exec {
                 executable("${rootDir}\\tools\\vswhere.exe")
                 args("-latest", "-property", "installationPath", "-products", "*")
                 standardOutput = stdout
@@ -86,12 +97,12 @@ val setBuildTool by tasks.registering {
             val directory = stdout.toString().trim()
             if (directory.isNotEmpty()) {
                 val files = FileNameFinder().getFileNames("${directory}\\MSBuild", "**/MSBuild.exe")
-                extra["executable"] = files.get(0)
+                extra["executable"] = files[0]
                 args = mutableListOf("/v:minimal")
             }
         }
 
-        args.add("${DotnetSolution}")
+        args.add(DotnetSolution)
         args.add("/p:Configuration=${BuildConfiguration}")
         args.add("/p:HostFullIdentifier=")
         extra["args"] = args
@@ -99,12 +110,13 @@ val setBuildTool by tasks.registering {
 }
 
 val compileDotNet by tasks.registering {
+    description = ""
     dependsOn(setBuildTool)
     doLast {
         val executable: String by setBuildTool.get().extra
-        val arguments = (setBuildTool.get().extra["args"] as List<String>).toMutableList()
+        val arguments = (setBuildTool.get().extra["args"] as List<*>).toMutableList()
         arguments.add("/t:Restore;Rebuild")
-        exec {
+        injected.execOps.exec {
             executable(executable)
             args(arguments)
             workingDir(rootDir)
@@ -113,10 +125,11 @@ val compileDotNet by tasks.registering {
 }
 
 val testDotNet by tasks.registering {
+    description = ""
     doLast {
-        exec {
+        injected.execOps.exec {
             executable("dotnet")
-            args("test", "${DotnetSolution}", "--logger", "GitHubActions")
+            args("test", DotnetSolution, "--logger", "GitHubActions")
             workingDir(rootDir)
         }
     }
@@ -125,7 +138,7 @@ val testDotNet by tasks.registering {
 tasks.buildPlugin {
     doLast {
         copy {
-            from("${buildDir}/distributions/${rootProject.name}-${version}.zip")
+            from(layout.buildDirectory.file("distributions/${rootProject.name}-${version}.zip"))
             into("${rootDir}/output")
         }
 
@@ -138,12 +151,12 @@ tasks.buildPlugin {
         }.take(1).joinToString()
 
         val executable: String by setBuildTool.get().extra
-        val arguments = (setBuildTool.get().extra["args"] as List<String>).toMutableList()
+        val arguments = (setBuildTool.get().extra["args"] as List<*>).toMutableList()
         arguments.add("/t:Pack")
         arguments.add("/p:PackageOutputPath=${rootDir}/output")
         arguments.add("/p:PackageReleaseNotes=${changeNotes}")
         arguments.add("/p:PackageVersion=${version}")
-        exec {
+        injected.execOps.exec {
             executable(executable)
             args(arguments)
             workingDir(rootDir)
@@ -153,12 +166,12 @@ tasks.buildPlugin {
 
 dependencies {
     intellijPlatform {
-        rider(ProductVersion, useInstaller = false)
+        rider(ProductVersion) { useInstaller = false }
         jetbrainsRuntime()
 
-        // TODO: add plugins
-        // bundledPlugin("uml")
-        // bundledPlugin("com.jetbrains.ChooseRuntime:1.0.9")
+        bundledPlugin("com.intellij.platform.vcs")
+        bundledModule("intellij.rider")
+        bundledModule("intellij.rider.rdclient.dotnet")
     }
 }
 
@@ -170,14 +183,14 @@ tasks.runIde {
 tasks.patchPluginXml {
     // TODO: See also org.jetbrains.changelog: https://github.com/JetBrains/gradle-changelog-plugin
     val changelogText = file("${rootDir}/CHANGELOG.md").readText()
-    val changelogMatches = Regex("(?s)(-.+?)(?=##|\$)").findAll(changelogText)
+    val changelogMatches = Regex("(?s)(-.+?)(?=##|$)").findAll(changelogText)
 
     changeNotes.set(changelogMatches.map {
         it.groups[1]!!.value.replace("(?s)\r?\n".toRegex(), "<br />\n")
     }.take(1).joinToString())
 }
 
-tasks.prepareSandbox {
+tasks.withType<PrepareSandboxTask>().configureEach {
     dependsOn(compileDotNet)
 
     val outputFolder = "${rootDir}/src/dotnet/${DotnetPluginId}/bin/${DotnetPluginId}.Rider/${BuildConfiguration}"
@@ -193,37 +206,33 @@ tasks.prepareSandbox {
         "$outputFolder/Microsoft.Kiota.Serialization.Multipart.dll",
         "$outputFolder/Microsoft.Kiota.Serialization.Text.dll",
         "$outputFolder/Std.UriTemplate.dll"
-
-        // TODO: add additional assemblies
     )
 
-    dllFiles.forEach({ f ->
-        val file = file(f)
-        from(file, { into("${rootProject.name}/dotnet") })
-    })
+    dllFiles.forEach { f -> from(file(f)) { into("${rootProject.name}/dotnet") } }
 
-    doLast {
-        dllFiles.forEach({ f ->
+    doFirst {
+        dllFiles.forEach { f ->
             val file = file(f)
-            if (!file.exists()) throw RuntimeException("File ${file} does not exist")
-        })
+            require(file.exists()) { "File $file does not exist" }
+            logger.lifecycle("sandbox <- $file (${Date(file.lastModified())})")
+        }
     }
 }
 
 tasks.publishPlugin {
     dependsOn(testDotNet)
     dependsOn(tasks.buildPlugin)
-    token.set("${PublishToken}")
+    token.set(PublishToken)
 
     doLast {
-        exec {
+        injected.execOps.exec {
             executable("dotnet")
             args(
                 "nuget",
                 "push",
                 "output/${DotnetPluginId}.${version}.nupkg",
                 "--api-key",
-                "${PublishToken}",
+                PublishToken,
                 "--source",
                 "https://plugins.jetbrains.com"
             )
