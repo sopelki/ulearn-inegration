@@ -18,7 +18,8 @@ class ReviewCard(
     showCode: Boolean = false,
     onReply: ((text: String, onDone: (error: String?) -> Unit) -> Unit)? = null,
     private val onLayoutChanged: (() -> Unit)? = null,
-) : RoundedCard(gap = 8) {
+    rounded: Boolean = true,
+) : RoundedCard(gap = 8, rounded = rounded) {
 
     init {
         add(authorHeader(

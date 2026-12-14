@@ -346,6 +346,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
                 scroll.preferredSize = Dimension(width, popupHeight(card, width))
                 popupRef?.pack(false, true)
             },
+            rounded = false,
         )
         val content = WidthLimitedPanel(card, width)
 
@@ -353,6 +354,7 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
         scroll = JBScrollPane(content).apply {
             border = JBUI.Borders.empty()
             preferredSize = Dimension(width, height)
+            viewport.background = RoundedCard.background()
         }
 
         val start = editor.offsetToXY(mark.start)
@@ -376,8 +378,8 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
 
         val popup = JBPopupFactory.getInstance()
             .createComponentPopupBuilder(scroll, null)
-            .setResizable(true)
-            .setMovable(true)
+            .setResizable(false)
+            .setMovable(false)
             .setRequestFocus(true)
             .createPopup()
         popupRef = popup

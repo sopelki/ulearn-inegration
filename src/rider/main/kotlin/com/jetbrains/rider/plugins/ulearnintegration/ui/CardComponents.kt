@@ -54,7 +54,7 @@ class VerticalStackLayout(private val gap: Int) : LayoutManager {
 
 fun verticalStack(gap: Int = 0): JPanel = JPanel(VerticalStackLayout(JBUI.scale(gap))).apply { isOpaque = false }
 
-open class RoundedCard(gap: Int = 6) : JPanel(VerticalStackLayout(JBUI.scale(gap))) {
+open class RoundedCard(gap: Int = 6, private val rounded: Boolean = true) : JPanel(VerticalStackLayout(JBUI.scale(gap))) {
 
     init {
         isOpaque = false
@@ -66,8 +66,12 @@ open class RoundedCard(gap: Int = 6) : JPanel(VerticalStackLayout(JBUI.scale(gap
         try {
             g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON)
             g2.color = background()
-            val arc = JBUI.scale(ARC)
-            g2.fillRoundRect(0, 0, width, height, arc, arc)
+            if (rounded) {
+                val arc = JBUI.scale(ARC)
+                g2.fillRoundRect(0, 0, width, height, arc, arc)
+            } else {
+                g2.fillRect(0, 0, width, height)
+            }
         } finally {
             g2.dispose()
         }
