@@ -51,6 +51,7 @@ import com.intellij.ui.components.JBScrollPane
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.ReviewComment
 import com.jetbrains.rd.ide.model.SubmissionVersion
+import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import java.awt.Color
 import java.awt.Cursor
 import java.awt.Dimension
@@ -105,6 +106,8 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
                 onDone(response.message.ifEmpty { "Не удалось отправить ответ" })
                 return@replyToReview
             }
+
+            UlearnEvents.reviewReplySent()
             onDone(null)
             service.loadReviews { reviews ->
                 onReviewsLoaded?.invoke(reviews)

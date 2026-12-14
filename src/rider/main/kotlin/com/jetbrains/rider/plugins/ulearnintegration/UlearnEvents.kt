@@ -75,6 +75,18 @@ object UlearnEvents {
         }
     }
 
+    fun commentReplySent() {
+        safely {
+            it.track(event = "comment_reply_sent")
+        }
+    }
+
+    fun reviewReplySent() {
+        safely {
+            it.track(event = "review_reply_sent")
+        }
+    }
+
     private fun userKeyOf(userId: String): String {
         val bytes = MessageDigest.getInstance("SHA-256")
             .digest("ulearn-plugin-v1:$userId".toByteArray(Charsets.UTF_8))

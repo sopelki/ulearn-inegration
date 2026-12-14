@@ -133,6 +133,8 @@ class CommentsTab(private val project: Project) : UlearnTab {
                 onDone(response.message.ifEmpty { "Не удалось отправить ответ" })
                 return@replyToComment
             }
+
+            UlearnEvents.commentReplySent()
             onDone(null)
 
             val index = cardsList.components.indexOfFirst { (it as? CommentCard)?.commentId == commentId }
