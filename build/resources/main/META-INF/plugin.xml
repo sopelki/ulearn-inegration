@@ -2,7 +2,7 @@
   <change-notes><![CDATA[- Initial version]]></change-notes>
   <id>com.jetbrains.rider.plugins.ulearnintegration</id>
   <name>Ulearn Integration</name>
-  <version>1.0</version>
+  <version>1.0.0</version>
   <vendor url="https://plugins.jetbrains.com/vendor/teameleven">TeamEleven</vendor>
   <idea-version since-build="263" />
   <depends>com.intellij.modules.rider</depends>
