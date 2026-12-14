@@ -92,13 +92,14 @@ class CoursesTab(private val project: Project) : UlearnTab {
         return root
     }
 
-    // Перечитываем .ulearn с диска при каждом показе вкладки:
-    // если файл удалили или поменяли, галочка обновится.
     private fun refreshBinding() {
         val basePath = project.basePath ?: return
         catalogService.loadAsync({ UlearnProjectFile.read(Path.of(basePath)) }) { result ->
             binding = result.getOrNull()
             picker.repaintTree()
+            if (binding == null) {
+                picker.setStatus("")
+            }
             updateSelection(picker.selectedExercise)
         }
     }
