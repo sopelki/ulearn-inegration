@@ -9,6 +9,7 @@ using JetBrains.ProjectModel;
 using JetBrains.Rd.Tasks;
 using JetBrains.ReSharper.Feature.Services.Protocol;
 using JetBrains.Rider.Model;
+using JetBrains.Diagnostics;
 using ReSharperPlugin.UlearnIntegration.Application.Comments;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Application.Review;
@@ -36,8 +37,10 @@ public class UlearnProtocolBinder
         this.practiceService = practiceService;
         this.submissionService = submissionService;
         this.commentsService = commentsService;
-this.reviewService = reviewService;
+        this.reviewService = reviewService;
         
+        log.Info($"UlearnProtocolBinder: ctor start, version {typeof(UlearnProtocolBinder).Assembly.GetName().Version}");
+
         model = solution.GetProtocolSolution().GetUlearnModel();
 
         model.Login.Set((lt, request) => RunAsync(lt,
@@ -46,9 +49,13 @@ this.reviewService = reviewService;
 
         model.Logout.Set((_, _) => LogoutAsync());
 
-        model.GetPractice.Set((lt, request) => RunAsync(lt,
-            ct => GetPracticeAsync(request, ct),
-            msg => new PracticeResponse(false, msg, null)));
+        model.GetPractice.Set((lt, request) =>
+        {
+            log.Info($"getPractice: endpoint called, refresh={request.Refresh}");
+            return RunAsync(lt,
+                ct => GetPracticeAsync(request, ct),
+                msg => new PracticeResponse(false, msg, null));
+        });
 
         model.SubmitSolution.Set((lt, request) => RunAsync(lt,
             ct => SubmitAsync(request, ct),
@@ -83,6 +90,8 @@ this.reviewService = reviewService;
     private readonly SubmissionService submissionService;
     private readonly AuthService authService;
 
+    private static readonly ILog log = Log.GetLog<UlearnProtocolBinder>();
+
     private int sessionVersion;
 
     private static async Task<TResponse> RunAsync<TResponse>(
@@ -92,14 +101,18 @@ this.reviewService = reviewService;
     {
         try
         {
-            return await action(reqLifetime.ToCancellationToken());
+            var result = await action(reqLifetime.ToCancellationToken());
+            log.Info($"Ulearn request completed: {typeof(TResponse).Name}");
+            return result;
         }
         catch (OperationCanceledException)
         {
+            log.Warn("Ulearn request cancelled");
             throw;
         }
         catch (Exception ex)
         {
+            log.Error(ex, "Ulearn request failed");
             return onError(ex.Message);
         }
     }
@@ -122,13 +135,20 @@ this.reviewService = reviewService;
 
     private async Task<PracticeResponse> GetPracticeAsync(PracticeRequest request, CancellationToken ct)
     {
+        log.Info("getPractice: handler enter");
+
         var practice = request.Refresh
             ? await practiceService.RefreshPracticeAsync(ct)
             : await practiceService.GetPracticeAsync(ct);
 
-        return practice == null
+        log.Info($"getPractice: service returned, practice is {(practice == null ? "null" : "not null")}");
+
+        var response = practice == null
             ? new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null)
             : new PracticeResponse(true, "", practice.ToPracticeInfo());
+
+        log.Info("getPractice: response built");
+        return response;
     }
 
     private async Task<SubmitResponse> SubmitAsync(SubmitRequest request, CancellationToken ct)
@@ -147,7 +167,8 @@ this.reviewService = reviewService;
         return new SlideCommentsResponse(true, "", [.. page.Comments.Select(c => c.ToCommentInfo())],
             page.TotalCount);
     }
-private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
+
+    private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
     {
         var history = await reviewService.GetHistoryAsync(ct);
         return history == null
@@ -166,6 +187,7 @@ private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
         await commentsService.ReplyAsync(request.ParentCommentId, request.Text, ct);
         return new CommentReplyResponse(true, "");
     }
+
     private async Task RestoreSessionAsync()
     {
         var version = Volatile.Read(ref sessionVersion);
