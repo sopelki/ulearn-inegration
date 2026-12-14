@@ -10,8 +10,8 @@
 
     <description>
         <![CDATA[
-<p>Sample description</p>
-]]>
+<p><strong>Ulearn Integration</strong> is an unofficial extension for JetBrains Rider for working with programming practices on <a href="https://ulearn.me">ULearn.me</a> (C# courses). Browse assignments, download starter projects, submit solutions, and follow comments and code review without leaving the IDE. Requires Rider 2026.3 or later and a Ulearn account.</p>
+<p><strong>Ulearn Integration</strong> — неофициальное расширение для JetBrains Rider для работы с практиками по программированию на <a href="https://ulearn.me">ULearn.me</a> (курсы C#). Просмотр заданий, скачивание стартовых проектов, отправка решений, комментарии и ревью кода без выхода из IDE. Требуется Rider 2026.3 или новее и аккаунт Ulearn.</p>]]>
     </description>
 
     <extensions defaultExtensionNs="com.intellij">

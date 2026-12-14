@@ -5,16 +5,16 @@
         <!-- Keep in sync with ProductVersion in gradle.properties -->
         <SdkVersion>2026.3.1</SdkVersion>
 
-        <Title>UlearnIntegration</Title>
-        <Description>Description</Description>
+        <Title>Ulearn Integration</Title>
+        <Description>Неофициальное расширение для платформы ULearn.me</Description>
 
-        <Authors>Author</Authors>
+        <Authors>TeamEleven</Authors>
         <Copyright>Copyright $([System.DateTime]::Now.Year) Maintainers of UlearnIntegration</Copyright>
         <PackageTags>resharper plugin</PackageTags>
 
-        <PackageProjectUrl></PackageProjectUrl>
+        <PackageProjectUrl>https://github.com/sopelki/ulearn-inegration</PackageProjectUrl>
         <PackageLicenseUrl></PackageLicenseUrl>
-        <PackageIconUrl></PackageIconUrl>
+        <PackageIconUrl>https://raw.githubusercontent.com/sopelki/ulearn-inegration/538cd16e28657fdfacbbe5a5f7714c7fffeed101/src/rider/main/resources/icons/ulearn_real.svg</PackageIconUrl>
     </PropertyGroup>
 
 </Project>
