@@ -153,7 +153,7 @@ val Solution.ulearnModel get() = getOrCreateExtension("ulearnModel", ::UlearnMod
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:105]
+ * #### Generated from [UlearnIntegrationModel.main.kt:100]
  */
 data class AuthorInfo (
     val firstName: String,
@@ -230,7 +230,7 @@ data class AuthorInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:159]
+ * #### Generated from [UlearnIntegrationModel.main.kt:151]
  */
 data class CommentReplyRequest (
     val parentCommentId: Int,
@@ -295,7 +295,7 @@ data class CommentReplyRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:164]
+ * #### Generated from [UlearnIntegrationModel.main.kt:156]
  */
 data class CommentReplyResponse (
     val isSuccess: Boolean,
@@ -360,7 +360,7 @@ data class CommentReplyResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:11]
+ * #### Generated from [UlearnIntegrationModel.main.kt:10]
  */
 data class LoginRequest (
     val login: String,
@@ -425,7 +425,7 @@ data class LoginRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:17]
+ * #### Generated from [UlearnIntegrationModel.main.kt:15]
  */
 data class LoginResponse (
     val isSuccess: Boolean,
@@ -490,7 +490,7 @@ data class LoginResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:28]
+ * #### Generated from [UlearnIntegrationModel.main.kt:26]
  */
 data class PracticeInfo (
     val id: String,
@@ -591,7 +591,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:60]
+ * #### Generated from [UlearnIntegrationModel.main.kt:58]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -650,7 +650,7 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:64]
+ * #### Generated from [UlearnIntegrationModel.main.kt:62]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
@@ -721,7 +721,7 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:112]
+ * #### Generated from [UlearnIntegrationModel.main.kt:107]
  */
 data class ResponseComment (
     val text: String,
@@ -798,7 +798,7 @@ data class ResponseComment (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:119]
+ * #### Generated from [UlearnIntegrationModel.main.kt:114]
  */
 data class ReviewComment (
     val id: Int,
@@ -911,7 +911,7 @@ data class ReviewComment (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:148]
+ * #### Generated from [UlearnIntegrationModel.main.kt:141]
  */
 data class ReviewReplyRequest (
     val reviewId: Int,
@@ -976,7 +976,7 @@ data class ReviewReplyRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:153]
+ * #### Generated from [UlearnIntegrationModel.main.kt:146]
  */
 data class ReviewReplyResponse (
     val isSuccess: Boolean,
@@ -1041,7 +1041,7 @@ data class ReviewReplyResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:140]
+ * #### Generated from [UlearnIntegrationModel.main.kt:134]
  */
 data class ReviewsResponse (
     val isSuccess: Boolean,
@@ -1118,7 +1118,7 @@ data class ReviewsResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:81]
+ * #### Generated from [UlearnIntegrationModel.main.kt:77]
  */
 data class SlideCommentInfo (
     val id: Int,
@@ -1219,7 +1219,7 @@ data class SlideCommentInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:72]
+ * #### Generated from [UlearnIntegrationModel.main.kt:68]
  */
 data class SlideCommentReplyInfo (
     val id: Int,
@@ -1308,7 +1308,7 @@ data class SlideCommentReplyInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:92]
+ * #### Generated from [UlearnIntegrationModel.main.kt:88]
  */
 data class SlideCommentsRequest (
     val offset: Int,
@@ -1373,7 +1373,7 @@ data class SlideCommentsRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:97]
+ * #### Generated from [UlearnIntegrationModel.main.kt:93]
  */
 data class SlideCommentsResponse (
     val isSuccess: Boolean,
@@ -1450,7 +1450,7 @@ data class SlideCommentsResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:39]
+ * #### Generated from [UlearnIntegrationModel.main.kt:37]
  */
 data class SubmissionInfo (
     val message: String,
@@ -1539,7 +1539,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:133]
+ * #### Generated from [UlearnIntegrationModel.main.kt:127]
  */
 data class SubmissionVersion (
     val id: Long,
@@ -1616,7 +1616,7 @@ data class SubmissionVersion (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:54]
+ * #### Generated from [UlearnIntegrationModel.main.kt:52]
  */
 data class SubmitRequest (
     val courseId: String,
@@ -1687,7 +1687,7 @@ data class SubmitRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:48]
+ * #### Generated from [UlearnIntegrationModel.main.kt:46]
  */
 data class SubmitResponse (
     val isSuccess: Boolean,
@@ -1758,7 +1758,7 @@ data class SubmitResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:22]
+ * #### Generated from [UlearnIntegrationModel.main.kt:20]
  */
 data class UserInfo (
     val id: String,

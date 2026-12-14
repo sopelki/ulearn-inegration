@@ -193,8 +193,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         chooseButton.isEnabled = !busy && practice != null
     }
 
-//    }
-
     private fun showPractice(info: PracticeInfo) {
         if (practice?.id != info.id || practice?.courseId != info.courseId) clearResult()
         practice = info
@@ -265,9 +263,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
                     true -> showVerdict(Verdict.RIGHT, "Решение верное", "")
 
                     false -> {
-                        val title = submission.checkingResult
-                            ?.takeIf { it.isNotBlank() }
-                            ?: "Решение неверное"
+                        val rawResult = submission.checkingResult?.trim()?.takeIf { it.isNotEmpty() }
+                        val title = translateCheckingResult(rawResult) ?: "Решение неверное"
                         showVerdict(
                             Verdict.WRONG,
                             title,
@@ -278,6 +275,15 @@ class SubmitTab(private val project: Project) : UlearnTab {
                     null -> showVerdict(Verdict.NEUTRAL, "Результат тестов неизвестен", submission.message)
                 }
             }
+        }
+    }
+
+    private fun translateCheckingResult(result: String?): String? {
+        if (result.isNullOrBlank()) return null
+        return when (result) {
+            "WrongAnswer" -> "Тесты не пройдены"
+            "CompilationError" -> "Ошибка компиляции"
+            else -> result
         }
     }
 

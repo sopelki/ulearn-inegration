@@ -178,7 +178,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:105</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:100</p>
   /// </summary>
   public sealed class AuthorInfo : IPrintable, IEquatable<AuthorInfo>
   {
@@ -291,7 +291,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:159</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:151</p>
   /// </summary>
   public sealed class CommentReplyRequest : IPrintable, IEquatable<CommentReplyRequest>
   {
@@ -384,7 +384,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:164</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:156</p>
   /// </summary>
   public sealed class CommentReplyResponse : IPrintable, IEquatable<CommentReplyResponse>
   {
@@ -477,7 +477,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:11</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:10</p>
   /// </summary>
   public sealed class LoginRequest : IPrintable, IEquatable<LoginRequest>
   {
@@ -571,7 +571,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:17</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:15</p>
   /// </summary>
   public sealed class LoginResponse : IPrintable, IEquatable<LoginResponse>
   {
@@ -664,7 +664,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:28</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:26</p>
   /// </summary>
   public sealed class PracticeInfo : IPrintable, IEquatable<PracticeInfo>
   {
@@ -813,7 +813,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:60</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:58</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -896,7 +896,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:64</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:62</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -999,7 +999,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:112</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:107</p>
   /// </summary>
   public sealed class ResponseComment : IPrintable, IEquatable<ResponseComment>
   {
@@ -1111,7 +1111,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:119</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:114</p>
   /// </summary>
   public sealed class ReviewComment : IPrintable, IEquatable<ReviewComment>
   {
@@ -1275,7 +1275,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:148</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:141</p>
   /// </summary>
   public sealed class ReviewReplyRequest : IPrintable, IEquatable<ReviewReplyRequest>
   {
@@ -1368,7 +1368,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:153</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:146</p>
   /// </summary>
   public sealed class ReviewReplyResponse : IPrintable, IEquatable<ReviewReplyResponse>
   {
@@ -1461,7 +1461,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:140</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:134</p>
   /// </summary>
   public sealed class ReviewsResponse : IPrintable, IEquatable<ReviewsResponse>
   {
@@ -1575,7 +1575,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:81</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:77</p>
   /// </summary>
   public sealed class SlideCommentInfo : IPrintable, IEquatable<SlideCommentInfo>
   {
@@ -1723,7 +1723,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:72</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:68</p>
   /// </summary>
   public sealed class SlideCommentReplyInfo : IPrintable, IEquatable<SlideCommentReplyInfo>
   {
@@ -1852,7 +1852,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:92</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:88</p>
   /// </summary>
   public sealed class SlideCommentsRequest : IPrintable, IEquatable<SlideCommentsRequest>
   {
@@ -1943,7 +1943,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:97</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:93</p>
   /// </summary>
   public sealed class SlideCommentsResponse : IPrintable, IEquatable<SlideCommentsResponse>
   {
@@ -2055,7 +2055,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:39</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:37</p>
   /// </summary>
   public sealed class SubmissionInfo : IPrintable, IEquatable<SubmissionInfo>
   {
@@ -2184,7 +2184,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:133</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:127</p>
   /// </summary>
   public sealed class SubmissionVersion : IPrintable, IEquatable<SubmissionVersion>
   {
@@ -2297,7 +2297,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:54</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:52</p>
   /// </summary>
   public sealed class SubmitRequest : IPrintable, IEquatable<SubmitRequest>
   {
@@ -2401,7 +2401,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:48</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:46</p>
   /// </summary>
   public sealed class SubmitResponse : IPrintable, IEquatable<SubmitResponse>
   {
@@ -2504,7 +2504,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:22</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:20</p>
   /// </summary>
   public sealed class UserInfo : IPrintable, IEquatable<UserInfo>
   {
