@@ -30,8 +30,6 @@ class ReviewTab(private val project: Project) : UlearnTab {
 
     private var fillingCombo = false
 
-    private val statusLabel = JBLabel().apply { border = JBUI.Borders.empty(6, 4, 6, 4) }
-
     private val versionCombo = ComboBox<String>().apply {
         addActionListener { if (!fillingCombo) onVersionSelected() }
     }
@@ -57,15 +55,14 @@ class ReviewTab(private val project: Project) : UlearnTab {
         border = JBUI.Borders.empty()
     }
 
-    private val component: JComponent = JPanel(BorderLayout()).apply {
+    private val component = TabContent(JPanel(BorderLayout()).apply {
         val top = verticalStack(gap = 6).apply {
             border = JBUI.Borders.empty(8, SIDE_PADDING, 8, SIDE_PADDING)
-            add(statusLabel)
             add(versionPanel)
         }
         add(top, BorderLayout.NORTH)
         add(scrollPane, BorderLayout.CENTER)
-    }
+    })
 
     private var requestId = 0
 
@@ -90,7 +87,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
 
     private fun reload() {
         val id = ++requestId
-        showStatus("Загрузка…")
+        if (component.isShowingMessage) component.showMessage("Загрузка…")
 
         UlearnPracticeService.getInstance(project).loadReviews { response ->
             if (id != requestId) return@loadReviews
@@ -103,29 +100,24 @@ class ReviewTab(private val project: Project) : UlearnTab {
         when {
             !response.isSuccess -> {
                 setVersions(emptyList())
-                showStatus("Не удалось загрузить ревью: ${response.message}")
+                component.showMessage("Не удалось загрузить ревью: ${response.message}")
             }
 
             response.message.isNotEmpty() -> {
                 setVersions(emptyList())
-                showStatus(response.message)
+                component.showMessage(response.message)
             }
 
             response.submissions.isEmpty() -> {
                 setVersions(emptyList())
-                showStatus("Вы ещё не отправляли решение этой практики")
+                component.showMessage("Вы ещё не отправляли решение этой практики")
             }
 
             else -> {
                 setVersions(response.submissions.toList())
-                showStatus("")
+                component.showContent()
             }
         }
-    }
-
-    private fun showStatus(text: String) {
-        statusLabel.text = text
-        statusLabel.isVisible = text.isNotEmpty()
     }
 
     private fun setVersions(newVersions: List<SubmissionVersion>) {
