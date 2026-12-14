@@ -50,10 +50,10 @@ class CoursesTab(private val project: Project) : UlearnTab {
     override fun createComponent(): JComponent {
         HelpTooltip().setDescription(
             """
-        <span style="font-family: 'Inter'; font-size: 13px;">
+        <span style="font-family: 'Inter'; font-size: 10px;">
             Выберите практику, которой соответствует открытый сейчас проект.
             <br>Выбор запишется в файл <b>${UlearnProjectFile.FILE_NAME}</b> в его корне.
-            <br><p style="font-size: 'Inter'; 11px;">Чтобы скачать проект задания, используйте <i>Get from Version Control</i></p>
+            <br><p style="font-size: 'Inter'; 9px;">Чтобы скачать проект задания, используйте <i>Get from Version Control</i></p>
         </span>
         """.trimIndent()
         ).installOn(hintLabel)

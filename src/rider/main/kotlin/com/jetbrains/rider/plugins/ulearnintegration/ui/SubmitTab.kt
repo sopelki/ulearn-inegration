@@ -36,7 +36,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
     override fun createComponent(): JComponent {
         HelpTooltip().setDescription(
             """
-        <span style="font-family: 'Inter'; font-size: 13px;">
+        <span style="font-family: 'Inter'; font-size: 10px;">
             Эти баллы останутся в ведомости курса.
         </span>
         """.trimIndent()
