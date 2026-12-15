@@ -74,7 +74,7 @@
 
 <img src="screenshots/review.png" alt="Вкладка Ревью" width="700">
 
-В настройках можно изменить внешний вид вкладки.
+В настройках можно изменить внешний вид этой вкладки.
 
 <img src="screenshots/review-settings.png" alt="Настройки ревью" width="700">
 
