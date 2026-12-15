@@ -8,10 +8,6 @@
   <a href="https://plugins.jetbrains.com/plugin/37355-ulearn-integration">
     <img alt="Версия в JetBrains Marketplace" src="https://img.shields.io/jetbrains/plugin/v/37355.svg?label=Rider&style=for-the-badge&logo=rider&logoColor=white&labelColor=2B2B2B&color=3F8F5A">
   </a>
-  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
-  <a href="https://github.com/sopelki/ulearn-inegration">
-    <img alt="GitHub repository" src="https://img.shields.io/badge/GitHub-Repository-1C1917?style=for-the-badge&logo=github&logoColor=white&labelColor=2B2B2B">
-  </a>
 </div>
 
 > [!WARNING]
