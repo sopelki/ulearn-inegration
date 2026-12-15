@@ -26,7 +26,7 @@
 Также плагин можно установить со [страницы в JetBrains Marketplace](https://plugins.jetbrains.com/plugin/37355-ulearn-integration).
 
 ### Ручная установка:
-- Скачайте последнюю версию архива плагина (`.zip`) со страницы [Releases](https://github.com/sopelki/ulearn-inegration/releases) *(распаковывать архив не нужно)*.
+- Скачайте последнюю версию архива плагина (`.zip`) со страницы [Releases](https://github.com/sopelki/ulearn-integration/releases) *(распаковывать архив не нужно)*.
 - Откройте настройки в **JetBrains Rider** (`Ctrl + Alt + S` или `Cmd + ,`) и перейдите в раздел **Plugins**.
 - Нажмите на иконку шестерёнки (⚙️) в верхней части окна и выберите **Install Plugin from Disk**.
 - Укажите скачанный `.zip`-файл и нажмите **OK**.
