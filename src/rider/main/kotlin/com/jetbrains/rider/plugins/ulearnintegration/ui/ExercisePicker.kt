@@ -101,14 +101,17 @@ class ExercisePicker {
         requestId++
         showUnits(emptyList())
         statusLabel.text = "Загрузка курсов…"
+        tree.emptyText.text = "Загрузка курсов…"
 
         catalogService.loadAsync({ catalogService.visibleCourses() }) { result ->
             result.onSuccess { courses ->
                 val initial = courses.firstOrNull { it.id == preferredCourseId } ?: courses.firstOrNull()
                 courseBox.model = CollectionComboBoxModel<Course?>(courses, initial)
+                tree.emptyText.text = if (courses.isEmpty()) "Нет включённых курсов" else "Выберите курс"
                 statusLabel.text = if (courses.isEmpty()) "Нет включённых курсов" else "Выберите курс"
                 initial?.let { loadUnits(it) }
             }.onFailure {
+                showRetry("Проблема с сетью — подождите и попробуйте снова") { loadCourses() }
                 statusLabel.text = "Не удалось загрузить курсы: ${it.message}"
             }
         }
@@ -117,6 +120,7 @@ class ExercisePicker {
     private fun loadUnits(course: Course) {
         val myRequest = ++requestId
         showUnits(emptyList())
+        tree.emptyText.text = "Загрузка практик…"
         statusLabel.text = "Загрузка «${course.title}»…"
         tree.setPaintBusy(true)
 
@@ -126,13 +130,24 @@ class ExercisePicker {
             result.onSuccess { units ->
                 showUnits(units)
                 val count = units.sumOf { it.exercises.size }
-                statusLabel.text = if (count == 0) "«${course.title}»: нет практик с проектом"
+                if (count == 0) tree.emptyText.text = "Нет практик"
+                statusLabel.text = if (count == 0) "«${course.title}»: нет практик"
                 else "«${course.title}»: практик $count, тем ${units.size}"
                 selectBound()
             }.onFailure {
+                showRetry("Проблема с сетью — подождите и попробуйте снова") { loadUnits(course) }
                 statusLabel.text = "Ошибка загрузки: ${it.message}"
             }
         }
+    }
+
+    private fun showRetry(text: String, onRetry: () -> Unit) {
+        tree.emptyText.clear()
+        tree.emptyText.appendText(text)
+        tree.emptyText.appendSecondaryText(
+            "Повторить",
+            SimpleTextAttributes.LINK_PLAIN_ATTRIBUTES
+        ) { onRetry() }
     }
 
     private fun showUnits(units: List<CourseUnit>) {
