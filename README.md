@@ -6,7 +6,7 @@
   <p>Плагин интегрирует Ulearn в JetBrains Rider: работайте с заданиями курса прямо из IDE.</p>
 
   <a href="https://plugins.jetbrains.com/plugin/37355-ulearn-integration">
-    <img alt="Rider 2026.2+" src="https://img.shields.io/badge/Rider-2026.3%2B-3F8F5A?style=for-the-badge&logo=rider&logoColor=white&labelColor=2B2B2B">
+    <img alt="Rider 2026.2+" src="https://img.shields.io/badge/Rider-2026.2%2B-3F8F5A?style=for-the-badge&logo=rider&logoColor=white&labelColor=2B2B2B">
   </a>
 </div>
 
