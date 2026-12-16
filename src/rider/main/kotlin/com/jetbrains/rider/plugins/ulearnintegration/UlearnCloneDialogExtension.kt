@@ -74,7 +74,6 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
         dirField.textField.document.addDocumentListener(object : DocumentAdapter() {
             override fun textChanged(e: DocumentEvent) = updateOkState()
         })
-        picker.reload()
     }
 
     private fun targetPath(): Path? {

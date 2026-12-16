@@ -27,20 +27,19 @@ class ExercisePicker {
 
     private val catalogService = service<UlearnCatalogService>()
 
-    private val courseBox = ComboBox<Course>()
+    private val courseBox = ComboBox<Course?>()
     private val treeModel = DefaultTreeModel(DefaultMutableTreeNode())
     private val tree = Tree(treeModel)
     private val statusLabel = JBLabel("").apply { foreground = JBColor.GRAY }
+
     private var requestId = 0
 
     var selectedExercise: Exercise? = null
         private set
-
     var selectedUnit: CourseUnit? = null
         private set
 
     var onSelectionChanged: (Exercise?) -> Unit = {}
-
     var isBound: (Exercise) -> Boolean = { false }
     var preferredCourseId: String? = null
 
@@ -53,7 +52,7 @@ class ExercisePicker {
     }
 
     private fun build(): JComponent {
-        courseBox.renderer = textListCellRenderer { it.title }
+        courseBox.renderer = textListCellRenderer { it?.title ?: "" }
 
         tree.isRootVisible = false
         tree.showsRootHandles = true
@@ -78,13 +77,17 @@ class ExercisePicker {
             }
         }
 
-        courseBox.addActionListener { (courseBox.selectedItem as? Course)?.let { loadUnits(it) } }
+        courseBox.addActionListener {
+            (courseBox.selectedItem as? Course)?.let { loadUnits(it) }
+        }
+
         tree.addTreeSelectionListener {
             val node = tree.lastSelectedPathComponent as? DefaultMutableTreeNode
             selectedExercise = node?.userObject as? Exercise
             selectedUnit = (node?.parent as? DefaultMutableTreeNode)?.userObject as? CourseUnit
             onSelectionChanged(selectedExercise)
         }
+
         loadCourses()
 
         return JPanel(BorderLayout(0, JBUI.scale(6))).apply {
@@ -95,21 +98,26 @@ class ExercisePicker {
     }
 
     private fun loadCourses() {
+        requestId++
+        showUnits(emptyList())
         statusLabel.text = "Загрузка курсов…"
+
         catalogService.loadAsync({ catalogService.visibleCourses() }) { result ->
             result.onSuccess { courses ->
                 val initial = courses.firstOrNull { it.id == preferredCourseId } ?: courses.firstOrNull()
-                courseBox.model = CollectionComboBoxModel(courses, initial)
+                courseBox.model = CollectionComboBoxModel<Course?>(courses, initial)
                 statusLabel.text = if (courses.isEmpty()) "Нет включённых курсов" else "Выберите курс"
                 initial?.let { loadUnits(it) }
-            }.onFailure { statusLabel.text = "Не удалось загрузить курсы: ${it.message}" }
+            }.onFailure {
+                statusLabel.text = "Не удалось загрузить курсы: ${it.message}"
+            }
         }
     }
 
     private fun loadUnits(course: Course) {
         val myRequest = ++requestId
         showUnits(emptyList())
-        statusLabel.text = "Загружаю «${course.title}»…"
+        statusLabel.text = "Загрузка «${course.title}»…"
         tree.setPaintBusy(true)
 
         catalogService.loadAsync({ catalogService.catalog.units(course.id) }) { result ->
@@ -121,11 +129,15 @@ class ExercisePicker {
                 statusLabel.text = if (count == 0) "«${course.title}»: нет практик с проектом"
                 else "«${course.title}»: практик $count, тем ${units.size}"
                 selectBound()
-            }.onFailure { statusLabel.text = "Ошибка загрузки: ${it.message}" }
+            }.onFailure {
+                statusLabel.text = "Ошибка загрузки: ${it.message}"
+            }
         }
     }
 
     private fun showUnits(units: List<CourseUnit>) {
+        tree.clearSelection()
+
         val root = DefaultMutableTreeNode()
         for (unit in units) {
             val unitNode = DefaultMutableTreeNode(unit)
