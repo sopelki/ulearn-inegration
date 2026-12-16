@@ -1,6 +1,5 @@
 package com.jetbrains.rider.plugins.ulearnintegration
 
-import com.intellij.ide.impl.OpenProjectTask
 import com.intellij.ide.impl.ProjectUtil
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
@@ -161,7 +160,7 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
     }
 
     private fun openProject(path: Path) {
-        ProjectUtil.openOrImport(path, OpenProjectTask { })
+        ProjectUtil.openOrImport(path, null, false)
     }
 
     private fun folderName(exercise: Exercise) =
