@@ -3,7 +3,7 @@
     <PropertyGroup>
         <!-- See https://www.nuget.org/packages/JetBrains.ReSharper.SDK -->
         <!-- Keep in sync with ProductVersion in gradle.properties -->
-        <SdkVersion>2026.3.1</SdkVersion>
+        <SdkVersion>2026.2.3</SdkVersion>
 
         <Title>Ulearn Integration</Title>
         <Description>Неофициальное расширение для платформы ULearn.me</Description>

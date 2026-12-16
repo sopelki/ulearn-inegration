@@ -171,7 +171,7 @@ dependencies {
         rider(ProductVersion) { useInstaller = false }
         jetbrainsRuntime()
 
-        bundledPlugin("com.intellij.platform.vcs")
+        bundledModule("com.intellij.modules.vcs")
         bundledModule("intellij.rider")
         bundledModule("intellij.rider.rdclient.dotnet")
     }
