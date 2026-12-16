@@ -112,7 +112,7 @@ public class UlearnProtocolBinder
         }
         catch (Exception ex)
         {
-            log.Error(ex, "Ulearn request failed");
+            log.Warn(ex, "Ulearn request failed");
             return onError(ex.Message);
         }
     }

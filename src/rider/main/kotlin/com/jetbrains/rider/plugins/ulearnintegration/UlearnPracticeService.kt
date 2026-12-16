@@ -4,12 +4,14 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.components.Service
 import com.intellij.openapi.components.service
+import com.intellij.openapi.diagnostic.Logger
 import com.intellij.openapi.fileEditor.FileDocumentManager
 import com.intellij.openapi.project.Project
 import com.jetbrains.rd.ide.model.*
 import com.jetbrains.rd.util.lifetime.LifetimeDefinition
+import com.jetbrains.rd.util.lifetime.isAlive
 import com.jetbrains.rider.projectView.solution
-import com.intellij.openapi.diagnostic.Logger
+import com.jetbrains.rd.framework.base.RdReactiveBase
 
 @Service(Service.Level.PROJECT)
 class UlearnPracticeService(private val project: Project) : Disposable {
@@ -19,35 +21,58 @@ class UlearnPracticeService(private val project: Project) : Disposable {
 
     fun loadPractice(refresh: Boolean, onResult: (PracticeResponse) -> Unit) {
         log.info("getPractice: start, refresh=$refresh")
-        val model = project.solution.ulearnModel
         val lifetime = lifetimeDef.lifetime
-        val started = System.nanoTime()
+        if (project.isDisposed || !lifetime.isAlive) {
+            return
+        }
 
-        model.getPractice.start(lifetime, PracticeRequest(refresh)).result.advise(lifetime) { rdResult ->
-            val elapsedMs = (System.nanoTime() - started) / 1_000_000
-            log.info("getPractice: result received after $elapsedMs ms")
-
-            val response = try {
-                rdResult.unwrap()
-            } catch (e: Throwable) {
-                log.warn("getPractice: RD fault", e)
-                PracticeResponse(false, e.message ?: "Неизвестная ошибка", null)
-            }
-
+        val call = project.solution.ulearnModel.getPractice
+        if ((call as? RdReactiveBase)?.isBound == false) {
+            log.warn("getPractice: skipped because model is not bound yet")
             ApplicationManager.getApplication().invokeLater {
-                try {
-                    onResult(response)
-                    log.info("getPractice: onResult done, isSuccess=${response.isSuccess}")
-                } catch (e: Throwable) {
-                    log.error("getPractice: onResult failed", e)
+                if (!project.isDisposed && lifetime.isAlive) {
+                    onResult(PracticeResponse(false, "Бэкенд ещё не готов, попробуйте обновить позже", null))
                 }
             }
+            return
+        }
 
-            try {
-                UlearnEvents.rpcCall("get_practice", started, response.isSuccess, false)
-            } catch (e: Throwable) {
-                log.warn("getPractice: rpcCall failed", e)
+        val started = System.nanoTime()
+
+        try {
+            call.start(lifetime, PracticeRequest(refresh)).result.advise(lifetime) { rdResult ->
+                val elapsedMs = (System.nanoTime() - started) / 1_000_000
+                log.info("getPractice: result received after $elapsedMs ms")
+
+                val response = try {
+                    rdResult.unwrap()
+                } catch (e: Throwable) {
+                    log.warn("getPractice: RD fault", e)
+                    PracticeResponse(false, e.message ?: "Неизвестная ошибка", null)
+                }
+
+                ApplicationManager.getApplication().invokeLater {
+                    if (project.isDisposed || !lifetime.isAlive) {
+                        return@invokeLater
+                    }
+                    try {
+                        onResult(response)
+                        log.info("getPractice: onResult done, isSuccess=${response.isSuccess}")
+                    } catch (e: IllegalStateException) {
+                        log.warn("getPractice: onResult interrupted: ${e.message}")
+                    } catch (e: Throwable) {
+                        log.warn("getPractice: onResult failed", e)
+                    }
+                }
+
+                try {
+                    UlearnEvents.rpcCall("get_practice", started, response.isSuccess, false)
+                } catch (e: Throwable) {
+                    log.warn("getPractice: rpcCall failed", e)
+                }
             }
+        } catch (e: IllegalStateException) {
+            log.warn("getPractice: start failed: ${e.message}")
         }
     }
 
@@ -121,7 +146,6 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             }
         }
     }
-
 
     fun replyToReview(reviewId: Int, text: String, onResult: (ReviewReplyResponse) -> Unit) {
         val model = project.solution.ulearnModel
