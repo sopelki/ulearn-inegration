@@ -185,7 +185,12 @@ class ReviewCodeViewer(private val project: Project) : Disposable {
             return
         }
 
-        val current = editorManager.currentWindow ?: return
+        val current = editorManager.currentWindow
+            ?: run {
+                editorManager.openFile(solution, false)
+                editorManager.currentWindow ?: editorManager.windows.firstOrNull()
+            }
+            ?: return
         val orientation = when (position) {
             ReviewPosition.LEFT, ReviewPosition.RIGHT -> SwingConstants.VERTICAL
             ReviewPosition.TOP, ReviewPosition.BOTTOM -> SwingConstants.HORIZONTAL
