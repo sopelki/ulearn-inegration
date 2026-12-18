@@ -20,25 +20,25 @@ object ProjectDownloader {
 
     fun download(exercise: Exercise, zipUrl: String, targetDir: Path): Path {
         Files.createDirectories(targetDir)
-        val tmp = Files.createTempFile("ulearn-", ".zip")
+        val zipFile = Files.createTempFile("ulearn-", ".zip")
         try {
             val request = HttpRequest.newBuilder(URI.create(zipUrl)).header("User-Agent", "Mozilla/5.0")
                 .timeout(Duration.ofMinutes(2)).GET().build()
-            val response = http.send(request, HttpResponse.BodyHandlers.ofFile(tmp))
+            val response = http.send(request, HttpResponse.BodyHandlers.ofFile(zipFile))
             if (response.statusCode() !in 200..299) {
                 throw IOException("Не удалось скачать проект: код ${response.statusCode()}")
             }
-            unzip(tmp, targetDir)
+            unzip(zipFile, targetDir)
             val solution = findSolutionFile(targetDir)
             UlearnProjectFile.write(solution?.parent ?: targetDir, exercise)
             return solution ?: targetDir
         } finally {
-            Files.deleteIfExists(tmp)
+            Files.deleteIfExists(zipFile)
         }
     }
 
     private fun findSolutionFile(root: Path): Path? = Files.walk(root, 3).use { stream ->
-        stream.filter { p -> p.fileName.toString().let { it.endsWith(".sln") || it.endsWith(".slnx") } }
+        stream.filter { path -> path.fileName.toString().let { it.endsWith(".sln") || it.endsWith(".slnx") } }
             .min(compareBy<Path> { it.nameCount }).orElse(null)
     }
 

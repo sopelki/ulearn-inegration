@@ -22,6 +22,7 @@ public class ReviewServiceTests
     private IReviewApiClient reviews = null!;
     private IPracticeApiClient slides = null!;
     private ISolutionFileProvider files = null!;
+    private BotReviewStore botReviews = null!;
     private ReviewService service = null!;
 
     private const string Code = "class A\n{\n    int x = 1;\n}";
@@ -35,7 +36,8 @@ public class ReviewServiceTests
         slides = Substitute.For<IPracticeApiClient>();
         files = Substitute.For<ISolutionFileProvider>();
         var practices = new PracticeService(context, slides, Substitute.For<IUserProgressApiClient>());
-        service = new ReviewService(context, auth, reviews, practices, files);
+        botReviews = new BotReviewStore();
+        service = new ReviewService(context, auth, reviews, practices, files, botReviews);
 
         context.GetSelectedPracticeContext().Returns(new PracticeContext("course-1", "slide-1"));
         auth.GetAccountInfoAsync(Arg.Any<CancellationToken>()).Returns(new AccountDto("user-1", "login", "Имя", null!));
@@ -48,8 +50,8 @@ public class ReviewServiceTests
         reviews.GetSubmissionsAsync(default!, default!, default!, default).ReturnsForAnyArgs(submissions);
 
     private static ReviewDto Review(int id, int startLine, int startPos, int finishLine, int finishPos,
-        ReviewAuthorDto? author = null, IReadOnlyList<ReviewReplyDto>? replies = null) =>
-        new(id, author!, startLine, startPos, finishLine, finishPos, "<p>замечание</p>", null, replies ?? []);
+        ReviewAuthorDto? author = null, IReadOnlyList<ReviewReplyDto>? replies = null, string text = "замечание") =>
+        new(id, author!, startLine, startPos, finishLine, finishPos, $"<p>{text}</p>", text, null, replies ?? []);
 
     private static SubmissionReviewsDto Submission(long id, DateTimeOffset? time, params ReviewDto[] items) =>
         new(id, time, Code, items);
@@ -168,6 +170,41 @@ public class ReviewServiceTests
         Assert.That(review.Replies, Has.Count.EqualTo(1));
         Assert.That(review.Replies[0].Author.VisibleName, Is.EqualTo("Иванов Иван"));
         Assert.That(review.Replies[0].RenderedText, Is.EqualTo("<p>исправлю</p>"));
+    }
+
+    [Test]
+    public async Task BotReviewsFromSubmit_AreAddedToTheirVersion()
+    {
+        botReviews.Remember(2, [Review(50, 0, 0, 0, 5, text: "бот")]);
+        ServerReturns(Submission(1, DateTimeOffset.Now), Submission(2, DateTimeOffset.Now.AddDays(1)));
+
+        var history = await service.GetHistoryAsync();
+
+        Assert.That(history!.Submissions[0].Id, Is.EqualTo(2));
+        Assert.That(history.Submissions[0].Reviews.Select(r => r.Text), Is.EqualTo(new[] { "бот" }));
+        Assert.That(history.Submissions[1].Reviews, Is.Empty);
+    }
+
+    [Test]
+    public async Task BotReviewsAlreadyReturnedByServer_AreNotDuplicated()
+    {
+        botReviews.Remember(1, [Review(50, 0, 0, 0, 5)]);
+        ServerReturns(Submission(1, DateTimeOffset.Now, Review(50, 0, 0, 0, 5)));
+
+        var history = await service.GetHistoryAsync();
+
+        Assert.That(history!.Submissions[0].Reviews, Has.Count.EqualTo(1));
+    }
+
+    [Test]
+    public async Task BotReviewsWithoutId_AreComparedByPlaceAndText()
+    {
+        botReviews.Remember(1, [Review(0, 0, 0, 0, 5, text: "а"), Review(0, 2, 4, 2, 7, text: "б")]);
+        ServerReturns(Submission(1, DateTimeOffset.Now, Review(0, 0, 0, 0, 5, text: "а")));
+
+        var history = await service.GetHistoryAsync();
+
+        Assert.That(history!.Submissions[0].Reviews.Select(r => r.Text), Is.EqualTo(new[] { "а", "б" }));
     }
 
     [Test]

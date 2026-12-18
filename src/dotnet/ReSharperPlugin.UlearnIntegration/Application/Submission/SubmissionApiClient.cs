@@ -1,11 +1,15 @@
 using System;
+using System.IO;
 using System.Net.Http;
+using System.Text.Json;
 using System.Threading;
 using System.Threading.Tasks;
 using JetBrains.Application;
 using Microsoft.Kiota.Abstractions;
 using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
+using ReSharperPlugin.UlearnIntegration.Application.Review;
+using ReSharperPlugin.UlearnIntegration.Infrastructure.Parsing;
 using ReSharperPlugin.UlearnIntegration.Protocol;
 using UlearnApi.Client;
 using UlearnApi.Client.Models;
@@ -16,6 +20,8 @@ namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 public class SubmissionApiClient(UlearnApiProvider api) : ISubmissionApiClient
 {
     private readonly ApiClient apiClient = api.Client;
+    private readonly IRequestAdapter requestAdapter = api.RequestAdapter;
+
     public async Task<SubmissionDto> SubmitAsync(string courseId, string slideId, string solution,
         CancellationToken ct = default)
     {
@@ -24,17 +30,18 @@ public class SubmissionApiClient(UlearnApiProvider api) : ISubmissionApiClient
 
         try
         {
-            var response = await apiClient.Slides[courseId][slideGuid].Exercise.Submit
-                .PostAsync(new RunSolutionParameters { Solution = solution },
-                    requestConfiguration => { requestConfiguration.QueryParameters.Language = 1; },
-                    ct);
-            
-            if (response == null)
+            // Ответ читаем как сырой JSON: в модели Kiota поле automaticChecking.reviews пустое,
+            // и замечания бота, которые приходят сразу после отправки, иначе теряются
+            var requestInfo = apiClient.Slides[courseId][slideGuid].Exercise.Submit
+                .ToPostRequestInformation(new RunSolutionParameters { Solution = solution },
+                    requestConfiguration => { requestConfiguration.QueryParameters.Language = 1; });
+
+            using var stream = await requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
+            if (stream == null)
                 throw new UlearnException("Сервер Ulearn не вернул результат проверки.");
-            
-            var checking = response.Submission?.AutomaticChecking;
-            return new SubmissionDto(response.Message ?? "", response.Score ?? 0,
-                response.WaitingForManualChecking == true, checking?.Result, checking?.Output);
+
+            using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            return Parse(doc.RootElement);
         }
         catch (ApiException ex) when (ex.ResponseStatusCode == 401)
         {
@@ -57,5 +64,25 @@ public class SubmissionApiClient(UlearnApiProvider api) : ISubmissionApiClient
             throw new UlearnException(
                 "Сервер Ulearn не ответил вовремя. Проверьте на сайте, дошло ли решение.", ex);
         }
+        catch (JsonException ex)
+        {
+            throw new UlearnException(
+                "Не удалось разобрать ответ Ulearn. Проверьте результат на сайте.", ex);
+        }
+    }
+
+    internal static SubmissionDto Parse(JsonElement response)
+    {
+        var submission = JsonParser.Find(response, "submission");
+        var checking = submission is { } s ? JsonParser.Find(s, "automaticChecking") : null;
+
+        return new SubmissionDto(
+            JsonParser.GetString(response, "message") ?? "",
+            JsonParser.GetInt(response, "score"),
+            JsonParser.GetBool(response, "waitingForManualChecking"),
+            checking is { } c ? JsonParser.GetString(c, "result") : null,
+            checking is { } o ? JsonParser.GetString(o, "output") : null,
+            submission is { } id ? JsonParser.GetLong(id, "id") : 0,
+            [.. ReviewJsonParser.ParseReviews(checking)]);
     }
 }

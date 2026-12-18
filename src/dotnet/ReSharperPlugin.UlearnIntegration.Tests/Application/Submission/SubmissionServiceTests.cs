@@ -5,6 +5,7 @@ using NUnit.Framework;
 using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
+using ReSharperPlugin.UlearnIntegration.Application.Review;
 using ReSharperPlugin.UlearnIntegration.Application.Submission;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
@@ -17,6 +18,7 @@ public class SubmissionServiceTests
     private IPracticeApiClient slides = null!;
     private ISolutionFileProvider files = null!;
     private ISubmissionApiClient api = null!;
+    private BotReviewStore botReviews = null!;
     private SubmissionService service = null!;
 
     [SetUp]
@@ -27,7 +29,8 @@ public class SubmissionServiceTests
         files = Substitute.For<ISolutionFileProvider>();
         api = Substitute.For<ISubmissionApiClient>();
         var practices = new PracticeService(context, slides, Substitute.For<IUserProgressApiClient>());
-        service = new SubmissionService(practices, files, api);
+        botReviews = new BotReviewStore();
+        service = new SubmissionService(practices, files, api, botReviews);
 
         context.GetSelectedPracticeContext().Returns(new PracticeContext("course-1", "slide-1"));
         SlideHasSolutionFile("Program.cs");
@@ -39,9 +42,12 @@ public class SubmissionServiceTests
         slides.GetSlideDetailsAsync(default!, default!, default)
             .ReturnsForAnyArgs(new SlideDto("slide-1", "Практика", "", [], fileName!, 20));
 
-    private void ServerAnswers(string? result, string output = "вывод программы") =>
+    private void ServerAnswers(string? result, string output = "вывод программы", params ReviewDto[] bot) =>
         api.SubmitAsync(default!, default!, default!, default)
-            .ReturnsForAnyArgs(new SubmissionDto("сообщение", 20, false, result!, output));
+            .ReturnsForAnyArgs(new SubmissionDto("сообщение", 20, false, result!, output, 7, bot));
+
+    private static ReviewDto BotReview(int id) =>
+        new(id, null!, 0, 0, 0, 1, "<p>бот</p>", "бот", null, []);
 
     [Test]
     public async Task Submit_SendsFileFoundByName()
@@ -148,6 +154,26 @@ public class SubmissionServiceTests
     }
 
     [Test]
+    public async Task BotReviews_AreRememberedForTheirVersionAndCounted()
+    {
+        ServerAnswers("RightAnswer", "", BotReview(1), BotReview(2));
+
+        var result = await service.SubmitAsync("course-1", "slide-1");
+
+        Assert.That(result.BotReviewsCount, Is.EqualTo(2));
+        Assert.That(botReviews.Get(7), Has.Count.EqualTo(2));
+    }
+
+    [Test]
+    public async Task NoBotReviews_CountIsZero()
+    {
+        var result = await service.SubmitAsync("course-1", "slide-1");
+
+        Assert.That(result.BotReviewsCount, Is.EqualTo(0));
+        Assert.That(botReviews.Get(7), Is.Empty);
+    }
+
+    [Test]
     public async Task SecondSubmitWhileFirstIsRunning_Throws()
     {
         var serverAnswer = new TaskCompletionSource<SubmissionDto>();
@@ -157,7 +183,7 @@ public class SubmissionServiceTests
         var ex = Assert.ThrowsAsync<UlearnException>(() => service.SubmitAsync("course-1", "slide-1"));
         Assert.That(ex!.Message, Does.Contain("ещё выполняется"));
 
-        serverAnswer.SetResult(new SubmissionDto("ok", 20, false, "RightAnswer", ""));
+        serverAnswer.SetResult(new SubmissionDto("ok", 20, false, "RightAnswer", "", 1, []));
         await first;
     }
 

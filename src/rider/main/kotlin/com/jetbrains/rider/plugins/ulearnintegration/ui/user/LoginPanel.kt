@@ -12,7 +12,7 @@ import com.intellij.ui.components.fields.ExtendableTextComponent
 import com.intellij.ui.components.fields.ExtendableTextField
 import com.intellij.ui.dsl.builder.*
 import com.intellij.util.ui.JBUI
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnAuthService
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnAuthService
 import java.awt.event.KeyAdapter
 import java.awt.event.KeyEvent
 import javax.swing.JButton

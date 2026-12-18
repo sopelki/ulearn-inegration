@@ -94,4 +94,29 @@ public class CommentsServiceTests
 
         Assert.Throws<InvalidOperationException>(() => service.ReplyAsync(7, "текст"));
     }
+
+    [Test]
+    public async Task Add_TrimsTextAndSendsToPractice()
+    {
+        await service.AddAsync("  Вопрос по задаче  ");
+
+        await api.Received(1).AddAsync("course-1", "slide-1", "Вопрос по задаче", Arg.Any<CancellationToken>());
+    }
+
+    [TestCase(null)]
+    [TestCase("")]
+    [TestCase("   ")]
+    public void Add_EmptyText_Throws(string text)
+    {
+        Assert.Throws<ArgumentException>(() => service.AddAsync(text));
+        api.DidNotReceiveWithAnyArgs().AddAsync(default!, default!, default!, default);
+    }
+
+    [Test]
+    public void Add_NoUlearnFile_Throws()
+    {
+        context.GetSelectedPracticeContext().Returns((PracticeContext?)null);
+
+        Assert.Throws<InvalidOperationException>(() => service.AddAsync("текст"));
+    }
 }

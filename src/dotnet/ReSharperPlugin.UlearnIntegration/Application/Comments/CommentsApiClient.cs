@@ -41,8 +41,16 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
         
     }
 
-    public async Task ReplyAsync(
-        string courseId, string slideId, int parentCommentId, string text, CancellationToken ct = default)
+    public Task ReplyAsync(
+        string courseId, string slideId, int parentCommentId, string text, CancellationToken ct = default) =>
+        PostAsync(courseId, slideId, parentCommentId, text, ct);
+
+    public Task AddAsync(string courseId, string slideId, string text, CancellationToken ct = default) =>
+        PostAsync(courseId, slideId, null, text, ct);
+
+    // Ответ и новый комментарий отправляются одним запросом, у нового просто нет родителя
+    private async Task PostAsync(
+        string courseId, string slideId, int? parentCommentId, string text, CancellationToken ct)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
             throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");

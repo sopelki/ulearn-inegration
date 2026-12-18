@@ -9,14 +9,16 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewsResponse
 import com.jetbrains.rd.ide.model.SubmissionVersion
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
-import com.jetbrains.rider.plugins.ulearnintegration.ui.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
-import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
-import com.jetbrains.rider.plugins.ulearnintegration.ui.comments.keepScroll
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.keepScroll
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
 import java.awt.BorderLayout
+import java.awt.FlowLayout
 import java.awt.event.HierarchyEvent
 import javax.swing.JButton
 import javax.swing.JComponent
@@ -170,8 +172,16 @@ class ReviewTab(private val project: Project) : UlearnTab {
                         onShowInCode = { codeViewer.show(version, review) },
                         showCode = showCode,
                         onReply = { text, onDone -> codeViewer.reply(review.id, text, onDone) },
+                        copyable = true,
                     )
                 )
+            }
+            if (version.reviews.isNotEmpty()) {
+                val reviews = version.reviews.toList()
+                cardsList.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+                    isOpaque = false
+                    add(copyButton("Копировать все замечания") { ReviewCopyText.ofAll(reviews) })
+                })
             }
         }
         cardsList.revalidate()

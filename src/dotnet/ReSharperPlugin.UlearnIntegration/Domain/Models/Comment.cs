@@ -22,9 +22,3 @@ public class Comment(
     public bool IsPinned { get; } = isPinned;
     public IReadOnlyList<Comment> Replies { get; } = replies;
 }
-
-public class CommentsPage(IReadOnlyList<Comment> comments, int totalCount)
-{
-    public IReadOnlyList<Comment> Comments { get; } = comments;
-    public int TotalCount { get; } = totalCount;
-}

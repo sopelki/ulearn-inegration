@@ -8,12 +8,14 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.SlideCommentInfo
 import com.jetbrains.rd.ide.model.SlideCommentsResponse
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
-import com.jetbrains.rider.plugins.ulearnintegration.ui.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
-import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
-import com.jetbrains.rider.plugins.ulearnintegration.ui.review.verticalStack
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.keepScroll
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.replyForm
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
 import java.awt.BorderLayout
 import java.awt.FlowLayout
 import java.awt.event.HierarchyEvent
@@ -27,6 +29,11 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     override fun createComponent(): JComponent = component
 
+    private val newCommentForm = replyForm(
+        send = { text, onDone -> sendComment(text, onDone) },
+        openButtonText = "Оставить комментарий",
+    )
+
     private val statusLabel = JBLabel().apply {
         foreground = UIUtil.getContextHelpForeground()
         border = JBUI.Borders.compound(
@@ -39,6 +46,7 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     private val listWithHeader = verticalStack(gap = 10).apply {
         border = JBUI.Borders.empty(4, SIDE_PADDING, 10, SIDE_PADDING)
+        add(newCommentForm)
         add(statusLabel)
         add(cardsList)
     }
@@ -120,12 +128,9 @@ class CommentsTab(private val project: Project) : UlearnTab {
         cardsList.revalidate()
         cardsList.repaint()
 
-        if (totalCount == 0) {
-            component.showMessage("Комментариев пока нет")
-        } else {
-            statusLabel.text = commentsCountText(totalCount)
-            component.showContent()
-        }
+        // Даже без комментариев показываем содержимое, а не сообщение: иначе негде оставить первый
+        statusLabel.text = if (totalCount == 0) "Комментариев пока нет" else commentsCountText(totalCount)
+        component.showContent()
         moreButton.isVisible = loadedCount < totalCount
     }
 
@@ -135,6 +140,21 @@ class CommentsTab(private val project: Project) : UlearnTab {
             onReply = { text, onDone -> sendReply(comment.id, text, onDone) },
             showAllRepliesAtStart = showAllReplies,
         )
+
+    private fun sendComment(text: String, onDone: (String?) -> Unit) {
+        UlearnPracticeService.getInstance(project).addComment(text) { response ->
+            if (!response.isSuccess) {
+                onDone(response.message.ifEmpty { "Не удалось отправить комментарий" })
+                return@addComment
+            }
+
+            UlearnEvents.commentSent()
+            onDone(null)
+            // Новый комментарий может встать не в начало списка (закреплённые идут первыми),
+            // поэтому проще загрузить первую страницу заново
+            reload()
+        }
+    }
 
     private fun sendReply(commentId: Int, text: String, onDone: (String?) -> Unit) {
         val service = UlearnPracticeService.getInstance(project)

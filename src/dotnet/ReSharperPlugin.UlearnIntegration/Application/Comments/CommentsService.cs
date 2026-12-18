@@ -23,12 +23,26 @@ public class CommentsService(IPracticeContextProvider contextProvider, IComments
 
     public Task ReplyAsync(int parentCommentId, string text, CancellationToken ct = default)
     {
-        var context = contextProvider.GetSelectedPracticeContext()
-                      ?? throw new InvalidOperationException("В этом solution нет файла .ulearn с выбранной практикой.");
-        var trimmed = text?.Trim();
-        if (string.IsNullOrEmpty(trimmed))
-            throw new ArgumentException("Ответ пустой.");
+        var context = RequireContext();
+        var trimmed = RequireText(text, "Ответ пустой.");
         return apiClient.ReplyAsync(context.CourseId, context.SlideId, parentCommentId, trimmed, ct);
+    }
+
+    public Task AddAsync(string text, CancellationToken ct = default)
+    {
+        var context = RequireContext();
+        var trimmed = RequireText(text, "Комментарий пустой.");
+        return apiClient.AddAsync(context.CourseId, context.SlideId, trimmed, ct);
+    }
+
+    private PracticeContext RequireContext() =>
+        contextProvider.GetSelectedPracticeContext()
+        ?? throw new InvalidOperationException("В этом solution нет файла .ulearn с выбранной практикой.");
+
+    private static string RequireText(string text, string emptyMessage)
+    {
+        var trimmed = text?.Trim();
+        return string.IsNullOrEmpty(trimmed) ? throw new ArgumentException(emptyMessage) : trimmed;
     }
 
     private static Comment ToComment(CommentDto dto) =>

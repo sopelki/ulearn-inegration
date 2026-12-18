@@ -11,7 +11,7 @@ public class ProtocolMapperTests
     private static readonly DateTimeOffset someTime = new(2025, 9, 30, 9, 45, 0, TimeSpan.FromHours(5));
 
     private static CodeReview Review(int id, ReviewAuthor? author = null, params ReviewReply[] replies) =>
-        new(id, author!, 1, 2, 3, 4, "фрагмент", "<p>замечание</p>", someTime, replies);
+        new(id, author!, 1, 2, 3, 4, "фрагмент", "<p>замечание</p>", "замечание", someTime, replies);
 
     private static SubmissionReviews Submission(long id, DateTimeOffset? time, int reviewCount)
     {
@@ -53,7 +53,7 @@ public class ProtocolMapperTests
     [Test]
     public void ToSubmissionInfo_CopiesAllFields()
     {
-        var info = new SubmissionResult("ok", 20, true, false, "вывод", "WrongAnswer").ToSubmissionInfo();
+        var info = new SubmissionResult("ok", 20, true, false, "вывод", "WrongAnswer", 3).ToSubmissionInfo();
 
         Assert.That(info.Message, Is.EqualTo("ok"));
         Assert.That(info.Score, Is.EqualTo(20));
@@ -61,6 +61,7 @@ public class ProtocolMapperTests
         Assert.That(info.IsRightAnswer, Is.False);
         Assert.That(info.Output, Is.EqualTo("вывод"));
         Assert.That(info.CheckingResult, Is.EqualTo("WrongAnswer"));
+        Assert.That(info.BotReviewsCount, Is.EqualTo(3));
     }
 
     [Test]
@@ -107,6 +108,7 @@ public class ProtocolMapperTests
         Assert.That(first.StartLine, Is.EqualTo(1));
         Assert.That(first.FinishPosition, Is.EqualTo(4));
         Assert.That(first.CodeFragment, Is.EqualTo("фрагмент"));
+        Assert.That(first.Text, Is.EqualTo("замечание"));
         Assert.That(first.AddingTime, Is.EqualTo("30.09.2025 09:45"));
         Assert.That(first.Comments[0].RenderedText, Is.EqualTo("<p>текст</p>"));
         Assert.That(first.Comments[0].Author.AvatarUrl, Is.EqualTo("https://t.png"));

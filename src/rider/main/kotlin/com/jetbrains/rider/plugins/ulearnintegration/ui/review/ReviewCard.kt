@@ -7,8 +7,14 @@ import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewComment
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.AvatarView
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.PillLabel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.RoundedCard
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.cardButton
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.htmlText
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.replyForm
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
 import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeHtml
-import com.jetbrains.rider.plugins.ulearnintegration.ui.user.AvatarView
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.GridBagLayout
@@ -22,16 +28,18 @@ class ReviewCard(
     onReply: ((text: String, onDone: (error: String?) -> Unit) -> Unit)? = null,
     private val onLayoutChanged: (() -> Unit)? = null,
     rounded: Boolean = true,
+    copyable: Boolean = false,
 ) : RoundedCard(gap = 8, rounded = rounded) {
 
     init {
-        add(authorHeader(
+        val header = authorHeader(
             name = ReviewCodeViewer.authorName(review),
             avatarUrl = review.author?.avatarUrl,
             time = review.addingTime,
             avatarSize = AVATAR_SIZE,
             nameFont = JBFont.label().biggerOn(1f).asBold(),
-        ))
+        )
+        add(if (copyable) withCopyIcon(header, review) else header)
         add(htmlText(PracticeHtml.prepare(review.renderedComment)))
 
         onShowInCode?.let { action ->
@@ -43,21 +51,31 @@ class ReviewCard(
         }
 
         if (review.comments.isNotEmpty()) add(replies(review))
-        onReply?.let { add(replyForm(it, onLayoutChanged)) }
+        // Замечания бота (у них нет автора) ответов не принимают
+        val isBotReview = review.author == null
+        if (!isBotReview) onReply?.let { add(replyForm(it, onLayoutChanged)) }
     }
 
-    private fun linesRow(review: ReviewComment, onShowInCode: () -> Unit): JComponent {
-        val first = review.startLine + 1
-        val last = review.finishLine + 1
-        val lines = if (first == last) "Строка $first" else "Строки $first–$last"
+    // Шапка с автором, а в правом верхнем углу маленькая иконка «Копировать замечание»
+    private fun withCopyIcon(header: JComponent, review: ReviewComment): JComponent {
+        val corner = JPanel(BorderLayout()).apply {
+            isOpaque = false
+            add(copyIconButton("Копировать замечание") { ReviewCopyText.of(review) }, BorderLayout.NORTH)
+        }
+        return JPanel(BorderLayout(JBUI.scale(8), 0)).apply {
+            isOpaque = false
+            add(header, BorderLayout.CENTER)
+            add(corner, BorderLayout.EAST)
+        }
+    }
 
-        return WrappingRow(
-            left = PillLabel(lines, ReviewCodeViewer.ACTIVE_BACKGROUND),
+    private fun linesRow(review: ReviewComment, onShowInCode: () -> Unit): JComponent =
+        WrappingRow(
+            left = PillLabel(ReviewCopyText.linesText(review), ReviewCodeViewer.ACTIVE_BACKGROUND),
             right = cardButton("Показать в коде") { onShowInCode() },
         )
-    }
 
-    // Плашка слева, кнопка справа. Если ширины на обе не хватает,
+    // Плашка слева, кнопка справа. Если ширины на всё не хватает,
     // кнопка переезжает на следующую строку под плашку (вместо наложения, как было с BorderLayout)
     private class WrappingRow(
         private val left: JComponent,
@@ -74,13 +92,19 @@ class ReviewCard(
             left.preferredSize.width + JBUI.scale(GAP) + right.preferredSize.width <= width
 
         override fun getPreferredSize(): Dimension {
-            val l = left.preferredSize
-            val r = right.preferredSize
+            val leftSize = left.preferredSize
+            val rightSize = right.preferredSize
             // Пока ширина неизвестна (0), просим место под одну строку
             return if (width == 0 || fitsInOneLine(width)) {
-                Dimension(l.width + JBUI.scale(GAP) + r.width, maxOf(l.height, r.height))
+                Dimension(
+                    leftSize.width + JBUI.scale(GAP) + rightSize.width,
+                    maxOf(leftSize.height, rightSize.height),
+                )
             } else {
-                Dimension(maxOf(l.width, r.width), l.height + JBUI.scale(GAP) + r.height)
+                Dimension(
+                    maxOf(leftSize.width, rightSize.width),
+                    leftSize.height + JBUI.scale(GAP) + rightSize.height,
+                )
             }
         }
 
@@ -88,15 +112,17 @@ class ReviewCard(
             Dimension(maxOf(left.preferredSize.width, right.preferredSize.width), 0)
 
         override fun doLayout() {
-            val l = left.preferredSize
-            val r = right.preferredSize
+            val leftSize = left.preferredSize
+            val rightSize = right.preferredSize
             if (fitsInOneLine(width)) {
-                val h = maxOf(l.height, r.height)
-                left.setBounds(0, (h - l.height) / 2, l.width, l.height)
-                right.setBounds(width - r.width, (h - r.height) / 2, r.width, r.height)
+                val rowHeight = maxOf(leftSize.height, rightSize.height)
+                left.setBounds(0, (rowHeight - leftSize.height) / 2, leftSize.width, leftSize.height)
+                right.setBounds(
+                    width - rightSize.width, (rowHeight - rightSize.height) / 2, rightSize.width, rightSize.height
+                )
             } else {
-                left.setBounds(0, 0, l.width, l.height)
-                right.setBounds(0, l.height + JBUI.scale(GAP), r.width, r.height)
+                left.setBounds(0, 0, leftSize.width, leftSize.height)
+                right.setBounds(0, leftSize.height + JBUI.scale(GAP), rightSize.width, rightSize.height)
             }
         }
 

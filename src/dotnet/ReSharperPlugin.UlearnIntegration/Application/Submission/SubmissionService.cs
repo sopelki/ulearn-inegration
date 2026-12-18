@@ -6,6 +6,7 @@ using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
+using ReSharperPlugin.UlearnIntegration.Application.Review;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
@@ -14,7 +15,8 @@ namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 public class SubmissionService(
     PracticeService practiceService,
     ISolutionFileProvider fileProvider,
-    ISubmissionApiClient submissionApiClient)
+    ISubmissionApiClient submissionApiClient,
+    BotReviewStore botReviewStore)
 {
     private int isSending;
     private const string RightAnswer = "RightAnswer";
@@ -52,11 +54,14 @@ public class SubmissionService(
 
             var dto = await submissionApiClient.SubmitAsync(practice.CourseId, practice.Id, solution, ct);
 
+            var botReviews = dto.BotReviews ?? [];
+            botReviewStore.Remember(dto.SubmissionId, botReviews);
+
             var isRight = ParseVerdict(dto.Result);
             var checkingResult = string.IsNullOrWhiteSpace(dto.Result) ? null : dto.Result;
             return new SubmissionResult(dto.Message, dto.Score, dto.WaitingForManualChecking,
                 isRight,
-                isRight == false ? dto.Output : null, checkingResult);
+                isRight == false ? dto.Output : null, checkingResult, botReviews.Count);
         }
         finally
         {

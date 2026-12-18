@@ -10,7 +10,7 @@ import com.intellij.ui.dsl.builder.panel
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.UserInfo
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnAuthService
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnAuthService
 import java.awt.RenderingHints
 import java.awt.geom.Ellipse2D
 import java.awt.image.BufferedImage

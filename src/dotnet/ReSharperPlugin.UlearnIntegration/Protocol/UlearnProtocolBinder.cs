@@ -77,6 +77,10 @@ public class UlearnProtocolBinder
             ct => ReplyToCommentAsync(request, ct),
             msg => new CommentReplyResponse(false, msg)));
 
+        model.AddComment.Set((lt, request) => RunAsync(lt,
+            ct => AddCommentAsync(request, ct),
+            msg => new AddCommentResponse(false, msg)));
+
         _ = RestoreSessionAsync();
     }
 
@@ -186,6 +190,12 @@ public class UlearnProtocolBinder
     {
         await commentsService.ReplyAsync(request.ParentCommentId, request.Text, ct);
         return new CommentReplyResponse(true, "");
+    }
+
+    private async Task<AddCommentResponse> AddCommentAsync(AddCommentRequest request, CancellationToken ct)
+    {
+        await commentsService.AddAsync(request.Text, ct);
+        return new AddCommentResponse(true, "");
     }
 
     private async Task RestoreSessionAsync()

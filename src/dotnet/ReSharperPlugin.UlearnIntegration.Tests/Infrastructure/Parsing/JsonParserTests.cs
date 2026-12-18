@@ -46,6 +46,21 @@ public class JsonParserTests
     }
 
     [Test]
+    public void GetLong_ReadsNumbersBiggerThanInt()
+    {
+        Assert.That(JsonParser.GetLong(Parse("""{ "id": 123456789012 }"""), "id"), Is.EqualTo(123456789012));
+    }
+
+    [TestCase("""{ "flag": true }""", true)]
+    [TestCase("""{ "flag": false }""", false)]
+    [TestCase("""{ "flag": "true" }""", false)]
+    [TestCase("""{ }""", false)]
+    public void GetBool_OnlyJsonBooleansCount(string json, bool expected)
+    {
+        Assert.That(JsonParser.GetBool(Parse(json), "flag"), Is.EqualTo(expected));
+    }
+
+    [Test]
     public void GetInt_ReturnsNumber()
     {
         Assert.That(JsonParser.GetInt(Parse("""{ "score": 20 }"""), "score"), Is.EqualTo(20));

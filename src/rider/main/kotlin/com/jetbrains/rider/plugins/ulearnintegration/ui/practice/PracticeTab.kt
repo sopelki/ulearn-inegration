@@ -12,14 +12,18 @@ import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.PracticeResponse
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
-import com.jetbrains.rider.plugins.ulearnintegration.ui.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
-import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
-import com.jetbrains.rider.plugins.ulearnintegration.ui.review.CodeExtension
-import com.jetbrains.rider.plugins.ulearnintegration.ui.user.FitImageView
-import com.jetbrains.rider.plugins.ulearnintegration.ui.user.FitImagesExtension
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.CodeExtension
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.FitImageView
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.FitImagesExtension
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.RoundedCard
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.VerticalStackLayout
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.htmlText
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
 import java.awt.*
 import java.awt.event.HierarchyEvent
 import java.awt.event.MouseAdapter
@@ -27,9 +31,11 @@ import java.awt.event.MouseEvent
 import java.net.URI
 import java.net.URL
 import javax.imageio.ImageIO
+import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JEditorPane
 import javax.swing.JPanel
+import javax.swing.SwingUtilities
 import javax.swing.event.HyperlinkEvent
 import javax.swing.plaf.basic.BasicTextUI
 import javax.swing.text.View
@@ -87,7 +93,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
         })
     }
 
-    private fun imageUrlAt(p: Point): URL? {
+    private fun imageUrlAt(point: Point): URL? {
         val ui = practicePane.ui as? BasicTextUI ?: return null
         val root = ui.getRootView(practicePane) ?: return null
         val insets = practicePane.insets
@@ -96,29 +102,51 @@ class PracticeTab(private val project: Project) : UlearnTab {
             practicePane.width - insets.left - insets.right,
             practicePane.height - insets.top - insets.bottom
         )
-        val src = findImageSrc(root, alloc, p) ?: return null
+        val src = findImageSrc(root, alloc, point) ?: return null
         return runCatching {
             val base = (practicePane.document as HTMLDocument).base.toURI()
             base.resolve(src).toURL()
         }.getOrNull()
     }
 
-    private fun findImageSrc(view: View, alloc: Shape, p: Point): String? {
+    private fun findImageSrc(view: View, alloc: Shape, point: Point): String? {
         if (view is ImageView) {
             val bounds = (view as? FitImageView)?.drawnBounds(alloc) ?: alloc.bounds
-            return if (bounds.contains(p)) {
+            return if (bounds.contains(point)) {
                 view.element.attributes.getAttribute(HTML.Attribute.SRC) as? String
             } else null
         }
         for (i in 0 until view.viewCount) {
             val childAlloc = view.getChildAllocation(i, alloc) ?: continue
-            findImageSrc(view.getView(i), childAlloc, p)?.let { return it }
+            findImageSrc(view.getView(i), childAlloc, point)?.let { return it }
         }
         return null
     }
 
+    // Подсказки, как на сайте: кнопка под текстом открывает их по одной
+    private var hints: List<String> = emptyList()
+    private var hintsPracticeId: String? = null
+    private var openedHints = 0
+
+    private val hintButton = JButton("Подсказка").apply {
+        addActionListener { openNextHint() }
+    }
+
+    private val hintsPanel = verticalStack(gap = 8).apply {
+        border = JBUI.Borders.empty(4, SIDE_PADDING, 16, SIDE_PADDING)
+        isVisible = false
+    }
+
+    // Текст задания и подсказки под ним. Фон берём у practicePane, чтобы подсказки не выделялись полосой
+    private val pageContent = object : JPanel(VerticalStackLayout(0)) {
+        override fun getBackground(): Color? = practicePane.background
+    }.apply {
+        add(practicePane)
+        add(hintsPanel)
+    }
+
     private val scrollPane = JBScrollPane(
-        WidthLimitedPanel(practicePane, JBUI.scale(MAX_TEXT_WIDTH + 2 * SIDE_PADDING))
+        WidthLimitedPanel(pageContent, JBUI.scale(MAX_TEXT_WIDTH + 2 * SIDE_PADDING))
     ).apply { border = JBUI.Borders.empty() }
 
     private val content = TabContent(scrollPane)
@@ -207,18 +235,58 @@ class PracticeTab(private val project: Project) : UlearnTab {
             practicePane.caretPosition = 0
             shownHtml = html
         }
+        setHints(practice)
         content.showContent()
     }
 
     private fun buildHtml(practice: PracticeInfo): String = buildString {
         append("<html><head><style>").append(PracticeHtml.css()).append("</style></head><body>")
         append(PracticeHtml.prepare(practice.html))
-        if (practice.hints.isNotEmpty()) {
-            append("<h3>Подсказки</h3><ol>")
-            practice.hints.forEach { append("<li>").append(PracticeHtml.prepareHint(it)).append("</li>") }
-            append("</ol>")
-        }
         append("</body></html>")
+    }
+
+    private fun setHints(practice: PracticeInfo) {
+        val newHints = practice.hints.toList()
+        val otherPractice = practice.id != hintsPracticeId
+        if (!otherPractice && newHints == hints) return
+
+        // Открытые подсказки сбрасываются только при смене практики, а не при каждом обновлении вкладки
+        if (otherPractice) openedHints = 0
+        hintsPracticeId = practice.id
+        hints = newHints
+        openedHints = minOf(openedHints, hints.size)
+        rebuildHints()
+    }
+
+    private fun openNextHint() {
+        if (openedHints >= hints.size) return
+        openedHints++
+        UlearnEvents.hintOpened()
+        rebuildHints()
+
+        // Прокручиваем к только что открытой подсказке
+        val opened = hintsPanel.getComponent(openedHints - 1) as? JComponent ?: return
+        SwingUtilities.invokeLater { opened.scrollRectToVisible(Rectangle(0, 0, opened.width, opened.height)) }
+    }
+
+    private fun rebuildHints() {
+        hintsPanel.removeAll()
+        hints.take(openedHints).forEachIndexed { index, hint ->
+            hintsPanel.add(RoundedCard(gap = 6).apply {
+                add(JBLabel("Подсказка ${index + 1}").apply { font = JBFont.label().asBold() })
+                add(htmlText(PracticeHtml.prepareHint(hint)))
+            })
+        }
+        if (openedHints < hints.size) {
+            hintButton.text = if (openedHints == 0) "Подсказка" else "Ещё подсказка"
+            hintsPanel.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+                isOpaque = false
+                add(hintButton)
+            })
+        }
+        hintsPanel.isVisible = hints.isNotEmpty()
+        hintsPanel.revalidate()
+        hintsPanel.repaint()
     }
 
     private fun openImage(url: URL) {

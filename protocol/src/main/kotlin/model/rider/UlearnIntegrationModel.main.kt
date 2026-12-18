@@ -41,6 +41,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("isRightAnswer", bool.nullable)
         field("output", string.nullable)
         field("checkingResult", string.nullable)
+        field("botReviewsCount", int)
     }
     
     private val SubmitResponse = structdef {
@@ -120,6 +121,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("finishPosition", int)
         field("codeFragment", string)
         field("renderedComment", string)
+        field("text", string)
         field("addingTime", string)
         field("comments", array(ResponseComment))
     }
@@ -158,6 +160,15 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("message", string)
     }
 
+    private val AddCommentRequest = structdef {
+        field("text", string)
+    }
+
+    private val AddCommentResponse = structdef {
+        field("isSuccess", bool)
+        field("message", string)
+    }
+
     init {
         call("login", LoginRequest, LoginResponse)
         call("logout", void, void)
@@ -167,6 +178,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         call("getReviews", void, ReviewsResponse)
         call("replyToReview", ReviewReplyRequest, ReviewReplyResponse)
         call("replyToComment", CommentReplyRequest, CommentReplyResponse)
+        call("addComment", AddCommentRequest, AddCommentResponse)
         property("currentUser", UserInfo.nullable)
     }
 }

@@ -22,9 +22,3 @@ public sealed record CommentDto(
     public bool IsPinned { get; } = IsPinned;
     public IReadOnlyList<CommentDto> Replies { get; } = Replies;
 }
-
-public sealed record CommentsPageDto(IReadOnlyList<CommentDto> Comments, int TotalCount)
-{
-    public IReadOnlyList<CommentDto> Comments { get; } = Comments;
-    public int TotalCount { get; } = TotalCount;
-}

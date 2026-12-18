@@ -27,6 +27,19 @@ public static class JsonParser
             ? value
             : defaultValue;
 
+    public static long GetLong(JsonElement obj, string name, long defaultValue = 0)
+        => Find(obj, name) is { ValueKind: JsonValueKind.Number } element && element.TryGetInt64(out var value)
+            ? value
+            : defaultValue;
+
+    public static bool GetBool(JsonElement obj, string name, bool defaultValue = false)
+        => Find(obj, name) switch
+        {
+            { ValueKind: JsonValueKind.True } => true,
+            { ValueKind: JsonValueKind.False } => false,
+            _ => defaultValue
+        };
+
     public static List<string> GetStringArray(JsonElement obj, string name)
     {
         var result = new List<string>();

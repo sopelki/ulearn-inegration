@@ -3,7 +3,7 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui.practice
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
-import com.jetbrains.rider.plugins.ulearnintegration.ui.review.CSharpHighlighter
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.CSharpHighlighter
 import java.awt.Color
 
 object PracticeHtml {
@@ -24,8 +24,8 @@ object PracticeHtml {
     private val ANY_TAG = Regex("<[^>]*>")
 
     fun prepare(html: String): String {
-        val withCode = PRE_BLOCK.replace(html) { m ->
-            "<div class=\"code\">" + wrapCode(m.groupValues[1]) + "</div>"
+        val withCode = PRE_BLOCK.replace(html) { match ->
+            "<div class=\"code\">" + wrapCode(match.groupValues[1]) + "</div>"
         }
         val padded = INLINE_CODE_OPEN.replace(withCode) { it.value + "&nbsp;" }
             .let { INLINE_CODE_CLOSE.replace(it, "&nbsp;</code>") }
@@ -33,8 +33,8 @@ object PracticeHtml {
     }
 
     fun prepareHint(html: String): String {
-        val plain = PRE_BLOCK.replace(html) { m ->
-            WHITESPACE.replace(CODE_TAG.replace(m.groupValues[1], "").trim(), " ")
+        val plain = PRE_BLOCK.replace(html) { match ->
+            WHITESPACE.replace(CODE_TAG.replace(match.groupValues[1], "").trim(), " ")
         }
         return prepare(plain)
     }
@@ -66,10 +66,10 @@ object PracticeHtml {
 
     internal fun highlight(code: String): String {
         val lines = mutableListOf(mutableListOf<CSharpHighlighter.Token>())
-        for (t in CSharpHighlighter.tokenize(code)) {
-            t.text.split("\n").forEachIndexed { i, part ->
-                if (i > 0) lines.add(mutableListOf())
-                if (part.isNotEmpty()) lines.last().add(CSharpHighlighter.Token(part, t.kind))
+        for (token in CSharpHighlighter.tokenize(code)) {
+            token.text.split("\n").forEachIndexed { index, part ->
+                if (index > 0) lines.add(mutableListOf())
+                if (part.isNotEmpty()) lines.last().add(CSharpHighlighter.Token(part, token.kind))
             }
         }
         return lines.joinToString("<br>") { renderLine(it) }
@@ -77,15 +77,15 @@ object PracticeHtml {
 
     private fun renderLine(tokens: List<CSharpHighlighter.Token>): String = buildString {
         var atStart = true
-        for (t in tokens) {
-            val escaped = t.text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            val text = if (atStart && t.text.isBlank()) {
+        for (token in tokens) {
+            val escaped = token.text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            val text = if (atStart && token.text.isBlank()) {
                 escaped.replace(" ", "&nbsp;")
             } else {
                 SPACE_RUN.replace(escaped) { "&nbsp;".repeat(it.value.length - 1) + " " }
             }
             atStart = false
-            val color = CSharpHighlighter.color(t.kind)
+            val color = CSharpHighlighter.color(token.kind)
             if (color == null) append(text) else append("<font color=\"").append(hex(color)).append("\">").append(text)
                 .append("</font>")
         }

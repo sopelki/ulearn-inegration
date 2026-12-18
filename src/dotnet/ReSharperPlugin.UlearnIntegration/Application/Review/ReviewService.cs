@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading;
@@ -17,7 +18,8 @@ public class ReviewService(
     IAuthApiClient authApiClient,
     IReviewApiClient reviewApiClient,
     PracticeService practiceService,
-    ISolutionFileProvider solutionFileProvider)
+    ISolutionFileProvider solutionFileProvider,
+    BotReviewStore botReviewStore)
 {
     // ReSharper disable once UnusedMember.Global
     public async Task<ReviewHistory> GetHistoryAsync(CancellationToken ct = default)
@@ -63,9 +65,9 @@ public class ReviewService(
             : reviewApiClient.ReplyAsync(reviewId, trimmed, ct);
     }
 
-    private static SubmissionReviews ToSubmission(SubmissionReviewsDto dto)
+    private SubmissionReviews ToSubmission(SubmissionReviewsDto dto)
     {
-        var reviews = dto.Reviews
+        var reviews = WithBotReviews(dto)
             .OrderBy(r => r.StartLine)
             .ThenBy(r => r.StartPosition)
             .Select(r => ToCodeReview(r, dto.Code))
@@ -73,6 +75,20 @@ public class ReviewService(
 
         return new SubmissionReviews(dto.Id, dto.Timestamp, dto.Code, reviews);
     }
+
+    // Добавляет замечания бота из ответа на отправку, если сервер не вернул их в списке версий
+    private IEnumerable<ReviewDto> WithBotReviews(SubmissionReviewsDto dto)
+    {
+        var known = dto.Reviews.Select(ReviewKey).ToHashSet();
+        var missing = botReviewStore.Get(dto.Id).Where(r => !known.Contains(ReviewKey(r)));
+        return dto.Reviews.Concat(missing);
+    }
+
+    // У замечания без номера (Id = 0) сравниваем место в коде и текст
+    private static object ReviewKey(ReviewDto review) =>
+        review.Id != 0
+            ? review.Id
+            : (review.StartLine, review.StartPosition, review.FinishLine, review.FinishPosition, review.Text);
 
     private static CodeReview ToCodeReview(ReviewDto dto, string code) =>
         new(dto.Id,
@@ -83,6 +99,7 @@ public class ReviewService(
             dto.FinishPosition,
             ExtractFragment(code, dto.StartLine, dto.StartPosition, dto.FinishLine, dto.FinishPosition),
             dto.RenderedComment,
+            dto.Text,
             dto.AddingTime,
             [
                 .. dto.Comments.Select(c =>

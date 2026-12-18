@@ -37,11 +37,12 @@ import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.ReviewComment
 import com.jetbrains.rd.ide.model.ReviewsResponse
 import com.jetbrains.rd.ide.model.SubmissionVersion
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings.ReviewPosition
-import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings.ReviewPosition
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.RoundedCard
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel
 import java.awt.Color
 import java.awt.Cursor
 import java.awt.Dimension

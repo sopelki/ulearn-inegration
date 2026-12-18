@@ -3,28 +3,6 @@ using System.Collections.Generic;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Review;
 
-public sealed record ReviewAuthorDto(string FirstName, string LastName, string VisibleName, string AvatarUrl)
-{
-    public string FirstName { get; } = FirstName;
-    public string LastName { get; } = LastName;
-    public string VisibleName { get; } = VisibleName;
-    public string AvatarUrl { get; } = AvatarUrl;
-}
-
-public sealed record ReviewReplyDto(
-    int Id,
-    ReviewAuthorDto Author,
-    string Text,
-    string RenderedText,
-    DateTimeOffset? PublishTime)
-{
-    public int Id { get; } = Id;
-    public ReviewAuthorDto Author { get; } = Author;
-    public string Text { get; } = Text;
-    public string RenderedText { get; } = RenderedText;
-    public DateTimeOffset? PublishTime { get; } = PublishTime;
-}
-
 public sealed record ReviewDto(
     int Id,
     ReviewAuthorDto Author,
@@ -33,6 +11,7 @@ public sealed record ReviewDto(
     int FinishLine,
     int FinishPosition,
     string RenderedComment,
+    string Text,
     DateTimeOffset? AddingTime,
     IReadOnlyList<ReviewReplyDto> Comments)
 {
@@ -43,18 +22,7 @@ public sealed record ReviewDto(
     public int FinishLine { get; } = FinishLine;
     public int FinishPosition { get; } = FinishPosition;
     public string RenderedComment { get; } = RenderedComment;
+    public string Text { get; } = Text;
     public DateTimeOffset? AddingTime { get; } = AddingTime;
     public IReadOnlyList<ReviewReplyDto> Comments { get; } = Comments;
-}
-
-public sealed record SubmissionReviewsDto(
-    long Id,
-    DateTimeOffset? Timestamp,
-    string Code,
-    IReadOnlyList<ReviewDto> Reviews)
-{
-    public long Id { get; } = Id;
-    public DateTimeOffset? Timestamp { get; } = Timestamp;
-    public string Code { get; } = Code;
-    public IReadOnlyList<ReviewDto> Reviews { get; } = Reviews;
 }

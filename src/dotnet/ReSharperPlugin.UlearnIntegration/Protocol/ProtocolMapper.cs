@@ -21,7 +21,8 @@ internal static class ProtocolMapper
             score: practice.Score);
     
     public static SubmissionInfo ToSubmissionInfo(this SubmissionResult result) =>
-        new(result.Message, result.Score, result.WaitingForManualChecking, result.IsRightAnswer, result.Output, result.CheckResult);
+        new(result.Message, result.Score, result.WaitingForManualChecking, result.IsRightAnswer, result.Output,
+            result.CheckResult, result.BotReviewsCount);
     
     public static SlideCommentInfo ToCommentInfo(this Comment comment) =>
         new(comment.Id,
@@ -77,6 +78,7 @@ internal static class ProtocolMapper
             review.FinishPosition,
             review.CodeFragment,
             review.RenderedComment,
+            review.Text ?? "",
             ServerTime.Format(review.AddingTime),
             [.. review.Replies.Select(ToResponseComment)]);
 

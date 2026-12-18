@@ -66,71 +66,16 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
 
     private static SubmissionReviewsDto ParseSubmission(JsonElement submission)
     {
-        var reviews = ParseReviews(JsonParser.Find(submission, "automaticChecking"))
-            .Concat(ParseReviews(JsonParser.Find(submission, "manualChecking")))
+        var reviews = ReviewJsonParser.ParseReviews(JsonParser.Find(submission, "automaticChecking"))
+            .Concat(ReviewJsonParser.ParseReviews(JsonParser.Find(submission, "manualChecking")))
             .GroupBy(r => r.Id)
             .Select(g => g.First())
             .ToList();
 
         return new SubmissionReviewsDto(
-            GetLong(submission, "id"),
+            JsonParser.GetLong(submission, "id"),
             ServerTime.Parse(JsonParser.GetString(submission, "timestamp")),
             JsonParser.GetString(submission, "code") ?? "",
             reviews);
     }
-
-    private static IEnumerable<ReviewDto> ParseReviews(JsonElement? checking)
-    {
-        if (checking is not { ValueKind: JsonValueKind.Object } obj
-            || JsonParser.Find(obj, "reviews") is not { ValueKind: JsonValueKind.Array } reviews)
-            return [];
-
-        return reviews.EnumerateArray()
-            .Where(r => r.ValueKind == JsonValueKind.Object)
-            .Select(ParseReview);
-    }
-
-    private static ReviewDto ParseReview(JsonElement review)
-    {
-        var replies = JsonParser.Find(review, "comments") is { ValueKind: JsonValueKind.Array } comments
-            ? comments.EnumerateArray().Where(c => c.ValueKind == JsonValueKind.Object).Select(ParseReply).ToList()
-            : [];
-
-        return new ReviewDto(
-            JsonParser.GetInt(review, "id"),
-            ParseAuthor(JsonParser.Find(review, "author")),
-            JsonParser.GetInt(review, "startLine"),
-            JsonParser.GetInt(review, "startPosition"),
-            JsonParser.GetInt(review, "finishLine"),
-            JsonParser.GetInt(review, "finishPosition"),
-            JsonParser.GetString(review, "renderedComment") ?? JsonParser.GetString(review, "comment") ?? "",
-            ServerTime.Parse(JsonParser.GetString(review, "addingTime")),
-            replies);
-    }
-
-    private static ReviewReplyDto ParseReply(JsonElement reply) =>
-        new(JsonParser.GetInt(reply, "id"),
-            ParseAuthor(JsonParser.Find(reply, "author")) ?? unknownAuthor,
-            JsonParser.GetString(reply, "text") ?? "",
-            JsonParser.GetString(reply, "renderedText") ?? "",
-            ServerTime.Parse(JsonParser.GetString(reply, "publishTime")));
-
-    private static ReviewAuthorDto ParseAuthor(JsonElement? author)
-    {
-        if (author is not { ValueKind: JsonValueKind.Object } obj)
-            return null;
-
-        return new ReviewAuthorDto(
-            JsonParser.GetString(obj, "firstName") ?? "",
-            JsonParser.GetString(obj, "lastName") ?? "",
-            JsonParser.GetString(obj, "visibleName") ?? "Пользователь",
-            JsonParser.GetString(obj, "avatarUrl"));
-    }
-
-    private static readonly ReviewAuthorDto unknownAuthor = new("", "", "Пользователь", null);
-
-    private static long GetLong(JsonElement obj, string name) =>
-        JsonParser.Find(obj, name) is { ValueKind: JsonValueKind.Number } number && number.TryGetInt64(out var value)
-            ? value
-            : 0;
 }

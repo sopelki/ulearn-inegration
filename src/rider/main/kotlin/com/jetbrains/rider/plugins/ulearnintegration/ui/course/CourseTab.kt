@@ -9,11 +9,11 @@ import com.intellij.ui.JBColor
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnCatalogService
-import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
 import com.jetbrains.rider.plugins.ulearnintegration.domain.ProjectBinding
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.UlearnProjectFile
+import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnCatalogService
+import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
