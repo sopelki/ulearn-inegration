@@ -16,23 +16,43 @@ public static class ApiErrors
         catch (ApiException ex) when (ex.ResponseStatusCode is 401 or 403)
         {
             throw new UlearnUnauthorizedException(
-                "Ulearn отказал в доступе. Войдите в аккаунт заново и попробуйте ещё раз.", ex);
+                "Ulearn отказал в доступе.",
+                ex);
         }
         catch (ApiException ex) when (ex.ResponseStatusCode == 400)
         {
-            throw new UlearnException("Ulearn отклонил запрос: неверные параметры (400).", ex);
+            throw new UlearnException(
+                UlearnErrorCode.InvalidRequest,
+                "Ulearn отклонил запрос: неверные параметры (400).",
+                ex);
+        }
+        catch (ApiException ex) when (ex.ResponseStatusCode >= 500)
+        {
+            throw new UlearnException(
+                UlearnErrorCode.ServerError,
+                $"Ulearn вернул ошибку сервера {ex.ResponseStatusCode}.",
+                ex);
         }
         catch (ApiException ex)
         {
-            throw new UlearnException($"Сервер Ulearn вернул ошибку {ex.ResponseStatusCode}.", ex);
+            throw new UlearnException(
+                UlearnErrorCode.Unknown,
+                $"Сервер Ulearn вернул ошибку {ex.ResponseStatusCode}.",
+                ex);
         }
         catch (HttpRequestException ex)
         {
-            throw new UlearnException("Не удалось связаться с сервером Ulearn.", ex);
+            throw new UlearnException(
+                UlearnErrorCode.NetworkUnavailable,
+                "Не удалось связаться с сервером Ulearn.",
+                ex);
         }
         catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException)
         {
-            throw new UlearnException("Сервер Ulearn не ответил вовремя.", ex);
+            throw new UlearnException(
+                UlearnErrorCode.Timeout,
+                "Сервер Ulearn не ответил вовремя.",
+                ex);
         }
     }
 }

@@ -134,7 +134,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => -7560930764173300299L;
+    protected override long SerializationHash => -4090146195066978345L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -186,7 +186,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:163</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:175</p>
   /// </summary>
   public sealed class AddCommentRequest : IPrintable, IEquatable<AddCommentRequest>
   {
@@ -271,7 +271,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:167</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:179</p>
   /// </summary>
   public sealed class AddCommentResponse : IPrintable, IEquatable<AddCommentResponse>
   {
@@ -279,25 +279,29 @@ namespace JetBrains.Rider.Model
     //public fields
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
     public AddCommentResponse(
       bool isSuccess,
-      [NotNull] string message
+      [NotNull] string message,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
       
       IsSuccess = isSuccess;
       Message = message;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
+      error = Error;
     }
     //statics
     
@@ -305,15 +309,19 @@ namespace JetBrains.Rider.Model
     {
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
-      var _result = new AddCommentResponse(isSuccess, message);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new AddCommentResponse(isSuccess, message, error);
       return _result;
     };
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<AddCommentResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -331,7 +339,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -340,6 +348,7 @@ namespace JetBrains.Rider.Model
         var hash = 0;
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -350,6 +359,7 @@ namespace JetBrains.Rider.Model
       using (printer.IndentCookie()) {
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -364,7 +374,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:101</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:110</p>
   /// </summary>
   public sealed class AuthorInfo : IPrintable, IEquatable<AuthorInfo>
   {
@@ -477,7 +487,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:153</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:164</p>
   /// </summary>
   public sealed class CommentReplyRequest : IPrintable, IEquatable<CommentReplyRequest>
   {
@@ -570,7 +580,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:158</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:169</p>
   /// </summary>
   public sealed class CommentReplyResponse : IPrintable, IEquatable<CommentReplyResponse>
   {
@@ -578,25 +588,29 @@ namespace JetBrains.Rider.Model
     //public fields
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
     public CommentReplyResponse(
       bool isSuccess,
-      [NotNull] string message
+      [NotNull] string message,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
       
       IsSuccess = isSuccess;
       Message = message;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
+      error = Error;
     }
     //statics
     
@@ -604,15 +618,19 @@ namespace JetBrains.Rider.Model
     {
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
-      var _result = new CommentReplyResponse(isSuccess, message);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new CommentReplyResponse(isSuccess, message, error);
       return _result;
     };
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<CommentReplyResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -630,7 +648,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -639,6 +657,7 @@ namespace JetBrains.Rider.Model
         var hash = 0;
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -649,6 +668,7 @@ namespace JetBrains.Rider.Model
       using (printer.IndentCookie()) {
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -663,7 +683,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:10</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:15</p>
   /// </summary>
   public sealed class LoginRequest : IPrintable, IEquatable<LoginRequest>
   {
@@ -757,7 +777,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:15</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:20</p>
   /// </summary>
   public sealed class LoginResponse : IPrintable, IEquatable<LoginResponse>
   {
@@ -765,25 +785,29 @@ namespace JetBrains.Rider.Model
     //public fields
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
     public LoginResponse(
       bool isSuccess,
-      [NotNull] string message
+      [NotNull] string message,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
       
       IsSuccess = isSuccess;
       Message = message;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
+      error = Error;
     }
     //statics
     
@@ -791,15 +815,19 @@ namespace JetBrains.Rider.Model
     {
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
-      var _result = new LoginResponse(isSuccess, message);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new LoginResponse(isSuccess, message, error);
       return _result;
     };
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<LoginResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -817,7 +845,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -826,6 +854,7 @@ namespace JetBrains.Rider.Model
         var hash = 0;
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -835,6 +864,101 @@ namespace JetBrains.Rider.Model
       printer.Println("LoginResponse (");
       using (printer.IndentCookie()) {
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
+        printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
+      }
+      printer.Print(")");
+    }
+    //toString
+    public override string ToString()
+    {
+      var printer = new SingleLinePrettyPrinter();
+      Print(printer);
+      return printer.ToString();
+    }
+  }
+  
+  
+  /// <summary>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:10</p>
+  /// </summary>
+  public sealed class OperationError : IPrintable, IEquatable<OperationError>
+  {
+    //fields
+    //public fields
+    [NotNull] public string Code {get; private set;}
+    [NotNull] public string Message {get; private set;}
+    
+    //private fields
+    //primary constructor
+    public OperationError(
+      [NotNull] string code,
+      [NotNull] string message
+    )
+    {
+      if (code == null) throw new ArgumentNullException("code");
+      if (message == null) throw new ArgumentNullException("message");
+      
+      Code = code;
+      Message = message;
+    }
+    //secondary constructor
+    //deconstruct trait
+    public void Deconstruct([NotNull] out string code, [NotNull] out string message)
+    {
+      code = Code;
+      message = Message;
+    }
+    //statics
+    
+    public static CtxReadDelegate<OperationError> Read = (ctx, reader) => 
+    {
+      var code = reader.ReadString();
+      var message = reader.ReadString();
+      var _result = new OperationError(code, message);
+      return _result;
+    };
+    
+    public static CtxWriteDelegate<OperationError> Write = (ctx, writer, value) => 
+    {
+      writer.Write(value.Code);
+      writer.Write(value.Message);
+    };
+    
+    //constants
+    
+    //custom body
+    //methods
+    //equals trait
+    public override bool Equals(object obj)
+    {
+      if (ReferenceEquals(null, obj)) return false;
+      if (ReferenceEquals(this, obj)) return true;
+      if (obj.GetType() != GetType()) return false;
+      return Equals((OperationError) obj);
+    }
+    public bool Equals(OperationError other)
+    {
+      if (ReferenceEquals(null, other)) return false;
+      if (ReferenceEquals(this, other)) return true;
+      return Code == other.Code && Message == other.Message;
+    }
+    //hash code trait
+    public override int GetHashCode()
+    {
+      unchecked {
+        var hash = 0;
+        hash = hash * 31 + Code.GetHashCode();
+        hash = hash * 31 + Message.GetHashCode();
+        return hash;
+      }
+    }
+    //pretty print
+    public void Print(PrettyPrinter printer)
+    {
+      printer.Println("OperationError (");
+      using (printer.IndentCookie()) {
+        printer.Print("code = "); Code.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
@@ -850,7 +974,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:26</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:32</p>
   /// </summary>
   public sealed class PracticeInfo : IPrintable, IEquatable<PracticeInfo>
   {
@@ -999,7 +1123,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:59</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:66</p>
   /// </summary>
   public sealed class PracticeRequest : IPrintable, IEquatable<PracticeRequest>
   {
@@ -1082,7 +1206,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:63</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:70</p>
   /// </summary>
   public sealed class PracticeResponse : IPrintable, IEquatable<PracticeResponse>
   {
@@ -1091,13 +1215,15 @@ namespace JetBrains.Rider.Model
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
     [CanBeNull] public PracticeInfo Practice {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
     public PracticeResponse(
       bool isSuccess,
       [NotNull] string message,
-      [CanBeNull] PracticeInfo practice
+      [CanBeNull] PracticeInfo practice,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -1105,14 +1231,16 @@ namespace JetBrains.Rider.Model
       IsSuccess = isSuccess;
       Message = message;
       Practice = practice;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out PracticeInfo practice)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out PracticeInfo practice, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
       practice = Practice;
+      error = Error;
     }
     //statics
     
@@ -1121,18 +1249,22 @@ namespace JetBrains.Rider.Model
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
       var practice = ReadPracticeInfoNullable(ctx, reader);
-      var _result = new PracticeResponse(isSuccess, message, practice);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new PracticeResponse(isSuccess, message, practice, error);
       return _result;
     };
     public static CtxReadDelegate<PracticeInfo> ReadPracticeInfoNullable = PracticeInfo.Read.NullableClass();
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<PracticeResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
       WritePracticeInfoNullable(ctx, writer, value.Practice);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
     public static  CtxWriteDelegate<PracticeInfo> WritePracticeInfoNullable = PracticeInfo.Write.NullableClass();
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -1150,7 +1282,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Practice, other.Practice);
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Practice, other.Practice) && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1160,6 +1292,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
         hash = hash * 31 + (Practice != null ? Practice.GetHashCode() : 0);
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -1171,6 +1304,7 @@ namespace JetBrains.Rider.Model
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("practice = "); Practice.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -1185,7 +1319,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:108</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:117</p>
   /// </summary>
   public sealed class ResponseComment : IPrintable, IEquatable<ResponseComment>
   {
@@ -1297,7 +1431,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:115</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:124</p>
   /// </summary>
   public sealed class ReviewComment : IPrintable, IEquatable<ReviewComment>
   {
@@ -1470,7 +1604,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:143</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:153</p>
   /// </summary>
   public sealed class ReviewReplyRequest : IPrintable, IEquatable<ReviewReplyRequest>
   {
@@ -1563,7 +1697,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:148</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:158</p>
   /// </summary>
   public sealed class ReviewReplyResponse : IPrintable, IEquatable<ReviewReplyResponse>
   {
@@ -1571,25 +1705,29 @@ namespace JetBrains.Rider.Model
     //public fields
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
     public ReviewReplyResponse(
       bool isSuccess,
-      [NotNull] string message
+      [NotNull] string message,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
       
       IsSuccess = isSuccess;
       Message = message;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
+      error = Error;
     }
     //statics
     
@@ -1597,15 +1735,19 @@ namespace JetBrains.Rider.Model
     {
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
-      var _result = new ReviewReplyResponse(isSuccess, message);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new ReviewReplyResponse(isSuccess, message, error);
       return _result;
     };
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<ReviewReplyResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -1623,7 +1765,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1632,6 +1774,7 @@ namespace JetBrains.Rider.Model
         var hash = 0;
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -1642,6 +1785,7 @@ namespace JetBrains.Rider.Model
       using (printer.IndentCookie()) {
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -1656,7 +1800,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:136</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:145</p>
   /// </summary>
   public sealed class ReviewsResponse : IPrintable, IEquatable<ReviewsResponse>
   {
@@ -1666,6 +1810,7 @@ namespace JetBrains.Rider.Model
     [NotNull] public string Message {get; private set;}
     [NotNull] public SubmissionVersion[] Submissions {get; private set;}
     [CanBeNull] public string SolutionFilePath {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
@@ -1673,7 +1818,8 @@ namespace JetBrains.Rider.Model
       bool isSuccess,
       [NotNull] string message,
       [NotNull] SubmissionVersion[] submissions,
-      [CanBeNull] string solutionFilePath
+      [CanBeNull] string solutionFilePath,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -1683,15 +1829,17 @@ namespace JetBrains.Rider.Model
       Message = message;
       Submissions = submissions;
       SolutionFilePath = solutionFilePath;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SubmissionVersion[] submissions, [CanBeNull] out string solutionFilePath)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SubmissionVersion[] submissions, [CanBeNull] out string solutionFilePath, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
       submissions = Submissions;
       solutionFilePath = SolutionFilePath;
+      error = Error;
     }
     //statics
     
@@ -1701,11 +1849,13 @@ namespace JetBrains.Rider.Model
       var message = reader.ReadString();
       var submissions = ReadSubmissionVersionArray(ctx, reader);
       var solutionFilePath = ReadStringNullable(ctx, reader);
-      var _result = new ReviewsResponse(isSuccess, message, submissions, solutionFilePath);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new ReviewsResponse(isSuccess, message, submissions, solutionFilePath, error);
       return _result;
     };
     public static CtxReadDelegate<SubmissionVersion[]> ReadSubmissionVersionArray = SubmissionVersion.Read.Array();
     public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<ReviewsResponse> Write = (ctx, writer, value) => 
     {
@@ -1713,9 +1863,11 @@ namespace JetBrains.Rider.Model
       writer.Write(value.Message);
       WriteSubmissionVersionArray(ctx, writer, value.Submissions);
       WriteStringNullable(ctx, writer, value.SolutionFilePath);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
     public static  CtxWriteDelegate<SubmissionVersion[]> WriteSubmissionVersionArray = SubmissionVersion.Write.Array();
     public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -1733,7 +1885,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message && Submissions.SequenceEqual(other.Submissions) && Equals(SolutionFilePath, other.SolutionFilePath);
+      return IsSuccess == other.IsSuccess && Message == other.Message && Submissions.SequenceEqual(other.Submissions) && Equals(SolutionFilePath, other.SolutionFilePath) && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1744,6 +1896,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + Message.GetHashCode();
         hash = hash * 31 + Submissions.ContentHashCode();
         hash = hash * 31 + (SolutionFilePath != null ? SolutionFilePath.GetHashCode() : 0);
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -1756,6 +1909,7 @@ namespace JetBrains.Rider.Model
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("submissions = "); Submissions.PrintEx(printer); printer.Println();
         printer.Print("solutionFilePath = "); SolutionFilePath.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -1770,7 +1924,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:78</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:86</p>
   /// </summary>
   public sealed class SlideCommentInfo : IPrintable, IEquatable<SlideCommentInfo>
   {
@@ -1918,7 +2072,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:69</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:77</p>
   /// </summary>
   public sealed class SlideCommentReplyInfo : IPrintable, IEquatable<SlideCommentReplyInfo>
   {
@@ -2047,7 +2201,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:89</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:97</p>
   /// </summary>
   public sealed class SlideCommentsRequest : IPrintable, IEquatable<SlideCommentsRequest>
   {
@@ -2138,7 +2292,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:94</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:102</p>
   /// </summary>
   public sealed class SlideCommentsResponse : IPrintable, IEquatable<SlideCommentsResponse>
   {
@@ -2148,6 +2302,7 @@ namespace JetBrains.Rider.Model
     [NotNull] public string Message {get; private set;}
     [NotNull] public SlideCommentInfo[] Comments {get; private set;}
     public int TotalCount {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
@@ -2155,7 +2310,8 @@ namespace JetBrains.Rider.Model
       bool isSuccess,
       [NotNull] string message,
       [NotNull] SlideCommentInfo[] comments,
-      int totalCount
+      int totalCount,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -2165,15 +2321,17 @@ namespace JetBrains.Rider.Model
       Message = message;
       Comments = comments;
       TotalCount = totalCount;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SlideCommentInfo[] comments, out int totalCount)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [NotNull] out SlideCommentInfo[] comments, out int totalCount, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
       comments = Comments;
       totalCount = TotalCount;
+      error = Error;
     }
     //statics
     
@@ -2183,10 +2341,12 @@ namespace JetBrains.Rider.Model
       var message = reader.ReadString();
       var comments = ReadSlideCommentInfoArray(ctx, reader);
       var totalCount = reader.ReadInt();
-      var _result = new SlideCommentsResponse(isSuccess, message, comments, totalCount);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new SlideCommentsResponse(isSuccess, message, comments, totalCount, error);
       return _result;
     };
     public static CtxReadDelegate<SlideCommentInfo[]> ReadSlideCommentInfoArray = SlideCommentInfo.Read.Array();
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<SlideCommentsResponse> Write = (ctx, writer, value) => 
     {
@@ -2194,8 +2354,10 @@ namespace JetBrains.Rider.Model
       writer.Write(value.Message);
       WriteSlideCommentInfoArray(ctx, writer, value.Comments);
       writer.Write(value.TotalCount);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
     public static  CtxWriteDelegate<SlideCommentInfo[]> WriteSlideCommentInfoArray = SlideCommentInfo.Write.Array();
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -2213,7 +2375,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message && Comments.SequenceEqual(other.Comments) && TotalCount == other.TotalCount;
+      return IsSuccess == other.IsSuccess && Message == other.Message && Comments.SequenceEqual(other.Comments) && TotalCount == other.TotalCount && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -2224,6 +2386,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + Message.GetHashCode();
         hash = hash * 31 + Comments.ContentHashCode();
         hash = hash * 31 + TotalCount.GetHashCode();
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -2236,6 +2399,7 @@ namespace JetBrains.Rider.Model
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("comments = "); Comments.PrintEx(printer); printer.Println();
         printer.Print("totalCount = "); TotalCount.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -2250,7 +2414,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:37</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:43</p>
   /// </summary>
   public sealed class SubmissionInfo : IPrintable, IEquatable<SubmissionInfo>
   {
@@ -2387,7 +2551,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:129</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:138</p>
   /// </summary>
   public sealed class SubmissionVersion : IPrintable, IEquatable<SubmissionVersion>
   {
@@ -2500,7 +2664,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:53</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:60</p>
   /// </summary>
   public sealed class SubmitRequest : IPrintable, IEquatable<SubmitRequest>
   {
@@ -2604,7 +2768,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:47</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:53</p>
   /// </summary>
   public sealed class SubmitResponse : IPrintable, IEquatable<SubmitResponse>
   {
@@ -2613,13 +2777,15 @@ namespace JetBrains.Rider.Model
     public bool IsSuccess {get; private set;}
     [NotNull] public string Message {get; private set;}
     [CanBeNull] public SubmissionInfo Submission {get; private set;}
+    [CanBeNull] public OperationError Error {get; private set;}
     
     //private fields
     //primary constructor
     public SubmitResponse(
       bool isSuccess,
       [NotNull] string message,
-      [CanBeNull] SubmissionInfo submission
+      [CanBeNull] SubmissionInfo submission,
+      [CanBeNull] OperationError error
     )
     {
       if (message == null) throw new ArgumentNullException("message");
@@ -2627,14 +2793,16 @@ namespace JetBrains.Rider.Model
       IsSuccess = isSuccess;
       Message = message;
       Submission = submission;
+      Error = error;
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out SubmissionInfo submission)
+    public void Deconstruct(out bool isSuccess, [NotNull] out string message, [CanBeNull] out SubmissionInfo submission, [CanBeNull] out OperationError error)
     {
       isSuccess = IsSuccess;
       message = Message;
       submission = Submission;
+      error = Error;
     }
     //statics
     
@@ -2643,18 +2811,22 @@ namespace JetBrains.Rider.Model
       var isSuccess = reader.ReadBool();
       var message = reader.ReadString();
       var submission = ReadSubmissionInfoNullable(ctx, reader);
-      var _result = new SubmitResponse(isSuccess, message, submission);
+      var error = ReadOperationErrorNullable(ctx, reader);
+      var _result = new SubmitResponse(isSuccess, message, submission, error);
       return _result;
     };
     public static CtxReadDelegate<SubmissionInfo> ReadSubmissionInfoNullable = SubmissionInfo.Read.NullableClass();
+    public static CtxReadDelegate<OperationError> ReadOperationErrorNullable = OperationError.Read.NullableClass();
     
     public static CtxWriteDelegate<SubmitResponse> Write = (ctx, writer, value) => 
     {
       writer.Write(value.IsSuccess);
       writer.Write(value.Message);
       WriteSubmissionInfoNullable(ctx, writer, value.Submission);
+      WriteOperationErrorNullable(ctx, writer, value.Error);
     };
     public static  CtxWriteDelegate<SubmissionInfo> WriteSubmissionInfoNullable = SubmissionInfo.Write.NullableClass();
+    public static  CtxWriteDelegate<OperationError> WriteOperationErrorNullable = OperationError.Write.NullableClass();
     
     //constants
     
@@ -2672,7 +2844,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Submission, other.Submission);
+      return IsSuccess == other.IsSuccess && Message == other.Message && Equals(Submission, other.Submission) && Equals(Error, other.Error);
     }
     //hash code trait
     public override int GetHashCode()
@@ -2682,6 +2854,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + IsSuccess.GetHashCode();
         hash = hash * 31 + Message.GetHashCode();
         hash = hash * 31 + (Submission != null ? Submission.GetHashCode() : 0);
+        hash = hash * 31 + (Error != null ? Error.GetHashCode() : 0);
         return hash;
       }
     }
@@ -2693,6 +2866,7 @@ namespace JetBrains.Rider.Model
         printer.Print("isSuccess = "); IsSuccess.PrintEx(printer); printer.Println();
         printer.Print("message = "); Message.PrintEx(printer); printer.Println();
         printer.Print("submission = "); Submission.PrintEx(printer); printer.Println();
+        printer.Print("error = "); Error.PrintEx(printer); printer.Println();
       }
       printer.Print(")");
     }
@@ -2707,7 +2881,7 @@ namespace JetBrains.Rider.Model
   
   
   /// <summary>
-  /// <p>Generated from: UlearnIntegrationModel.main.kt:20</p>
+  /// <p>Generated from: UlearnIntegrationModel.main.kt:26</p>
   /// </summary>
   public sealed class UserInfo : IPrintable, IEquatable<UserInfo>
   {

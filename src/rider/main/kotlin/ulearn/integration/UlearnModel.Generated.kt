@@ -36,6 +36,7 @@ class UlearnModel private constructor(
         
         override fun registerSerializersCore(serializers: ISerializers)  {
             val classLoader = javaClass.classLoader
+            serializers.register(LazyCompanionMarshaller(RdId(2646037310331093972), classLoader, "com.jetbrains.rd.ide.model.OperationError"))
             serializers.register(LazyCompanionMarshaller(RdId(-1456312260941647207), classLoader, "com.jetbrains.rd.ide.model.LoginRequest"))
             serializers.register(LazyCompanionMarshaller(RdId(-8252191941719026313), classLoader, "com.jetbrains.rd.ide.model.LoginResponse"))
             serializers.register(LazyCompanionMarshaller(RdId(18648563943500), classLoader, "com.jetbrains.rd.ide.model.UserInfo"))
@@ -67,7 +68,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = -7560930764173300299L
+        const val serializationHash = -4090146195066978345L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -161,7 +162,7 @@ val Solution.ulearnModel get() = getOrCreateExtension("ulearnModel", ::UlearnMod
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:163]
+ * #### Generated from [UlearnIntegrationModel.main.kt:175]
  */
 data class AddCommentRequest (
     val text: String
@@ -224,16 +225,18 @@ data class AddCommentRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:167]
+ * #### Generated from [UlearnIntegrationModel.main.kt:179]
  */
 data class AddCommentResponse (
     val isSuccess: Boolean,
-    val message: String
+    val message: String,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
         buffer.writeBool(isSuccess)
         buffer.writeString(message)
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -245,7 +248,8 @@ data class AddCommentResponse (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): AddCommentResponse  {
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
-            return AddCommentResponse(isSuccess, message)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return AddCommentResponse(isSuccess, message, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: AddCommentResponse)  {
@@ -267,6 +271,7 @@ data class AddCommentResponse (
         
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -275,6 +280,7 @@ data class AddCommentResponse (
         var __r = 0
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -283,6 +289,7 @@ data class AddCommentResponse (
         printer.indent {
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -293,7 +300,7 @@ data class AddCommentResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:101]
+ * #### Generated from [UlearnIntegrationModel.main.kt:110]
  */
 data class AuthorInfo (
     val firstName: String,
@@ -374,7 +381,7 @@ data class AuthorInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:153]
+ * #### Generated from [UlearnIntegrationModel.main.kt:164]
  */
 data class CommentReplyRequest (
     val parentCommentId: Int,
@@ -443,16 +450,18 @@ data class CommentReplyRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:158]
+ * #### Generated from [UlearnIntegrationModel.main.kt:169]
  */
 data class CommentReplyResponse (
     val isSuccess: Boolean,
-    val message: String
+    val message: String,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
         buffer.writeBool(isSuccess)
         buffer.writeString(message)
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -464,7 +473,8 @@ data class CommentReplyResponse (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): CommentReplyResponse  {
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
-            return CommentReplyResponse(isSuccess, message)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return CommentReplyResponse(isSuccess, message, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: CommentReplyResponse)  {
@@ -486,6 +496,7 @@ data class CommentReplyResponse (
         
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -494,6 +505,7 @@ data class CommentReplyResponse (
         var __r = 0
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -502,6 +514,7 @@ data class CommentReplyResponse (
         printer.indent {
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -512,7 +525,7 @@ data class CommentReplyResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:10]
+ * #### Generated from [UlearnIntegrationModel.main.kt:15]
  */
 data class LoginRequest (
     val login: String,
@@ -581,16 +594,18 @@ data class LoginRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:15]
+ * #### Generated from [UlearnIntegrationModel.main.kt:20]
  */
 data class LoginResponse (
     val isSuccess: Boolean,
-    val message: String
+    val message: String,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
         buffer.writeBool(isSuccess)
         buffer.writeString(message)
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -602,7 +617,8 @@ data class LoginResponse (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): LoginResponse  {
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
-            return LoginResponse(isSuccess, message)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return LoginResponse(isSuccess, message, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: LoginResponse)  {
@@ -624,6 +640,7 @@ data class LoginResponse (
         
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -632,6 +649,7 @@ data class LoginResponse (
         var __r = 0
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -639,6 +657,76 @@ data class LoginResponse (
         printer.println("LoginResponse (")
         printer.indent {
             print("isSuccess = "); isSuccess.print(printer); println()
+            print("message = "); message.print(printer); println()
+            print("error = "); error.print(printer); println()
+        }
+        printer.print(")")
+    }
+    //deepClone
+    //contexts
+    //threading
+}
+
+
+/**
+ * #### Generated from [UlearnIntegrationModel.main.kt:10]
+ */
+data class OperationError (
+    val code: String,
+    val message: String
+) : IPrintable {
+    //write-marshaller
+    private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
+        buffer.writeString(code)
+        buffer.writeString(message)
+    }
+    //companion
+    
+    companion object : IMarshaller<OperationError> {
+        override val _type: KClass<OperationError> = OperationError::class
+        override val id: RdId get() = RdId(2646037310331093972)
+        
+        @Suppress("UNCHECKED_CAST")
+        override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): OperationError  {
+            val code = buffer.readString()
+            val message = buffer.readString()
+            return OperationError(code, message)
+        }
+        
+        override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: OperationError)  {
+            value.write(ctx, buffer)
+        }
+        
+        
+    }
+    //fields
+    //methods
+    //initializer
+    //secondary constructor
+    //equals trait
+    override fun equals(other: Any?): Boolean  {
+        if (this === other) return true
+        if (other == null || other::class != this::class) return false
+        
+        other as OperationError
+        
+        if (code != other.code) return false
+        if (message != other.message) return false
+        
+        return true
+    }
+    //hash code trait
+    override fun hashCode(): Int  {
+        var __r = 0
+        __r = __r*31 + code.hashCode()
+        __r = __r*31 + message.hashCode()
+        return __r
+    }
+    //pretty print
+    override fun print(printer: PrettyPrinter)  {
+        printer.println("OperationError (")
+        printer.indent {
+            print("code = "); code.print(printer); println()
             print("message = "); message.print(printer); println()
         }
         printer.print(")")
@@ -650,7 +738,7 @@ data class LoginResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:26]
+ * #### Generated from [UlearnIntegrationModel.main.kt:32]
  */
 data class PracticeInfo (
     val id: String,
@@ -755,7 +843,7 @@ data class PracticeInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:59]
+ * #### Generated from [UlearnIntegrationModel.main.kt:66]
  */
 data class PracticeRequest (
     val refresh: Boolean
@@ -818,18 +906,20 @@ data class PracticeRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:63]
+ * #### Generated from [UlearnIntegrationModel.main.kt:70]
  */
 data class PracticeResponse (
     val isSuccess: Boolean,
     val message: String,
-    val practice: PracticeInfo?
+    val practice: PracticeInfo?,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
         buffer.writeBool(isSuccess)
         buffer.writeString(message)
         buffer.writeNullable(practice) { PracticeInfo.write(ctx, buffer, it) }
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -842,7 +932,8 @@ data class PracticeResponse (
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
             val practice = buffer.readNullable { PracticeInfo.read(ctx, buffer) }
-            return PracticeResponse(isSuccess, message, practice)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return PracticeResponse(isSuccess, message, practice, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: PracticeResponse)  {
@@ -865,6 +956,7 @@ data class PracticeResponse (
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
         if (practice != other.practice) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -874,6 +966,7 @@ data class PracticeResponse (
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
         __r = __r*31 + if (practice != null) practice.hashCode() else 0
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -883,6 +976,7 @@ data class PracticeResponse (
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
             print("practice = "); practice.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -893,7 +987,7 @@ data class PracticeResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:108]
+ * #### Generated from [UlearnIntegrationModel.main.kt:117]
  */
 data class ResponseComment (
     val text: String,
@@ -974,7 +1068,7 @@ data class ResponseComment (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:115]
+ * #### Generated from [UlearnIntegrationModel.main.kt:124]
  */
 data class ReviewComment (
     val id: Int,
@@ -1097,7 +1191,7 @@ data class ReviewComment (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:143]
+ * #### Generated from [UlearnIntegrationModel.main.kt:153]
  */
 data class ReviewReplyRequest (
     val reviewId: Int,
@@ -1166,16 +1260,18 @@ data class ReviewReplyRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:148]
+ * #### Generated from [UlearnIntegrationModel.main.kt:158]
  */
 data class ReviewReplyResponse (
     val isSuccess: Boolean,
-    val message: String
+    val message: String,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
         buffer.writeBool(isSuccess)
         buffer.writeString(message)
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -1187,7 +1283,8 @@ data class ReviewReplyResponse (
         override fun read(ctx: SerializationCtx, buffer: AbstractBuffer): ReviewReplyResponse  {
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
-            return ReviewReplyResponse(isSuccess, message)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return ReviewReplyResponse(isSuccess, message, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewReplyResponse)  {
@@ -1209,6 +1306,7 @@ data class ReviewReplyResponse (
         
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -1217,6 +1315,7 @@ data class ReviewReplyResponse (
         var __r = 0
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -1225,6 +1324,7 @@ data class ReviewReplyResponse (
         printer.indent {
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -1235,13 +1335,14 @@ data class ReviewReplyResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:136]
+ * #### Generated from [UlearnIntegrationModel.main.kt:145]
  */
 data class ReviewsResponse (
     val isSuccess: Boolean,
     val message: String,
     val submissions: Array<SubmissionVersion>,
-    val solutionFilePath: String?
+    val solutionFilePath: String?,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
@@ -1249,6 +1350,7 @@ data class ReviewsResponse (
         buffer.writeString(message)
         buffer.writeArray(submissions) { SubmissionVersion.write(ctx, buffer, it) }
         buffer.writeNullable(solutionFilePath) { buffer.writeString(it) }
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -1262,7 +1364,8 @@ data class ReviewsResponse (
             val message = buffer.readString()
             val submissions = buffer.readArray {SubmissionVersion.read(ctx, buffer)}
             val solutionFilePath = buffer.readNullable { buffer.readString() }
-            return ReviewsResponse(isSuccess, message, submissions, solutionFilePath)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return ReviewsResponse(isSuccess, message, submissions, solutionFilePath, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: ReviewsResponse)  {
@@ -1286,6 +1389,7 @@ data class ReviewsResponse (
         if (message != other.message) return false
         if (!(submissions contentDeepEquals other.submissions)) return false
         if (solutionFilePath != other.solutionFilePath) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -1296,6 +1400,7 @@ data class ReviewsResponse (
         __r = __r*31 + message.hashCode()
         __r = __r*31 + submissions.contentDeepHashCode()
         __r = __r*31 + if (solutionFilePath != null) solutionFilePath.hashCode() else 0
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -1306,6 +1411,7 @@ data class ReviewsResponse (
             print("message = "); message.print(printer); println()
             print("submissions = "); submissions.print(printer); println()
             print("solutionFilePath = "); solutionFilePath.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -1316,7 +1422,7 @@ data class ReviewsResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:78]
+ * #### Generated from [UlearnIntegrationModel.main.kt:86]
  */
 data class SlideCommentInfo (
     val id: Int,
@@ -1421,7 +1527,7 @@ data class SlideCommentInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:69]
+ * #### Generated from [UlearnIntegrationModel.main.kt:77]
  */
 data class SlideCommentReplyInfo (
     val id: Int,
@@ -1514,7 +1620,7 @@ data class SlideCommentReplyInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:89]
+ * #### Generated from [UlearnIntegrationModel.main.kt:97]
  */
 data class SlideCommentsRequest (
     val offset: Int,
@@ -1583,13 +1689,14 @@ data class SlideCommentsRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:94]
+ * #### Generated from [UlearnIntegrationModel.main.kt:102]
  */
 data class SlideCommentsResponse (
     val isSuccess: Boolean,
     val message: String,
     val comments: Array<SlideCommentInfo>,
-    val totalCount: Int
+    val totalCount: Int,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
@@ -1597,6 +1704,7 @@ data class SlideCommentsResponse (
         buffer.writeString(message)
         buffer.writeArray(comments) { SlideCommentInfo.write(ctx, buffer, it) }
         buffer.writeInt(totalCount)
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -1610,7 +1718,8 @@ data class SlideCommentsResponse (
             val message = buffer.readString()
             val comments = buffer.readArray {SlideCommentInfo.read(ctx, buffer)}
             val totalCount = buffer.readInt()
-            return SlideCommentsResponse(isSuccess, message, comments, totalCount)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return SlideCommentsResponse(isSuccess, message, comments, totalCount, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SlideCommentsResponse)  {
@@ -1634,6 +1743,7 @@ data class SlideCommentsResponse (
         if (message != other.message) return false
         if (!(comments contentDeepEquals other.comments)) return false
         if (totalCount != other.totalCount) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -1644,6 +1754,7 @@ data class SlideCommentsResponse (
         __r = __r*31 + message.hashCode()
         __r = __r*31 + comments.contentDeepHashCode()
         __r = __r*31 + totalCount.hashCode()
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -1654,6 +1765,7 @@ data class SlideCommentsResponse (
             print("message = "); message.print(printer); println()
             print("comments = "); comments.print(printer); println()
             print("totalCount = "); totalCount.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -1664,7 +1776,7 @@ data class SlideCommentsResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:37]
+ * #### Generated from [UlearnIntegrationModel.main.kt:43]
  */
 data class SubmissionInfo (
     val message: String,
@@ -1763,7 +1875,7 @@ data class SubmissionInfo (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:129]
+ * #### Generated from [UlearnIntegrationModel.main.kt:138]
  */
 data class SubmissionVersion (
     val id: Long,
@@ -1844,7 +1956,7 @@ data class SubmissionVersion (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:53]
+ * #### Generated from [UlearnIntegrationModel.main.kt:60]
  */
 data class SubmitRequest (
     val courseId: String,
@@ -1919,18 +2031,20 @@ data class SubmitRequest (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:47]
+ * #### Generated from [UlearnIntegrationModel.main.kt:53]
  */
 data class SubmitResponse (
     val isSuccess: Boolean,
     val message: String,
-    val submission: SubmissionInfo?
+    val submission: SubmissionInfo?,
+    val error: OperationError?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
         buffer.writeBool(isSuccess)
         buffer.writeString(message)
         buffer.writeNullable(submission) { SubmissionInfo.write(ctx, buffer, it) }
+        buffer.writeNullable(error) { OperationError.write(ctx, buffer, it) }
     }
     //companion
     
@@ -1943,7 +2057,8 @@ data class SubmitResponse (
             val isSuccess = buffer.readBool()
             val message = buffer.readString()
             val submission = buffer.readNullable { SubmissionInfo.read(ctx, buffer) }
-            return SubmitResponse(isSuccess, message, submission)
+            val error = buffer.readNullable { OperationError.read(ctx, buffer) }
+            return SubmitResponse(isSuccess, message, submission, error)
         }
         
         override fun write(ctx: SerializationCtx, buffer: AbstractBuffer, value: SubmitResponse)  {
@@ -1966,6 +2081,7 @@ data class SubmitResponse (
         if (isSuccess != other.isSuccess) return false
         if (message != other.message) return false
         if (submission != other.submission) return false
+        if (error != other.error) return false
         
         return true
     }
@@ -1975,6 +2091,7 @@ data class SubmitResponse (
         __r = __r*31 + isSuccess.hashCode()
         __r = __r*31 + message.hashCode()
         __r = __r*31 + if (submission != null) submission.hashCode() else 0
+        __r = __r*31 + if (error != null) error.hashCode() else 0
         return __r
     }
     //pretty print
@@ -1984,6 +2101,7 @@ data class SubmitResponse (
             print("isSuccess = "); isSuccess.print(printer); println()
             print("message = "); message.print(printer); println()
             print("submission = "); submission.print(printer); println()
+            print("error = "); error.print(printer); println()
         }
         printer.print(")")
     }
@@ -1994,7 +2112,7 @@ data class SubmitResponse (
 
 
 /**
- * #### Generated from [UlearnIntegrationModel.main.kt:20]
+ * #### Generated from [UlearnIntegrationModel.main.kt:26]
  */
 data class UserInfo (
     val id: String,

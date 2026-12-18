@@ -37,9 +37,13 @@ internal static class ProtocolMapper
     private static SlideCommentReplyInfo ToReplyInfo(Comment reply) =>
         new(reply.Id, reply.AuthorName, reply.AuthorAvatarUrl, reply.Html, ServerTime.Format(reply.PublishTime), reply.LikesCount);
     
-    // ReSharper disable once UnusedMember.Global
     public static ReviewsResponse ToReviewsResponse(this ReviewHistory history) =>
-        new(true, "", [.. history.Submissions.Select(ToSubmissionVersion)], history.SolutionFilePath);
+        new(
+            true,
+            "",
+            [.. history.Submissions.Select(ToSubmissionVersion)],
+            history.SolutionFilePath,
+            null);
 
     private static SubmissionVersion ToSubmissionVersion(SubmissionReviews submission) =>
         new(submission.Id,

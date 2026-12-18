@@ -12,7 +12,19 @@ public class AuthService(IAuthApiClient authApiClient, ITokenStorage tokenStorag
 {
     public async Task<UserProfile> LoginAsync(string login, string password, CancellationToken ct)
     {
-        var token = await authApiClient.LoginAsync(login, password, ct);
+        string token;
+
+        try
+        {
+            token = await authApiClient.LoginAsync(login, password, ct);
+        }
+        catch (UlearnUnauthorizedException ex)
+        {
+            throw new UlearnException(
+                UlearnErrorCode.InvalidCredentials,
+                "В запросе на логин было отказано.",
+                ex);
+        }
         
         await tokenStorage.SaveTokenAsync(token, ct);
 

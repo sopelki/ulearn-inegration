@@ -7,6 +7,11 @@ import com.jetbrains.rider.model.nova.ide.SolutionModel
 @Suppress("unused")
 object UlearnModel : Ext(SolutionModel.Solution) {
 
+    private val OperationError = structdef {
+        field("code", string)
+        field("message", string)
+    }
+
     val LoginRequest = structdef {
         field("login", string)
         field("password", string)
@@ -15,6 +20,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     val LoginResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
+        field("error", OperationError.nullable)
     }
 
     private val UserInfo = structdef {
@@ -48,6 +54,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("isSuccess", bool)
         field("message", string)
         field("submission", SubmissionInfo.nullable)
+        field("error", OperationError.nullable)
     }
 
     private val SubmitRequest = structdef {
@@ -64,6 +71,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("isSuccess", bool)
         field("message", string)
         field("practice", PracticeInfo.nullable)
+        field("error", OperationError.nullable)
     }
 
     private val SlideCommentReplyInfo = structdef {
@@ -96,6 +104,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("message", string)
         field("comments", array(SlideCommentInfo))
         field("totalCount", int)
+        field("error", OperationError.nullable)
     }
     
     private val AuthorInfo = structdef {
@@ -138,6 +147,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("message", string)
         field("submissions", array(SubmissionVersion))
         field("solutionFilePath", string.nullable)
+        field("error", OperationError.nullable)
     }
 
     private val ReviewReplyRequest = structdef {
@@ -148,6 +158,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val ReviewReplyResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
+        field("error", OperationError.nullable)
     }
 
     private val CommentReplyRequest = structdef {
@@ -158,6 +169,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val CommentReplyResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
+        field("error", OperationError.nullable)
     }
 
     private val AddCommentRequest = structdef {
@@ -167,6 +179,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
     private val AddCommentResponse = structdef {
         field("isSuccess", bool)
         field("message", string)
+        field("error", OperationError.nullable)
     }
 
     init {

@@ -31,7 +31,12 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             log.warn("getPractice: skipped because model is not bound yet")
             ApplicationManager.getApplication().invokeLater {
                 if (!project.isDisposed && lifetime.isAlive) {
-                    onResult(PracticeResponse(false, "Бэкенд ещё не готов, попробуйте обновить позже", null))
+                    onResult(PracticeResponse(
+                        false,
+                        "Бэкенд ещё не готов, попробуйте обновить позже",
+                        null,
+                        null
+                    ))
                 }
             }
             return
@@ -48,7 +53,12 @@ class UlearnPracticeService(private val project: Project) : Disposable {
                     rdResult.unwrap()
                 } catch (e: Throwable) {
                     log.warn("getPractice: RD fault", e)
-                    PracticeResponse(false, e.message ?: "Неизвестная ошибка", null)
+                    PracticeResponse(
+                        false,
+                        e.message ?: "Неизвестная ошибка",
+                        null,
+                        null
+                    )
                 }
 
                 ApplicationManager.getApplication().invokeLater {
@@ -99,7 +109,12 @@ class UlearnPracticeService(private val project: Project) : Disposable {
                 rdResult.unwrap()
             } catch (e: Throwable) {
                 rdFailed = true
-                SubmitResponse(false, e.message ?: "Неизвестная ошибка", null)
+                SubmitResponse(
+                    false,
+                    e.message ?: "Неизвестная ошибка",
+                    null,
+                    null
+                )
             }
             UlearnEvents.rpcCall("submit_solution", started, response.isSuccess, rdFailed, courseId, slideId)
 
@@ -120,7 +135,13 @@ class UlearnPracticeService(private val project: Project) : Disposable {
                 rdResult.unwrap()
             } catch (e: Throwable) {
                 rdFailed = true
-                SlideCommentsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), 0)
+                SlideCommentsResponse(
+                    false,
+                    e.message ?: "Неизвестная ошибка",
+                    emptyArray(),
+                    0,
+                    null
+                )
             }
             UlearnEvents.rpcCall("get_comments", started, response.isSuccess, rdFailed)
 
@@ -138,7 +159,13 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                ReviewsResponse(false, e.message ?: "Неизвестная ошибка", emptyArray(), null)
+                ReviewsResponse(
+                    false,
+                    e.message ?: "Неизвестная ошибка",
+                    emptyArray(),
+                    null,
+                    null
+                )
             }
 
             ApplicationManager.getApplication().invokeLater {
@@ -155,7 +182,11 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                ReviewReplyResponse(false, e.message ?: "Неизвестная ошибка")
+                ReviewReplyResponse(
+                    false,
+                    e.message ?: "Неизвестная ошибка",
+                    null
+                )
             }
 
             ApplicationManager.getApplication().invokeLater {
@@ -172,7 +203,11 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                CommentReplyResponse(false, e.message ?: "Неизвестная ошибка")
+                CommentReplyResponse(
+                    false,
+                    e.message ?: "Неизвестная ошибка",
+                    null
+                )
             }
 
             ApplicationManager.getApplication().invokeLater {
@@ -189,7 +224,11 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                AddCommentResponse(false, e.message ?: "Неизвестная ошибка")
+                AddCommentResponse(
+                    false,
+                    e.message ?: "Неизвестная ошибка",
+                    null
+                )
             }
 
             ApplicationManager.getApplication().invokeLater {

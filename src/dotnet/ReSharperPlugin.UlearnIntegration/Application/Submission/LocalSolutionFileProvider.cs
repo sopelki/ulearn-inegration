@@ -4,6 +4,7 @@ using System.Linq;
 using JetBrains.Application.Parts;
 using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 
 namespace ReSharperPlugin.UlearnIntegration.Application.Submission;
 
@@ -14,8 +15,13 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
 
     public string ReadSolutionFile(string fileName)
     {
-        var code = File.ReadAllText(FindSolutionFile(fileName));
-        return string.IsNullOrWhiteSpace(code) ? throw new InvalidOperationException($"Файл {fileName} пустой.") : code;
+        var path = FindSolutionFile(fileName);
+        var code = ReadFile(path, fileName);
+        return string.IsNullOrWhiteSpace(code)
+            ? throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileEmpty,
+                $"Файл {fileName} пустой.")
+            : code;
     }
 
     public string FindSolutionFile(string fileName)
@@ -30,10 +36,14 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
 
         switch (matches.Count)
         {
-            case 0: throw new InvalidOperationException($"В solution не найден файл {fileName}.");
+            case 0: throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileNotFound,
+                $"В solution не найден файл {fileName}.");
             case > 1:
-                throw new InvalidOperationException(
-                    $"В solution несколько файлов {fileName}: {GetRelativePath(root, matches[0])}, " +
+                throw new SolutionFileException(
+                    UlearnErrorCode.SolutionFileAmbiguous,
+                    $"В solution найдено несколько файлов {fileName}: " +
+                    $"{GetRelativePath(root, matches[0])}, " +
                     $"{GetRelativePath(root, matches[1])}. Оставьте один.");
         }
 
@@ -63,13 +73,59 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
                      + Path.DirectorySeparatorChar;
 
         if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
-            throw new InvalidOperationException("Файл должен находиться внутри solution.");
+            throw new SolutionFileException(
+                UlearnErrorCode.InvalidRequest,
+                "Файл для отправки должен находиться внутри solution.");
         if (!File.Exists(full))
-            throw new InvalidOperationException($"Файл {relativePath} не найден.");
+            throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileNotFound,
+                $"Файл {relativePath} не найден.");
 
-        var code = File.ReadAllText(full);
-        return string.IsNullOrWhiteSpace(code)
-            ? throw new InvalidOperationException($"Файл {relativePath} пустой.")
-            : code;
+        var code = ReadFile(full, relativePath);
+
+        if (string.IsNullOrWhiteSpace(code))
+        {
+            throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileEmpty,
+                $"Файл {relativePath} пустой.");
+        }
+
+        return code;
+    }
+    
+    private static string ReadFile(string path, string displayName)
+    {
+        try
+        {
+            return File.ReadAllText(path);
+        }
+        catch (FileNotFoundException ex)
+        {
+            throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileNotFound,
+                $"Файл {displayName} не найден.",
+                ex);
+        }
+        catch (DirectoryNotFoundException ex)
+        {
+            throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileNotFound,
+                $"Файл {displayName} не найден.",
+                ex);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileReadFailed,
+                $"Нет доступа к файлу {displayName}.",
+                ex);
+        }
+        catch (IOException ex)
+        {
+            throw new SolutionFileException(
+                UlearnErrorCode.SolutionFileReadFailed,
+                $"Не удалось прочитать файл {displayName}.",
+                ex);
+        }
     }
 }

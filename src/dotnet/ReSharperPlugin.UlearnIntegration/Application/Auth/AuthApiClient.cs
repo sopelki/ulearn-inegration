@@ -21,27 +21,24 @@ public class AuthApiClient(UlearnApiProvider api) : IAuthApiClient
             RetryPolicy.ExecuteAsync(() => apiClient.Account.GetAsync(cancellationToken: ct), ct: ct));
 
         return account?.User == null
-            ? throw new UlearnException("Не удалось получить данные аккаунта.")
+            ? throw new UlearnException(
+                UlearnErrorCode.InvalidApiResponse,
+                "Пришёл пустой ответ.")
             : new AccountDto(account.User.Id, account.User.Login, account.User.VisibleName, account.User.AvatarUrl);
     }
 
     public async Task<string> LoginAsync(string login, string password, CancellationToken ct)
     {
         var loginData = new LoginPasswordParameters { Login = login, Password = password };
+        
+        var response = await ApiErrors.TranslateAsync(() =>
+            RetryPolicy.ExecuteAsync(() => apiClient.Account.Login.PostAsync(loginData, cancellationToken: ct),
+                ct: ct));
 
-        try
-        {
-            var response = await ApiErrors.TranslateAsync(() =>
-                RetryPolicy.ExecuteAsync(() => apiClient.Account.Login.PostAsync(loginData, cancellationToken: ct),
-                    ct: ct));
-
-            return string.IsNullOrEmpty(response?.Token)
-                ? throw new UlearnException("Не удалось получить токен от сервера Ulearn.")
-                : response.Token;
-        }
-        catch (UlearnUnauthorizedException ex)
-        {
-            throw new UlearnException("Неверный логин или пароль.", ex);
-        }
+        return string.IsNullOrEmpty(response?.Token)
+            ? throw new UlearnException(
+                UlearnErrorCode.InvalidApiResponse,
+                "Ответ не содержит токен.")
+            : response.Token;
     }
 }

@@ -81,6 +81,10 @@ allprojects {
     }
 }
 
+intellijPlatform {
+    instrumentCode = false
+}
+
 val setBuildTool by tasks.registering {
     description = ""
     doLast {

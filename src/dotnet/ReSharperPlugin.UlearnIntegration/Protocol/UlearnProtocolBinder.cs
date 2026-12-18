@@ -43,43 +43,82 @@ public class UlearnProtocolBinder
 
         model = solution.GetProtocolSolution().GetUlearnModel();
 
-        model.Login.Set((lt, request) => RunAsync(lt,
+        model.Login.Set((lt, request) => RunAsync(
+            lt,
             ct => LoginAsync(request, ct),
-            msg => new LoginResponse(false, msg)));
-
+            error => new LoginResponse(
+                false,
+                error.Message,
+                error)));
+        
         model.Logout.Set((_, _) => LogoutAsync());
 
         model.GetPractice.Set((lt, request) =>
         {
             log.Info($"getPractice: endpoint called, refresh={request.Refresh}");
-            return RunAsync(lt,
+
+            return RunAsync(
+                lt,
                 ct => GetPracticeAsync(request, ct),
-                msg => new PracticeResponse(false, msg, null));
+                error => new PracticeResponse(
+                    false,
+                    error.Message,
+                    null,
+                    error));
         });
 
-        model.SubmitSolution.Set((lt, request) => RunAsync(lt,
+        model.SubmitSolution.Set((lt, request) => RunAsync(
+            lt,
             ct => SubmitAsync(request, ct),
-            msg => new SubmitResponse(false, msg, null)));
+            error => new SubmitResponse(
+                false,
+                error.Message,
+                null,
+                error)));
 
-        model.GetComments.Set((lt, request) => RunAsync(lt,
+        model.GetComments.Set((lt, request) => RunAsync(
+            lt,
             ct => GetCommentsAsync(request, ct),
-            msg => new SlideCommentsResponse(false, msg, [], 0)));
+            error => new SlideCommentsResponse(
+                false,
+                error.Message,
+                [],
+                0,
+                error)));
 
-        model.GetReviews.Set((lt, _) => RunAsync(lt,
+        model.GetReviews.Set((lt, _) => RunAsync(
+            lt,
             GetReviewsAsync,
-            msg => new ReviewsResponse(false, msg, [], null)));
+            error => new ReviewsResponse(
+                false,
+                error.Message,
+                [],
+                null,
+                error)));
 
-        model.ReplyToReview.Set((lt, request) => RunAsync(lt,
+        model.ReplyToReview.Set((lt, request) => RunAsync(
+            lt,
             ct => ReplyToReviewAsync(request, ct),
-            msg => new ReviewReplyResponse(false, msg)));
+            error => new ReviewReplyResponse(
+                false,
+                error.Message,
+                error)));
 
-        model.ReplyToComment.Set((lt, request) => RunAsync(lt,
+        model.ReplyToComment.Set((lt, request) => RunAsync(
+            lt,
             ct => ReplyToCommentAsync(request, ct),
-            msg => new CommentReplyResponse(false, msg)));
+            error => new CommentReplyResponse(
+                false,
+                error.Message,
+                error)));
 
-        model.AddComment.Set((lt, request) => RunAsync(lt,
+        model.AddComment.Set((lt, request) => RunAsync(
+            lt,
             ct => AddCommentAsync(request, ct),
-            msg => new AddCommentResponse(false, msg)));
+            error => new AddCommentResponse(
+                false,
+                error.Message,
+                error)));
 
         _ = RestoreSessionAsync();
     }
@@ -101,7 +140,7 @@ public class UlearnProtocolBinder
     private static async Task<TResponse> RunAsync<TResponse>(
         Lifetime reqLifetime,
         Func<CancellationToken, Task<TResponse>> action,
-        Func<string, TResponse> onError)
+        Func<OperationError, TResponse> onError)
     {
         try
         {
@@ -117,7 +156,7 @@ public class UlearnProtocolBinder
         catch (Exception ex)
         {
             log.Warn(ex, "Ulearn request failed");
-            return onError(ex.Message);
+            return onError(OperationErrorMapper.ToOperationError(ex));
         }
     }
 
@@ -126,7 +165,7 @@ public class UlearnProtocolBinder
         var profile = await authService.LoginAsync(request.Login, request.Password, ct);
         Interlocked.Increment(ref sessionVersion);
         SetCurrentUser(profile.ToUserInfo());
-        return new LoginResponse(true, "Успешный вход");
+        return new LoginResponse(true, "Успешный вход", null);
     }
 
     private async Task<Unit> LogoutAsync()
@@ -148,8 +187,16 @@ public class UlearnProtocolBinder
         log.Info($"getPractice: service returned, practice is {(practice == null ? "null" : "not null")}");
 
         var response = practice == null
-            ? new PracticeResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", null)
-            : new PracticeResponse(true, "", practice.ToPracticeInfo());
+            ? new PracticeResponse(
+                true,
+                "В этом solution нет файла .ulearn с выбранной практикой.",
+                null,
+                null)
+            : new PracticeResponse(
+                true,
+                "",
+                practice.ToPracticeInfo(),
+                null);
 
         log.Info("getPractice: response built");
         return response;
@@ -159,43 +206,64 @@ public class UlearnProtocolBinder
     {
         var result =
             await submissionService.SubmitAsync(request.CourseId, request.SlideId, request.SolutionFilePath, ct);
-        return new SubmitResponse(true, "", result.ToSubmissionInfo());
+        return new SubmitResponse(
+            true,
+            "",
+            result.ToSubmissionInfo(),
+            null);
     }
 
     private async Task<SlideCommentsResponse> GetCommentsAsync(SlideCommentsRequest request, CancellationToken ct)
     {
         var page = await commentsService.GetCommentsAsync(request.Offset, request.Count, ct);
         if (page == null)
-            return new SlideCommentsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", [], 0);
+        {
+            return new SlideCommentsResponse(
+                true,
+                "В этом solution нет файла .ulearn с выбранной практикой.",
+                [],
+                0,
+                null);
+        }
 
-        return new SlideCommentsResponse(true, "", [.. page.Comments.Select(c => c.ToCommentInfo())],
-            page.TotalCount);
+        return new SlideCommentsResponse(
+            true,
+            "",
+            [.. page.Comments.Select(c => c.ToCommentInfo())],
+            page.TotalCount,
+            null);
     }
 
     private async Task<ReviewsResponse> GetReviewsAsync(CancellationToken ct)
     {
         var history = await reviewService.GetHistoryAsync(ct);
         return history == null
-            ? new ReviewsResponse(true, "В этом solution нет файла .ulearn с выбранной практикой.", [], null)
+            ? new ReviewsResponse(
+                true,
+                "В этом solution нет файла .ulearn с выбранной практикой.",
+                [],
+                null,
+                null)
             : history.ToReviewsResponse();
     }
 
     private async Task<ReviewReplyResponse> ReplyToReviewAsync(ReviewReplyRequest request, CancellationToken ct)
     {
         await reviewService.ReplyAsync(request.ReviewId, request.Text, ct);
-        return new ReviewReplyResponse(true, "");
+        return new ReviewReplyResponse(true, "", null);
     }
 
     private async Task<CommentReplyResponse> ReplyToCommentAsync(CommentReplyRequest request, CancellationToken ct)
     {
         await commentsService.ReplyAsync(request.ParentCommentId, request.Text, ct);
-        return new CommentReplyResponse(true, "");
+        return new CommentReplyResponse(true, "", null);
+
     }
 
     private async Task<AddCommentResponse> AddCommentAsync(AddCommentRequest request, CancellationToken ct)
     {
         await commentsService.AddAsync(request.Text, ct);
-        return new AddCommentResponse(true, "");
+        return new AddCommentResponse(true, "", null);
     }
 
     private async Task RestoreSessionAsync()

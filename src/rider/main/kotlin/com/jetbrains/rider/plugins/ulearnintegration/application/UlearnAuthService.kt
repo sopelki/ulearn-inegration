@@ -30,7 +30,7 @@ class UlearnAuthService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
-                LoginResponse(false, e.message ?: "Неизвестная ошибка")
+                LoginResponse(false, e.message ?: "Неизвестная ошибка", null)
             }
 
             ApplicationManager.getApplication().invokeLater({ onResult(response) }, ModalityState.any())
