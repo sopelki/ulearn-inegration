@@ -1,4 +1,5 @@
 using System;
+using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
 using NUnit.Framework;
@@ -14,11 +15,14 @@ public class RetryPolicyTests
     {
         var calls = 0;
 
-        var result = await RetryPolicy.ExecuteAsync(() =>
-        {
-            calls++;
-            return Task.FromResult(42);
-        }, CancellationToken.None, baseDelaySeconds: 0);
+        var result = await RetryPolicy.ExecuteAsync(
+            _ =>
+            {
+                calls++;
+                return Task.FromResult(42);
+            },
+            CancellationToken.None,
+            baseDelaySeconds: 0);
 
         Assert.That(result, Is.EqualTo(42));
         Assert.That(calls, Is.EqualTo(1));
@@ -29,12 +33,20 @@ public class RetryPolicyTests
     {
         var calls = 0;
 
-        var result = await RetryPolicy.ExecuteAsync(() =>
-        {
-            calls++;
-            if (calls < 3) throw new InvalidOperationException("временная ошибка");
-            return Task.FromResult("ok");
-        }, CancellationToken.None, maxRetries: 3, baseDelaySeconds: 0);
+        var result = await RetryPolicy.ExecuteAsync(
+            _ =>
+            {
+                calls++;
+
+                if (calls < 3)
+                    throw new HttpRequestException("временная ошибка");
+
+                return Task.FromResult("ok");
+            },
+            CancellationToken.None,
+            maxRetries: 3,
+            baseDelaySeconds: 0);
+
 
         Assert.That(result, Is.EqualTo("ok"));
         Assert.That(calls, Is.EqualTo(3));
@@ -45,11 +57,16 @@ public class RetryPolicyTests
     {
         var calls = 0;
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => RetryPolicy.ExecuteAsync<int>(() =>
-        {
-            calls++;
-            throw new InvalidOperationException("постоянная ошибка");
-        }, CancellationToken.None, maxRetries: 2, baseDelaySeconds: 0));
+        Assert.ThrowsAsync<HttpRequestException>(() =>
+            RetryPolicy.ExecuteAsync<int>(
+                _ =>
+                {
+                    calls++;
+                    throw new HttpRequestException("временная ошибка");
+                },
+                CancellationToken.None,
+                maxRetries: 2,
+                baseDelaySeconds: 0));
 
         Assert.That(calls, Is.EqualTo(3));
     }
@@ -61,12 +78,17 @@ public class RetryPolicyTests
         cts.Cancel();
         var calls = 0;
 
-        Assert.ThrowsAsync<InvalidOperationException>(() => RetryPolicy.ExecuteAsync<int>(() =>
-        {
-            calls++;
-            throw new InvalidOperationException();
-        }, cts.Token, maxRetries: 3, baseDelaySeconds: 0));
+        Assert.ThrowsAsync<OperationCanceledException>(() =>
+            RetryPolicy.ExecuteAsync<int>(
+                _ =>
+                {
+                    calls++;
+                    return Task.FromResult(42);
+                },
+                cts.Token,
+                maxRetries: 3,
+                baseDelaySeconds: 0));
 
-        Assert.That(calls, Is.EqualTo(1));
+        Assert.That(calls, Is.EqualTo(0));
     }
 }

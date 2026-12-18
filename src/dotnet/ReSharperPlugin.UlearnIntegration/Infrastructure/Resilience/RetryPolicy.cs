@@ -8,7 +8,7 @@ namespace ReSharperPlugin.UlearnIntegration.Infrastructure.Resilience;
 
 public static class RetryPolicy
 {
-    private const int DefaultBaseDelaySeconds = 1;
+    private const int DefaultBaseDelaySeconds = 2;
     private const int DefaultMaxRetries = 3;
     private const int ExponentialStep = 2;
 
@@ -21,7 +21,7 @@ public static class RetryPolicy
         if (maxRetries < 0)
             throw new ArgumentOutOfRangeException(nameof(maxRetries));
 
-        if (baseDelaySeconds <= 0)
+        if (baseDelaySeconds < 0)
             throw new ArgumentOutOfRangeException(nameof(baseDelaySeconds));
         
         var attempt = 0;
