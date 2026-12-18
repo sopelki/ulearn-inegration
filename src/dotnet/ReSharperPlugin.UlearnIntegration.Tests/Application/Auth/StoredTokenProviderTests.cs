@@ -35,6 +35,6 @@ public class StoredTokenProviderTests
     public void OtherHost_Throws()
     {
         Assert.ThrowsAsync<ArgumentException>(() => provider.GetAuthorizationTokenAsync(new Uri("https://evil.example.com/")));
-        storage.DidNotReceiveWithAnyArgs().GetTokenAsync(default);
+        storage.DidNotReceiveWithAnyArgs().GetTokenAsync(CancellationToken.None);
     }
 }

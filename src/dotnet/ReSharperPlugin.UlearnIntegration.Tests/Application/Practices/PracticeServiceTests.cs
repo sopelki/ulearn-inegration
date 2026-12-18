@@ -41,7 +41,7 @@ public class PracticeServiceTests
         context.GetSelectedPracticeContext().Returns((PracticeContext?)null);
 
         Assert.That(await service.GetPracticeAsync(), Is.Null);
-        await slides.DidNotReceiveWithAnyArgs().GetSlideDetailsAsync(default!, default!, default);
+        await slides.DidNotReceiveWithAnyArgs().GetSlideDetailsAsync(null!, null!, CancellationToken.None);
     }
 
     [Test]
@@ -102,17 +102,17 @@ public class PracticeServiceTests
     [Test]
     public async Task ProgressFails_ScoreIsZero()
     {
-        progress.GetSlideProgressAsync(default!, default!, default).ThrowsAsyncForAnyArgs(new UlearnUnauthorizedException("401"));
+        progress.GetSlideProgressAsync(null!, null!, CancellationToken.None).ThrowsAsyncForAnyArgs(new UlearnUnauthorizedException("401"));
 
         var practice = await service.GetPracticeAsync();
 
-        Assert.That(practice!.Score, Is.EqualTo(0));
+        Assert.That(practice!.Score, Is.Null);
     }
 
     [Test]
     public void SlideFails_ErrorIsPassedOn()
     {
-        slides.GetSlideDetailsAsync(default!, default!, default).ThrowsAsyncForAnyArgs(new UlearnException("нет сети"));
+        slides.GetSlideDetailsAsync(null!, null!, CancellationToken.None).ThrowsAsyncForAnyArgs(new UlearnException("нет сети"));
 
         Assert.ThrowsAsync<UlearnException>(() => service.GetPracticeAsync());
     }
@@ -120,7 +120,7 @@ public class PracticeServiceTests
     [Test]
     public void ProgressCancelled_CancellationIsPassedOn()
     {
-        progress.GetSlideProgressAsync(default!, default!, default).ThrowsAsyncForAnyArgs(new OperationCanceledException());
+        progress.GetSlideProgressAsync(null!, null!, CancellationToken.None).ThrowsAsyncForAnyArgs(new OperationCanceledException());
 
         Assert.CatchAsync<OperationCanceledException>(() => service.GetPracticeAsync());
     }

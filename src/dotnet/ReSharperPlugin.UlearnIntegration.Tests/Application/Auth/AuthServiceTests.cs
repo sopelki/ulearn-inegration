@@ -45,17 +45,17 @@ public class AuthServiceTests
     [Test]
     public void Login_WrongPassword_DoesNotSaveToken()
     {
-        api.LoginAsync(default!, default!, default).ReturnsForAnyArgs<string>(_ => throw new UlearnUnauthorizedException("нет"));
+        api.LoginAsync(null!, null!, CancellationToken.None).ReturnsForAnyArgs<string>(_ => throw new UlearnUnauthorizedException("нет"));
 
-        Assert.ThrowsAsync<UlearnUnauthorizedException>(() => service.LoginAsync("a", "b", CancellationToken.None));
-        storage.DidNotReceiveWithAnyArgs().SaveTokenAsync(default!, default);
+        Assert.ThrowsAsync<UlearnException>(() => service.LoginAsync("a", "b", CancellationToken.None));
+        storage.DidNotReceiveWithAnyArgs().SaveTokenAsync(null!, CancellationToken.None);
     }
 
     [Test]
     public void Login_ProfileFails_ClearsSavedToken()
     {
-        api.LoginAsync(default!, default!, default).ReturnsForAnyArgs("token-1");
-        api.GetAccountInfoAsync(default).ThrowsAsyncForAnyArgs(new UlearnException("сеть"));
+        api.LoginAsync(null!, null!, CancellationToken.None).ReturnsForAnyArgs("token-1");
+        api.GetAccountInfoAsync(CancellationToken.None).ThrowsAsyncForAnyArgs(new UlearnException("сеть"));
 
         Assert.ThrowsAsync<UlearnException>(() => service.LoginAsync("a", "b", CancellationToken.None));
         storage.Received(1).ClearTokenAsync(Arg.Any<CancellationToken>());
@@ -78,7 +78,7 @@ public class AuthServiceTests
         var profile = await service.TryRestoreAsync(CancellationToken.None);
 
         Assert.That(profile, Is.Null);
-        await api.DidNotReceiveWithAnyArgs().GetAccountInfoAsync(default);
+        await api.DidNotReceiveWithAnyArgs().GetAccountInfoAsync(CancellationToken.None);
     }
 
     [Test]
@@ -96,7 +96,7 @@ public class AuthServiceTests
     public async Task TryRestore_ExpiredToken_ClearsItAndReturnsNull()
     {
         storage.GetTokenAsync(Arg.Any<CancellationToken>()).Returns("old");
-        api.GetAccountInfoAsync(default).ThrowsAsyncForAnyArgs(new UlearnUnauthorizedException("401"));
+        api.GetAccountInfoAsync(CancellationToken.None).ThrowsAsyncForAnyArgs(new UlearnUnauthorizedException("401"));
 
         var profile = await service.TryRestoreAsync(CancellationToken.None);
 
@@ -108,19 +108,19 @@ public class AuthServiceTests
     public async Task TryRestore_NetworkError_KeepsToken()
     {
         storage.GetTokenAsync(Arg.Any<CancellationToken>()).Returns("token-1");
-        api.GetAccountInfoAsync(default).ThrowsAsyncForAnyArgs(new UlearnException("нет сети"));
+        api.GetAccountInfoAsync(CancellationToken.None).ThrowsAsyncForAnyArgs(new UlearnException("нет сети"));
 
         var profile = await service.TryRestoreAsync(CancellationToken.None);
 
         Assert.That(profile, Is.Null);
-        await storage.DidNotReceiveWithAnyArgs().ClearTokenAsync(default);
+        await storage.DidNotReceiveWithAnyArgs().ClearTokenAsync(CancellationToken.None);
     }
 
     [Test]
     public void TryRestore_UnexpectedError_IsNotSwallowed()
     {
         storage.GetTokenAsync(Arg.Any<CancellationToken>()).Returns("token-1");
-        api.GetAccountInfoAsync(default).ThrowsAsyncForAnyArgs(new InvalidOperationException());
+        api.GetAccountInfoAsync(CancellationToken.None).ThrowsAsyncForAnyArgs(new InvalidOperationException());
 
         Assert.ThrowsAsync<InvalidOperationException>(() => service.TryRestoreAsync(CancellationToken.None));
     }

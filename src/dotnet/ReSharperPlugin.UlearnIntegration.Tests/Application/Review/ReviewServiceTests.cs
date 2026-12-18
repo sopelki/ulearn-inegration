@@ -41,13 +41,13 @@ public class ReviewServiceTests
 
         context.GetSelectedPracticeContext().Returns(new PracticeContext("course-1", "slide-1"));
         auth.GetAccountInfoAsync(Arg.Any<CancellationToken>()).Returns(new AccountDto("user-1", "login", "Имя", null!));
-        slides.GetSlideDetailsAsync(default!, default!, default)
+        slides.GetSlideDetailsAsync(null!, null!, CancellationToken.None)
             .ReturnsForAnyArgs(new SlideDto("slide-1", "Практика", "", [], "Program.cs", 20));
         files.FindSolutionFile("Program.cs").Returns(@"C:\solution\Program.cs");
     }
 
     private void ServerReturns(params SubmissionReviewsDto[] submissions) =>
-        reviews.GetSubmissionsAsync(default!, default!, default!, default).ReturnsForAnyArgs(submissions);
+        reviews.GetSubmissionsAsync(null!, null!, null!, CancellationToken.None).ReturnsForAnyArgs(submissions);
 
     private static ReviewDto Review(int id, int startLine, int startPos, int finishLine, int finishPos,
         ReviewAuthorDto? author = null, IReadOnlyList<ReviewReplyDto>? replies = null, string text = "замечание") =>
@@ -69,7 +69,7 @@ public class ReviewServiceTests
         context.GetSelectedPracticeContext().Returns((PracticeContext?)null);
 
         Assert.That(await service.GetHistoryAsync(), Is.Null);
-        await reviews.DidNotReceiveWithAnyArgs().GetSubmissionsAsync(default!, default!, default!, default);
+        await reviews.DidNotReceiveWithAnyArgs().GetSubmissionsAsync(null!, null!, null!, CancellationToken.None);
     }
 
     [Test]
@@ -233,13 +233,13 @@ public class ReviewServiceTests
     public async Task SlideWithoutSolutionFile_PathIsNull()
     {
         ServerReturns();
-        slides.GetSlideDetailsAsync(default!, default!, default)
+        slides.GetSlideDetailsAsync(null!, null!, CancellationToken.None)
             .ReturnsForAnyArgs(new SlideDto("slide-1", "Практика", "", [], null!, 20));
 
         var history = await service.GetHistoryAsync();
 
         Assert.That(history!.SolutionFilePath, Is.Null);
-        files.DidNotReceiveWithAnyArgs().FindSolutionFile(default!);
+        files.DidNotReceiveWithAnyArgs().FindSolutionFile(null!);
     }
 
     [Test]
@@ -256,6 +256,6 @@ public class ReviewServiceTests
     public void Reply_EmptyText_Throws(string text)
     {
         Assert.Throws<ArgumentException>(() => service.ReplyAsync(77, text));
-        reviews.DidNotReceiveWithAnyArgs().ReplyAsync(default, default!, default);
+        reviews.DidNotReceiveWithAnyArgs().ReplyAsync(0, null!, CancellationToken.None);
     }
 }
