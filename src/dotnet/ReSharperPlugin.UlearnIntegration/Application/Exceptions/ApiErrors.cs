@@ -33,6 +33,20 @@ public static class ApiErrors
                 $"Ulearn вернул ошибку сервера {ex.ResponseStatusCode}.",
                 ex);
         }
+        catch (ApiException ex) when (ex.ResponseStatusCode == 408)
+        {
+            throw new UlearnException(
+                UlearnErrorCode.Timeout,
+                "Сервер Ulearn не ответил вовремя. Попробуйте ещё раз.",
+                ex);
+        }
+        catch (ApiException ex) when (ex.ResponseStatusCode == 429)
+        {
+            throw new UlearnException(
+                UlearnErrorCode.RateLimited,
+                "Ulearn получил слишком много запросов. Подождите немного и попробуйте ещё раз.",
+                ex);
+        }
         catch (ApiException ex)
         {
             throw new UlearnException(

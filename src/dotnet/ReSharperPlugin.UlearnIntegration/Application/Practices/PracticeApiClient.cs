@@ -35,11 +35,17 @@ public class PracticeApiClient(UlearnApiProvider api) : IPracticeApiClient
 
 
         using var stream = await ApiErrors.TranslateAsync(() =>
-            RetryPolicy.ExecuteAsync(() =>
-            {
-                var requestInfo = apiClient.Slides[courseId][slideGuid].ToGetRequestInformation();
-                return requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
-            }, ct: ct));
+            RetryPolicy.ExecuteAsync(
+                retryCt =>
+                {
+                    var requestInfo = apiClient.Slides[courseId][slideGuid]
+                        .ToGetRequestInformation();
+
+                    return requestAdapter.SendPrimitiveAsync<Stream>(
+                        requestInfo,
+                        cancellationToken: retryCt);
+                },
+                ct: ct));
 
         if (stream == null)
         {

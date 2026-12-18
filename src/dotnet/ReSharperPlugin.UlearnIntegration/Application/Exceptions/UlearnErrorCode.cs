@@ -15,4 +15,5 @@ public static class UlearnErrorCode
     public const string ServerError = "server_error";
     public const string Unknown = "unknown";
     public const string SolutionFileReadFailed = "solution_file_read_failed";
+    public const string RateLimited = "rate_limited";
 }

@@ -25,12 +25,17 @@ public class UserProgressApiClient(UlearnApiProvider api) : IUserProgressApiClie
         string courseId, string slideId, CancellationToken ct = default)
     {
         using var stream = await ApiErrors.TranslateAsync(() =>
-            RetryPolicy.ExecuteAsync(() =>
-            {
-                var requestInfo = apiClient.UserProgress[courseId]
-                    .ToPostRequestInformation(new UserProgressParameters());
-                return requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
-            }, ct: ct));
+            RetryPolicy.ExecuteAsync(
+                retryCt =>
+                {
+                    var requestInfo = apiClient.UserProgress[courseId]
+                        .ToPostRequestInformation(new UserProgressParameters());
+
+                    return requestAdapter.SendPrimitiveAsync<Stream>(
+                        requestInfo,
+                        cancellationToken: retryCt);
+                },
+                ct: ct));
 
         if (stream == null)
             return null;

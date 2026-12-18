@@ -59,6 +59,9 @@ internal static class OperationErrorMapper
             UlearnErrorCode.ServerError =>
                 "На сервере Ulearn произошла ошибка. Попробуйте позже.",
             
+            UlearnErrorCode.RateLimited =>
+                "Ulearn получил слишком много запросов. Подождите немного и попробуйте ещё раз.",
+            
             UlearnErrorCode.SolutionFileReadFailed => 
                 exception.Message,
 

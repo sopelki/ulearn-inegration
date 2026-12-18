@@ -37,16 +37,21 @@ public class ReviewApiClient(UlearnApiProvider api) : IReviewApiClient
             throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
 
         using var stream = await ApiErrors.TranslateAsync(() =>
-            RetryPolicy.ExecuteAsync(() =>
-            {
-                var requestInfo = apiClient.Submissions.ToGetRequestInformation(config =>
+            RetryPolicy.ExecuteAsync(
+                retryCt =>
                 {
-                    config.QueryParameters.UserId = userId;
-                    config.QueryParameters.CourseId = courseId;
-                    config.QueryParameters.SlideId = slideGuid;
-                });
-                return requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
-            }, ct: ct));
+                    var requestInfo = apiClient.Submissions.ToGetRequestInformation(config =>
+                    {
+                        config.QueryParameters.UserId = userId;
+                        config.QueryParameters.CourseId = courseId;
+                        config.QueryParameters.SlideId = slideGuid;
+                    });
+
+                    return requestAdapter.SendPrimitiveAsync<Stream>(
+                        requestInfo,
+                        cancellationToken: retryCt);
+                },
+                ct: ct));
 
         if (stream == null)
             return [];

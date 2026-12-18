@@ -18,7 +18,9 @@ public class AuthApiClient(UlearnApiProvider api) : IAuthApiClient
         CancellationToken ct)
     {
         var account = await ApiErrors.TranslateAsync(() =>
-            RetryPolicy.ExecuteAsync(() => apiClient.Account.GetAsync(cancellationToken: ct), ct: ct));
+            RetryPolicy.ExecuteAsync(
+                retryCt => apiClient.Account.GetAsync(cancellationToken: retryCt),
+                ct: ct));
 
         return account?.User == null
             ? throw new UlearnException(
@@ -32,7 +34,10 @@ public class AuthApiClient(UlearnApiProvider api) : IAuthApiClient
         var loginData = new LoginPasswordParameters { Login = login, Password = password };
         
         var response = await ApiErrors.TranslateAsync(() =>
-            RetryPolicy.ExecuteAsync(() => apiClient.Account.Login.PostAsync(loginData, cancellationToken: ct),
+            RetryPolicy.ExecuteAsync(
+                retryCt => apiClient.Account.Login.PostAsync(
+                    loginData,
+                    cancellationToken: retryCt),
                 ct: ct));
 
         return string.IsNullOrEmpty(response?.Token)

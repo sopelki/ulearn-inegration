@@ -24,14 +24,15 @@ public class CommentsApiClient(UlearnApiProvider api) : ICommentsApiClient
             throw new UlearnException($"Идентификатор слайда '{slideId}' в файле .ulearn не является GUID.");
         
         var response = await ApiErrors.TranslateAsync(() =>
-            RetryPolicy.ExecuteAsync(() =>
-                apiClient.Comments.GetAsync(config =>
+            RetryPolicy.ExecuteAsync(
+                retryCt => apiClient.Comments.GetAsync(config =>
                 {
                     config.QueryParameters.CourseId = courseId;
                     config.QueryParameters.SlideId = slideGuid;
                     config.QueryParameters.Offset = offset;
                     config.QueryParameters.Count = count;
-                }, ct), ct: ct));
+                }, retryCt),
+                ct: ct));
 
         if (response == null)
             throw new UlearnException("Сервер Ulearn не вернул комментарии.");
