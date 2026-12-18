@@ -283,7 +283,6 @@ class SubmitTab(private val project: Project) : UlearnTab {
         }
     }
 
-    // Пустая строка, если бот ничего не написал
     private fun botReviewsNote(count: Int): String {
         if (count <= 0) return ""
         val word = when {
@@ -310,7 +309,8 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private fun showScore(info: PracticeInfo) {
         val progress = progressBySlide[key(info)]
         val score = progress?.score ?: info.score
-        hintLabel.text = "Итоговые баллы: ${formatScore(score, info.maxScore)}"
+        val scoreText = formatScore(score, info.maxScore)
+        hintLabel.text = "Итоговые баллы: $scoreText"
     }
 
     private fun showVerdict(verdict: Verdict, text: String, details: String) {
@@ -345,8 +345,10 @@ class SubmitTab(private val project: Project) : UlearnTab {
         setResultText("")
     }
 
-    private fun formatScore(score: Int, maxScore: Int): String =
-        if (maxScore > 0) "$score/$maxScore" else "$score"
+    private fun formatScore(score: Int?, maxScore: Int): String {
+        val scoreText = score?.toString() ?: "-"
+        return if (maxScore > 0) "$scoreText/$maxScore" else scoreText
+    }
 
     private enum class Verdict { RIGHT, WRONG, ERROR, NEUTRAL }
 

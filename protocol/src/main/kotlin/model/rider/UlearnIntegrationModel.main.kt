@@ -37,7 +37,7 @@ object UlearnModel : Ext(SolutionModel.Solution) {
         field("hints", array(string))
         field("solutionFileName", string.nullable)
         field("maxScore", int)
-        field("score", int)
+        field("score", int.nullable)
     }
     
     private val SubmissionInfo = structdef {

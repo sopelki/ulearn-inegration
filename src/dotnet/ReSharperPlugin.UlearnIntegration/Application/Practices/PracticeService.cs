@@ -2,6 +2,7 @@ using System;
 using System.Threading;
 using System.Threading.Tasks;
 using JetBrains.Application.Parts;
+using JetBrains.Diagnostics;
 using JetBrains.ProjectModel;
 using ReSharperPlugin.UlearnIntegration.Application.Interfaces;
 using ReSharperPlugin.UlearnIntegration.Domain.Models;
@@ -9,8 +10,12 @@ using ReSharperPlugin.UlearnIntegration.Domain.Models;
 namespace ReSharperPlugin.UlearnIntegration.Application.Practices;
 
 [SolutionComponent(Instantiation.ContainerAsyncAnyThreadUnsafe)]
-public class PracticeService(IPracticeContextProvider contextProvider, IPracticeApiClient apiClient, IUserProgressApiClient progressApiClient)
+public class PracticeService(
+    IPracticeContextProvider contextProvider,
+    IPracticeApiClient apiClient,
+    IUserProgressApiClient progressApiClient)
 {
+    private static readonly ILog log = Log.GetLog<PracticeService>();
     private volatile CacheEntry cache;
 
     public async Task<Practice> GetPracticeAsync(CancellationToken ct = default)
@@ -37,27 +42,25 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
     {
         var slideTask = apiClient.GetSlideDetailsAsync(context.CourseId, context.SlideId, ct);
         var progressTask = TryGetProgressAsync(context, ct);
-        
+
         await Task.WhenAll(slideTask, progressTask);
-        
+
         var slide = await slideTask;
         var progress = await progressTask;
 
-        
-        var practice = new Practice(
-            id: slide.Id,
+        var practice = new Practice(id: slide.Id,
             title: slide.Title,
             courseId: context.CourseId,
             htmlContent: slide.Html,
             hints: slide.Hints,
             solutionFileName: slide.SolutionFileName,
-            score: progress?.Score ?? 0,
+            score: progress?.Score,
             maxScore: slide.MaxScore);
-        
+
         cache = new CacheEntry(context, practice);
         return practice;
     }
-    
+
     private async Task<SlideProgressDto> TryGetProgressAsync(PracticeContext context, CancellationToken ct)
     {
         try
@@ -68,12 +71,14 @@ public class PracticeService(IPracticeContextProvider contextProvider, IPractice
         {
             throw;
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            log.Warn(ex, $"Не удалось получить прогресс по курсу '{context.CourseId}', слайду '{context.SlideId}'. " +
+                         "Практика будет загружена без данных о баллах.");
             return null;
         }
     }
-    
+
     private sealed class CacheEntry(PracticeContext context, Practice practice)
     {
         public PracticeContext Context { get; } = context;
