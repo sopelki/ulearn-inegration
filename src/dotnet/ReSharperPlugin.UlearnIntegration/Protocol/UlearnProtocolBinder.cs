@@ -11,6 +11,7 @@ using JetBrains.ReSharper.Feature.Services.Protocol;
 using JetBrains.Rider.Model;
 using JetBrains.Diagnostics;
 using ReSharperPlugin.UlearnIntegration.Application.Comments;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Practices;
 using ReSharperPlugin.UlearnIntegration.Application.Review;
 using ReSharperPlugin.UlearnIntegration.Application.Submission;
@@ -155,8 +156,18 @@ public class UlearnProtocolBinder
         }
         catch (Exception ex)
         {
-            log.Warn(ex, "Ulearn request failed");
-            return onError(OperationErrorMapper.ToOperationError(ex));
+            var error = OperationErrorMapper.ToOperationError(ex);
+
+            if (error.Code == UlearnErrorCode.Unknown)
+            {
+                log.Warn(ex, "Unexpected error in Ulearn RPC request");
+            }
+            else
+            {
+                log.Warn(ex, $"Ulearn request failed: {error.Code}");
+            }
+
+            return onError(error);
         }
     }
 
