@@ -110,8 +110,11 @@ class CommentsTab(private val project: Project) : UlearnTab {
 
     private fun handle(response: SlideCommentsResponse) {
         if (!response.isSuccess) {
-            val text = "Не удалось загрузить комментарии: ${response.message}"
-            if (loadedCount == 0) component.showMessage(text) else statusLabel.text = text
+            if (loadedCount == 0) {
+                component.showMessage(response.message)
+            } else {
+                statusLabel.text = response.message
+            }
             moreButton.isVisible = loadedCount > 0
             return
         }

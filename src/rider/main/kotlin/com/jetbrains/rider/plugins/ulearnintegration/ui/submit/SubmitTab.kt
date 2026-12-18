@@ -218,7 +218,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
             val info = response.practice
             when {
-                !response.isSuccess -> showProblem("Не удалось загрузить практику: ${response.message}")
+                !response.isSuccess -> showProblem(response.message)
                 info == null -> showProblem(response.message)
                 else -> showPractice(info)
             }
@@ -252,7 +252,11 @@ class SubmitTab(private val project: Project) : UlearnTab {
     private fun showResult(response: SubmitResponse, info: PracticeInfo) {
         val submission = response.submission
         when {
-            !response.isSuccess -> showVerdict(Verdict.ERROR, "Не удалось отправить решение", response.message)
+            !response.isSuccess -> showVerdict(
+                Verdict.ERROR,
+                response.message,
+                ""
+            )
 
             submission == null -> showVerdict(Verdict.ERROR, "Сервер не вернул результат", "")
 

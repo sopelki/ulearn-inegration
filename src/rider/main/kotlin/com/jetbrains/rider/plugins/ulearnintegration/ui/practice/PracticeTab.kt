@@ -210,7 +210,7 @@ class PracticeTab(private val project: Project) : UlearnTab {
 
             response.isSuccess -> showMessage(response.message)
             hasContent -> noteLabel.isVisible = true
-            else -> showMessage("Не удалось загрузить практику.\n${response.message}", canRetry = true)
+            else -> showMessage(response.message, canRetry = true)
         }
     }
 

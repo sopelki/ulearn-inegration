@@ -53,11 +53,12 @@ class UlearnPracticeService(private val project: Project) : Disposable {
                     rdResult.unwrap()
                 } catch (e: Throwable) {
                     log.warn("getPractice: RD fault", e)
+                    val message = "Не удалось загрузить практику. Попробуйте ещё раз."
                     PracticeResponse(
                         false,
-                        e.message ?: "Неизвестная ошибка",
+                        message,
                         null,
-                        null
+                        OperationError("unknown", message),
                     )
                 }
 
@@ -109,11 +110,12 @@ class UlearnPracticeService(private val project: Project) : Disposable {
                 rdResult.unwrap()
             } catch (e: Throwable) {
                 rdFailed = true
+                val message = "Не удалось отправить решение. Попробуйте ещё раз."
                 SubmitResponse(
                     false,
-                    e.message ?: "Неизвестная ошибка",
+                    message,
                     null,
-                    null
+                    OperationError("unknown", message),
                 )
             }
             UlearnEvents.rpcCall("submit_solution", started, response.isSuccess, rdFailed, courseId, slideId)
@@ -135,12 +137,13 @@ class UlearnPracticeService(private val project: Project) : Disposable {
                 rdResult.unwrap()
             } catch (e: Throwable) {
                 rdFailed = true
+                val message = "Не удалось загрузить комментарии. Попробуйте ещё раз."
                 SlideCommentsResponse(
                     false,
-                    e.message ?: "Неизвестная ошибка",
+                    message,
                     emptyArray(),
                     0,
-                    null
+                    OperationError("unknown", message),
                 )
             }
             UlearnEvents.rpcCall("get_comments", started, response.isSuccess, rdFailed)
@@ -159,12 +162,13 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                val message = "Не удалось загрузить ревью. Попробуйте ещё раз."
                 ReviewsResponse(
                     false,
-                    e.message ?: "Неизвестная ошибка",
+                    message,
                     emptyArray(),
                     null,
-                    null
+                    OperationError("unknown", message),
                 )
             }
 
@@ -182,10 +186,11 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                val message = "Не удалось отправить ответ на ревью. Попробуйте ещё раз."
                 ReviewReplyResponse(
                     false,
-                    e.message ?: "Неизвестная ошибка",
-                    null
+                    message,
+                    OperationError("unknown", message),
                 )
             }
 
@@ -203,10 +208,11 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                val message = "Не удалось отправить ответ на комментарий. Попробуйте ещё раз."
                 CommentReplyResponse(
                     false,
-                    e.message ?: "Неизвестная ошибка",
-                    null
+                    message,
+                    OperationError("unknown", message),
                 )
             }
 
@@ -224,10 +230,11 @@ class UlearnPracticeService(private val project: Project) : Disposable {
             val response = try {
                 rdResult.unwrap()
             } catch (e: Throwable) {
+                val message = "Не удалось добавить комментарий. Попробуйте ещё раз."
                 AddCommentResponse(
                     false,
-                    e.message ?: "Неизвестная ошибка",
-                    null
+                    message,
+                    OperationError("unknown", message),
                 )
             }
 

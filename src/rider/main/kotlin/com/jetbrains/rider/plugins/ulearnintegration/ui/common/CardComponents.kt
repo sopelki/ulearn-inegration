@@ -99,7 +99,9 @@ fun replyForm(
             textArea.isEditable = true
             sendButton.text = "Отправить"
             if (error != null) {
-                errorLabel.text = "Не удалось отправить: $error"
+                errorLabel.text = error
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "Не удалось отправить. Попробуйте ещё раз."
                 errorLabel.isVisible = true
                 root.revalidate()
                 onLayoutChanged?.invoke()

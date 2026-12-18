@@ -58,6 +58,9 @@ internal static class OperationErrorMapper
 
             UlearnErrorCode.ServerError =>
                 "На сервере Ulearn произошла ошибка. Попробуйте позже.",
+            
+            UlearnErrorCode.SolutionFileReadFailed => 
+                exception.Message,
 
             UlearnErrorCode.SolutionFileNotFound =>
                 exception.Message,

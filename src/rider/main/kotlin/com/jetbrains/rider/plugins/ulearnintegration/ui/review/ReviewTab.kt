@@ -106,7 +106,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
         when {
             !response.isSuccess -> {
                 setVersions(emptyList())
-                component.showMessage("Не удалось загрузить ревью: ${response.message}")
+                component.showMessage(response.message)
             }
 
             response.message.isNotEmpty() -> {
