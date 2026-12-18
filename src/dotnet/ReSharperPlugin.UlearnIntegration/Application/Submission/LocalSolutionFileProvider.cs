@@ -73,13 +73,17 @@ public class LocalSolutionFileProvider(ISolution solution) : ISolutionFileProvid
                      + Path.DirectorySeparatorChar;
 
         if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+        {
             throw new SolutionFileException(
                 UlearnErrorCode.InvalidRequest,
                 "Файл для отправки должен находиться внутри solution.");
+        }
         if (!File.Exists(full))
+        {
             throw new SolutionFileException(
                 UlearnErrorCode.SolutionFileNotFound,
                 $"Файл {relativePath} не найден.");
+        }
 
         var code = ReadFile(full, relativePath);
 

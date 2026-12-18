@@ -133,14 +133,8 @@ public class UlearnProtocolBinder
         {
             var error = OperationErrorMapper.ToOperationError(ex);
 
-            if (error.Code == UlearnErrorCode.Unknown)
-            {
-                log.Warn(ex, "Unexpected error in Ulearn RPC request");
-            }
-            else
-            {
-                log.Warn(ex, $"Ulearn request failed: {error.Code}");
-            }
+            if (error.Code == UlearnErrorCode.Unknown) log.Warn(ex, "Unexpected error in Ulearn RPC request");
+            else log.Warn(ex, $"Ulearn request failed: {error.Code}");
 
             return onError(error);
         }

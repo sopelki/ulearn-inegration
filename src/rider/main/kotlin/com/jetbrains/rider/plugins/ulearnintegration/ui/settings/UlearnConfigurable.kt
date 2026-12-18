@@ -32,7 +32,7 @@ class UlearnConfigurable : Configurable {
         }
         return JPanel(BorderLayout(0, 6)).apply {
             add(
-                JBLabel("Во вкладке выбора практики будут показываться только выбранные курсы"),
+                JBLabel("Во вкладке выбора практики будут показываться только выбранные курсы. Для применения изменений перезагрузите среду разработки"),
                 BorderLayout.NORTH
             )
             add(JBScrollPane(list), BorderLayout.CENTER)

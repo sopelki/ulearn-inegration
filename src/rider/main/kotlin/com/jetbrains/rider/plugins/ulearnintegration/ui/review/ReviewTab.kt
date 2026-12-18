@@ -180,7 +180,7 @@ class ReviewTab(private val project: Project) : UlearnTab {
                 val reviews = version.reviews.toList()
                 cardsList.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
                     isOpaque = false
-                    add(copyButton("Копировать все замечания") { ReviewCopyText.ofAll(reviews) })
+                    add(copyButton("Копировать замечания") { ReviewCopyText.ofAll(reviews) })
                 })
             }
         }

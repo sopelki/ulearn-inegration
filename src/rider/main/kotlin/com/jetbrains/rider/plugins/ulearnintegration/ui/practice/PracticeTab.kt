@@ -15,15 +15,7 @@ import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnPracticeService
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.CodeExtension
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.FitImageView
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.FitImagesExtension
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.RoundedCard
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.TabContent
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.VerticalStackLayout
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.htmlText
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.*
 import java.awt.*
 import java.awt.event.HierarchyEvent
 import java.awt.event.MouseAdapter
@@ -31,11 +23,7 @@ import java.awt.event.MouseEvent
 import java.net.URI
 import java.net.URL
 import javax.imageio.ImageIO
-import javax.swing.JButton
-import javax.swing.JComponent
-import javax.swing.JEditorPane
-import javax.swing.JPanel
-import javax.swing.SwingUtilities
+import javax.swing.*
 import javax.swing.event.HyperlinkEvent
 import javax.swing.plaf.basic.BasicTextUI
 import javax.swing.text.View
@@ -123,7 +111,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
         return null
     }
 
-    // Подсказки, как на сайте: кнопка под текстом открывает их по одной
     private var hints: List<String> = emptyList()
     private var hintsPracticeId: String? = null
     private var openedHints = 0
@@ -137,7 +124,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
         isVisible = false
     }
 
-    // Текст задания и подсказки под ним. Фон берём у practicePane, чтобы подсказки не выделялись полосой
     private val pageContent = object : JPanel(VerticalStackLayout(0)) {
         override fun getBackground(): Color? = practicePane.background
     }.apply {
@@ -250,7 +236,6 @@ class PracticeTab(private val project: Project) : UlearnTab {
         val otherPractice = practice.id != hintsPracticeId
         if (!otherPractice && newHints == hints) return
 
-        // Открытые подсказки сбрасываются только при смене практики, а не при каждом обновлении вкладки
         if (otherPractice) openedHints = 0
         hintsPracticeId = practice.id
         hints = newHints
@@ -264,24 +249,23 @@ class PracticeTab(private val project: Project) : UlearnTab {
         UlearnEvents.hintOpened()
         rebuildHints()
 
-        // Прокручиваем к только что открытой подсказке
-        val opened = hintsPanel.getComponent(openedHints - 1) as? JComponent ?: return
+        val opened = hintsPanel.components.lastOrNull() as? JComponent ?: return
         SwingUtilities.invokeLater { opened.scrollRectToVisible(Rectangle(0, 0, opened.width, opened.height)) }
     }
 
     private fun rebuildHints() {
         hintsPanel.removeAll()
+        if (openedHints < hints.size) {
+            hintButton.text = "Открыть подсказку"
+            hintsPanel.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
+                isOpaque = false
+                add(hintButton)
+            })
+        }
         hints.take(openedHints).forEachIndexed { index, hint ->
             hintsPanel.add(RoundedCard(gap = 6).apply {
                 add(JBLabel("Подсказка ${index + 1}").apply { font = JBFont.label().asBold() })
                 add(htmlText(PracticeHtml.prepareHint(hint)))
-            })
-        }
-        if (openedHints < hints.size) {
-            hintButton.text = if (openedHints == 0) "Подсказка" else "Ещё подсказка"
-            hintsPanel.add(JPanel(FlowLayout(FlowLayout.LEFT, 0, 0)).apply {
-                isOpaque = false
-                add(hintButton)
             })
         }
         hintsPanel.isVisible = hints.isNotEmpty()

@@ -7,13 +7,7 @@ import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewComment
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.AvatarView
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.PillLabel
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.RoundedCard
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.cardButton
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.htmlText
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.replyForm
-import com.jetbrains.rider.plugins.ulearnintegration.ui.common.verticalStack
+import com.jetbrains.rider.plugins.ulearnintegration.ui.common.*
 import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeHtml
 import java.awt.BorderLayout
 import java.awt.Dimension
