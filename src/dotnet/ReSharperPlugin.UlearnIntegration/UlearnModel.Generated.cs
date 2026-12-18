@@ -134,7 +134,7 @@ namespace JetBrains.Rider.Model
     
     public static  CtxWriteDelegate<UserInfo> WriteUserInfoNullable = UserInfo.Write.NullableClass();
     
-    protected override long SerializationHash => -4090146195066978345L;
+    protected override long SerializationHash => 4294101690112106359L;
     
     protected override Action<ISerializers> Register => RegisterDeclaredTypesSerializers;
     public static void RegisterDeclaredTypesSerializers(ISerializers serializers)
@@ -987,7 +987,7 @@ namespace JetBrains.Rider.Model
     [NotNull] public string[] Hints {get; private set;}
     [CanBeNull] public string SolutionFileName {get; private set;}
     public int MaxScore {get; private set;}
-    public int Score {get; private set;}
+    [CanBeNull] public int? Score {get; private set;}
     
     //private fields
     //primary constructor
@@ -999,7 +999,7 @@ namespace JetBrains.Rider.Model
       [NotNull] string[] hints,
       [CanBeNull] string solutionFileName,
       int maxScore,
-      int score
+      [CanBeNull] int? score
     )
     {
       if (id == null) throw new ArgumentNullException("id");
@@ -1019,7 +1019,7 @@ namespace JetBrains.Rider.Model
     }
     //secondary constructor
     //deconstruct trait
-    public void Deconstruct([NotNull] out string id, [NotNull] out string title, [NotNull] out string courseId, [NotNull] out string html, [NotNull] out string[] hints, [CanBeNull] out string solutionFileName, out int maxScore, out int score)
+    public void Deconstruct([NotNull] out string id, [NotNull] out string title, [NotNull] out string courseId, [NotNull] out string html, [NotNull] out string[] hints, [CanBeNull] out string solutionFileName, out int maxScore, [CanBeNull] out int? score)
     {
       id = Id;
       title = Title;
@@ -1041,12 +1041,13 @@ namespace JetBrains.Rider.Model
       var hints = ReadStringArray(ctx, reader);
       var solutionFileName = ReadStringNullable(ctx, reader);
       var maxScore = reader.ReadInt();
-      var score = reader.ReadInt();
+      var score = ReadIntNullable(ctx, reader);
       var _result = new PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore, score);
       return _result;
     };
     public static CtxReadDelegate<string[]> ReadStringArray = JetBrains.Rd.Impl.Serializers.ReadString.Array();
     public static CtxReadDelegate<string> ReadStringNullable = JetBrains.Rd.Impl.Serializers.ReadString.NullableClass();
+    public static CtxReadDelegate<int?> ReadIntNullable = JetBrains.Rd.Impl.Serializers.ReadInt.NullableStruct();
     
     public static CtxWriteDelegate<PracticeInfo> Write = (ctx, writer, value) => 
     {
@@ -1057,10 +1058,11 @@ namespace JetBrains.Rider.Model
       WriteStringArray(ctx, writer, value.Hints);
       WriteStringNullable(ctx, writer, value.SolutionFileName);
       writer.Write(value.MaxScore);
-      writer.Write(value.Score);
+      WriteIntNullable(ctx, writer, value.Score);
     };
     public static  CtxWriteDelegate<string[]> WriteStringArray = JetBrains.Rd.Impl.Serializers.WriteString.Array();
     public static  CtxWriteDelegate<string> WriteStringNullable = JetBrains.Rd.Impl.Serializers.WriteString.NullableClass();
+    public static  CtxWriteDelegate<int?> WriteIntNullable = JetBrains.Rd.Impl.Serializers.WriteInt.NullableStruct();
     
     //constants
     
@@ -1078,7 +1080,7 @@ namespace JetBrains.Rider.Model
     {
       if (ReferenceEquals(null, other)) return false;
       if (ReferenceEquals(this, other)) return true;
-      return Id == other.Id && Title == other.Title && CourseId == other.CourseId && Html == other.Html && Hints.SequenceEqual(other.Hints) && Equals(SolutionFileName, other.SolutionFileName) && MaxScore == other.MaxScore && Score == other.Score;
+      return Id == other.Id && Title == other.Title && CourseId == other.CourseId && Html == other.Html && Hints.SequenceEqual(other.Hints) && Equals(SolutionFileName, other.SolutionFileName) && MaxScore == other.MaxScore && Equals(Score, other.Score);
     }
     //hash code trait
     public override int GetHashCode()
@@ -1092,7 +1094,7 @@ namespace JetBrains.Rider.Model
         hash = hash * 31 + Hints.ContentHashCode();
         hash = hash * 31 + (SolutionFileName != null ? SolutionFileName.GetHashCode() : 0);
         hash = hash * 31 + MaxScore.GetHashCode();
-        hash = hash * 31 + Score.GetHashCode();
+        hash = hash * 31 + (Score != null ? Score.GetHashCode() : 0);
         return hash;
       }
     }

@@ -68,7 +68,7 @@ class UlearnModel private constructor(
         
         private val __UserInfoNullableSerializer = UserInfo.nullable()
         
-        const val serializationHash = -4090146195066978345L
+        const val serializationHash = 4294101690112106359L
         
     }
     override val serializersOwner: ISerializersOwner get() = UlearnModel
@@ -748,7 +748,7 @@ data class PracticeInfo (
     val hints: Array<String>,
     val solutionFileName: String?,
     val maxScore: Int,
-    val score: Int
+    val score: Int?
 ) : IPrintable {
     //write-marshaller
     private fun write(ctx: SerializationCtx, buffer: AbstractBuffer)  {
@@ -759,7 +759,7 @@ data class PracticeInfo (
         buffer.writeArray(hints) { buffer.writeString(it) }
         buffer.writeNullable(solutionFileName) { buffer.writeString(it) }
         buffer.writeInt(maxScore)
-        buffer.writeInt(score)
+        buffer.writeNullable(score) { buffer.writeInt(it) }
     }
     //companion
     
@@ -776,7 +776,7 @@ data class PracticeInfo (
             val hints = buffer.readArray {buffer.readString()}
             val solutionFileName = buffer.readNullable { buffer.readString() }
             val maxScore = buffer.readInt()
-            val score = buffer.readInt()
+            val score = buffer.readNullable { buffer.readInt() }
             return PracticeInfo(id, title, courseId, html, hints, solutionFileName, maxScore, score)
         }
         
@@ -818,7 +818,7 @@ data class PracticeInfo (
         __r = __r*31 + hints.contentDeepHashCode()
         __r = __r*31 + if (solutionFileName != null) solutionFileName.hashCode() else 0
         __r = __r*31 + maxScore.hashCode()
-        __r = __r*31 + score.hashCode()
+        __r = __r*31 + if (score != null) score.hashCode() else 0
         return __r
     }
     //pretty print

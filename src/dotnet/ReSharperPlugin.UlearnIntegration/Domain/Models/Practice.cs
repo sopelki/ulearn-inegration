@@ -9,7 +9,7 @@ public class Practice(
     string htmlContent,
     IReadOnlyList<string> hints,
     string solutionFileName,
-    int score,
+    int? score,
     int maxScore)
 {
     public string CourseId { get; } = courseId;
@@ -19,5 +19,5 @@ public class Practice(
     public string SolutionFileName { get; } = solutionFileName;
     public string Title { get; } = title;
     public int MaxScore { get; } = maxScore;
-    public int Score { get; } = score;
+    public int? Score { get; } = score;
 }
