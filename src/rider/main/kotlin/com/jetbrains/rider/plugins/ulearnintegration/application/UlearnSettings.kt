@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.settings
+package com.jetbrains.rider.plugins.ulearnintegration.application
 
 import com.intellij.openapi.components.PersistentStateComponent
 import com.intellij.openapi.components.Service

@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.clone
+package com.jetbrains.rider.plugins.ulearnintegration.ui.clone
 
 import com.intellij.ide.impl.ProjectUtil
 import com.intellij.notification.NotificationGroupManager
@@ -15,10 +15,10 @@ import com.intellij.openapi.vcs.ui.cloneDialog.VcsCloneDialogExtensionComponent
 import com.intellij.ui.DocumentAdapter
 import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnCatalogService
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.ProjectDownloader
-import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnCatalogService
-import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.ui.course.ExercisePicker
 import java.awt.BorderLayout
 import java.io.IOException

@@ -9,9 +9,9 @@ import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewsResponse
 import com.jetbrains.rd.ide.model.SubmissionVersion
-import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnPracticeService
-import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings
-import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.common.TabContent
 import com.jetbrains.rider.plugins.ulearnintegration.ui.common.WidthLimitedPanel

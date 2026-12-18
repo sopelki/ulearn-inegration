@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.telemetry
+package com.jetbrains.rider.plugins.ulearnintegration.application
 
 import com.google.gson.GsonBuilder
 import com.google.gson.annotations.SerializedName
@@ -12,8 +12,6 @@ import com.intellij.openapi.extensions.PluginId
 import com.intellij.openapi.util.SystemInfo
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.SendResult
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.TelemetryTransport
-import com.jetbrains.rider.plugins.ulearnintegration.settings.TelemetryConsent
-import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings
 import java.io.IOException
 import java.net.ConnectException
 import java.net.UnknownHostException

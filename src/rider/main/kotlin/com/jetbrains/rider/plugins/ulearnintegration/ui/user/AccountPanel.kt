@@ -2,7 +2,7 @@ package com.jetbrains.rider.plugins.ulearnintegration.ui.user
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project
-import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnAuthService
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnAuthService
 import java.awt.BorderLayout
 import java.awt.CardLayout
 import javax.swing.JComponent

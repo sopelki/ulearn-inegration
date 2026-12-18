@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.telemetry
+package com.jetbrains.rider.plugins.ulearnintegration.ui.settings
 
 import com.intellij.notification.Notification
 import com.intellij.notification.NotificationGroupManager
@@ -9,9 +9,9 @@ import com.intellij.openapi.options.ShowSettingsUtil
 import com.intellij.openapi.project.DumbAwareAction
 import com.intellij.openapi.project.Project
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnBundle
-import com.jetbrains.rider.plugins.ulearnintegration.settings.TelemetryConsent
-import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings
-import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnTelemetryConfigurable
+import com.jetbrains.rider.plugins.ulearnintegration.application.TelemetryConsent
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnTelemetry
 
 object UlearnConsentPrompt {
     private val shown = mutableListOf<Notification>()

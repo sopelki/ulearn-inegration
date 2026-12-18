@@ -13,10 +13,10 @@ import com.intellij.ui.dsl.listCellRenderer.textListCellRenderer
 import com.intellij.ui.treeStructure.Tree
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.tree.TreeUtil
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnCatalogService
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Course
 import com.jetbrains.rider.plugins.ulearnintegration.domain.CourseUnit
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
-import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnCatalogService
 import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel

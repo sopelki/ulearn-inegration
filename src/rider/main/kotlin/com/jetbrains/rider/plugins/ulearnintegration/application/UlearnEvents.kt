@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.telemetry
+package com.jetbrains.rider.plugins.ulearnintegration.application
 
 import com.intellij.openapi.components.service
 import java.security.MessageDigest

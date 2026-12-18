@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.services
+package com.jetbrains.rider.plugins.ulearnintegration.application
 
 import com.intellij.openapi.application.ApplicationManager
 import com.intellij.openapi.application.ModalityState
@@ -7,7 +7,6 @@ import com.intellij.openapi.components.service
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Course
 import com.jetbrains.rider.plugins.ulearnintegration.domain.CourseCatalog
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.UlearnHttpCatalog
-import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings
 
 @Service(Service.Level.APP)
 class UlearnCatalogService {

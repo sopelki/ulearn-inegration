@@ -23,41 +23,41 @@
 
         <notificationGroup id="Ulearn Consent" displayType="STICKY_BALLOON"/>
 
-        <applicationService serviceImplementation="com.jetbrains.rider.plugins.ulearnintegration.services.UlearnCatalogService"/>
+        <applicationService serviceImplementation="com.jetbrains.rider.plugins.ulearnintegration.application.UlearnCatalogService"/>
 
         <applicationConfigurable
                 parentId="tools"
                 id="ulearn"
                 displayName="Ulearn"
-                instance="com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnConfigurableGroup"/>
+                instance="com.jetbrains.rider.plugins.ulearnintegration.ui.settings.UlearnConfigurableGroup"/>
         <projectConfigurable
                 parentId="ulearn"
                 id="ulearn.account"
                 groupWeight="40"
                 displayName="Аккаунт"
-                instance="com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnAccountConfigurable"/>
+                instance="com.jetbrains.rider.plugins.ulearnintegration.ui.settings.UlearnAccountConfigurable"/>
         <applicationConfigurable
                 parentId="ulearn"
                 id="ulearn.settings"
                 groupWeight="30"
                 displayName="Курсы"
-                instance="com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnConfigurable"/>
+                instance="com.jetbrains.rider.plugins.ulearnintegration.ui.settings.UlearnConfigurable"/>
         <applicationConfigurable
                 parentId="ulearn"
                 id="ulearn.review"
                 groupWeight="20"
                 displayName="Ревью"
-                instance="com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnReviewConfigurable"/>
+                instance="com.jetbrains.rider.plugins.ulearnintegration.ui.settings.UlearnReviewConfigurable"/>
         <applicationConfigurable
                 parentId="ulearn"
                 id="ulearn.telemetry"
                 groupWeight="10"
                 bundle="messages.UlearnBundle"
                 key="configurable.telemetry"
-                instance="com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnTelemetryConfigurable"/>
+                instance="com.jetbrains.rider.plugins.ulearnintegration.ui.settings.UlearnTelemetryConfigurable"/>
 
         <openapi.vcs.ui.cloneDialog.VcsCloneDialogExtension
-                implementation="com.jetbrains.rider.plugins.ulearnintegration.clone.UlearnCloneDialogExtension"/>
+                implementation="com.jetbrains.rider.plugins.ulearnintegration.ui.clone.UlearnCloneDialogExtension"/>
         <postStartupActivity implementation="com.jetbrains.rider.plugins.ulearnintegration.UlearnStartupActivity"/>
     </extensions>
 

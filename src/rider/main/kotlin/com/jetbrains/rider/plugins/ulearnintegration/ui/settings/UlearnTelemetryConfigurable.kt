@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.settings
+package com.jetbrains.rider.plugins.ulearnintegration.ui.settings
 
 import com.intellij.openapi.components.service
 import com.intellij.openapi.options.BoundConfigurable
@@ -7,7 +7,9 @@ import com.intellij.ui.dsl.builder.MAX_LINE_LENGTH_WORD_WRAP
 import com.intellij.ui.dsl.builder.bindSelected
 import com.intellij.ui.dsl.builder.panel
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnBundle
-import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnTelemetry
+import com.jetbrains.rider.plugins.ulearnintegration.application.TelemetryConsent
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnTelemetry
 
 class UlearnTelemetryConfigurable :
     BoundConfigurable(UlearnBundle.message("configurable.telemetry")), SearchableConfigurable {

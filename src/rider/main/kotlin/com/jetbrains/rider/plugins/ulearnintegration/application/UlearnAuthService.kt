@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.services
+package com.jetbrains.rider.plugins.ulearnintegration.application
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.application.ApplicationManager
@@ -12,7 +12,6 @@ import com.jetbrains.rd.ide.model.LoginResponse
 import com.jetbrains.rd.ide.model.UserInfo
 import com.jetbrains.rd.ide.model.ulearnModel
 import com.jetbrains.rd.util.lifetime.LifetimeDefinition
-import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
 import com.jetbrains.rider.projectView.solution
 
 @Service(Service.Level.PROJECT)

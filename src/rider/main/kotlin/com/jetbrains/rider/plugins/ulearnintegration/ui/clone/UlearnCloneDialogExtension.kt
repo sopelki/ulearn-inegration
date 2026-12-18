@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.clone
+package com.jetbrains.rider.plugins.ulearnintegration.ui.clone
 
 import com.intellij.openapi.application.ModalityState
 import com.intellij.openapi.project.Project

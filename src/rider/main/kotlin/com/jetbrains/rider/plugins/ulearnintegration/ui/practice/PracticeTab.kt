@@ -12,8 +12,8 @@ import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.PracticeResponse
-import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnPracticeService
-import com.jetbrains.rider.plugins.ulearnintegration.telemetry.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnPracticeService
 import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
 import com.jetbrains.rider.plugins.ulearnintegration.ui.common.CodeExtension
 import com.jetbrains.rider.plugins.ulearnintegration.ui.common.FitImageView

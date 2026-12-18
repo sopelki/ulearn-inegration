@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.settings
+package com.jetbrains.rider.plugins.ulearnintegration.ui.settings
 
 import com.intellij.openapi.options.Configurable
 import javax.swing.JComponent

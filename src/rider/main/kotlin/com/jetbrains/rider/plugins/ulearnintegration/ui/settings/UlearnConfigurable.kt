@@ -1,12 +1,13 @@
-package com.jetbrains.rider.plugins.ulearnintegration.settings
+package com.jetbrains.rider.plugins.ulearnintegration.ui.settings
 
 import com.intellij.openapi.components.service
 import com.intellij.openapi.options.Configurable
 import com.intellij.ui.CheckBoxList
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.JBScrollPane
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnCatalogService
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Course
-import com.jetbrains.rider.plugins.ulearnintegration.services.UlearnCatalogService
 import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel

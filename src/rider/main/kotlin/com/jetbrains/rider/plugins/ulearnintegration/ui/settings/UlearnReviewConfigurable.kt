@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.settings
+package com.jetbrains.rider.plugins.ulearnintegration.ui.settings
 
 import com.intellij.openapi.components.service
 import com.intellij.openapi.options.Configurable
@@ -6,7 +6,8 @@ import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.components.JBCheckBox
 import com.intellij.util.ui.FormBuilder
 import com.intellij.util.ui.JBUI
-import com.jetbrains.rider.plugins.ulearnintegration.settings.UlearnSettings.ReviewPosition
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings.ReviewPosition
 import java.awt.BorderLayout
 import javax.swing.JComponent
 import javax.swing.JPanel
