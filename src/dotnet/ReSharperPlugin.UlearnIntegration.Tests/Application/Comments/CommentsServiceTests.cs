@@ -31,13 +31,13 @@ public class CommentsServiceTests
         context.GetSelectedPracticeContext().Returns((PracticeContext?)null);
 
         Assert.That(await service.GetCommentsAsync(0, 20), Is.Null);
-        await api.DidNotReceiveWithAnyArgs().GetCommentsAsync(default!, default!, default, default, default);
+        await api.DidNotReceiveWithAnyArgs().GetCommentsAsync(null!, null!, 0, 0, CancellationToken.None);
     }
 
     [Test]
     public async Task Get_PassesPracticeAndPaging()
     {
-        api.GetCommentsAsync(default!, default!, default, default, default)
+        api.GetCommentsAsync(null!, null!, 0, 0, CancellationToken.None)
             .ReturnsForAnyArgs(new CommentsPageDto([], 0));
 
         await service.GetCommentsAsync(offset: 40, count: 20);
@@ -51,7 +51,7 @@ public class CommentsServiceTests
         var time = new DateTimeOffset(2025, 4, 12, 10, 20, 0, TimeSpan.FromHours(3));
         var reply = new CommentDto(2, "Илья", null!, "<p>Ответ</p>", time, 1, false, []);
         var comment = new CommentDto(1, "Анна", "https://a.png", "<p>Вопрос</p>", time, 4, true, [reply]);
-        api.GetCommentsAsync(default!, default!, default, default, default)
+        api.GetCommentsAsync(null!, null!, 0, 0, CancellationToken.None)
             .ReturnsForAnyArgs(new CommentsPageDto([comment], 115));
 
         var page = await service.GetCommentsAsync(0, 20);
@@ -84,7 +84,7 @@ public class CommentsServiceTests
     public void Reply_EmptyText_Throws(string text)
     {
         Assert.Throws<ArgumentException>(() => service.ReplyAsync(7, text));
-        api.DidNotReceiveWithAnyArgs().ReplyAsync(default!, default!, default, default!, default);
+        api.DidNotReceiveWithAnyArgs().ReplyAsync(null!, null!, 0, null!, CancellationToken.None);
     }
 
     [Test]
@@ -109,7 +109,7 @@ public class CommentsServiceTests
     public void Add_EmptyText_Throws(string text)
     {
         Assert.Throws<ArgumentException>(() => service.AddAsync(text));
-        api.DidNotReceiveWithAnyArgs().AddAsync(default!, default!, default!, default);
+        api.DidNotReceiveWithAnyArgs().AddAsync(null!, null!, null!, CancellationToken.None);
     }
 
     [Test]

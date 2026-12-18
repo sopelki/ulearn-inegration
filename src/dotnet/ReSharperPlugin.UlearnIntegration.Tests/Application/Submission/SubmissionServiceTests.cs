@@ -39,11 +39,11 @@ public class SubmissionServiceTests
     }
 
     private void SlideHasSolutionFile(string? fileName) =>
-        slides.GetSlideDetailsAsync(default!, default!, default)
+        slides.GetSlideDetailsAsync(null!, null!, CancellationToken.None)
             .ReturnsForAnyArgs(new SlideDto("slide-1", "Практика", "", [], fileName!, 20));
 
     private void ServerAnswers(string? result, string output = "вывод программы", params ReviewDto[] bot) =>
-        api.SubmitAsync(default!, default!, default!, default)
+        api.SubmitAsync(null!, null!, null!, CancellationToken.None)
             .ReturnsForAnyArgs(new SubmissionDto("сообщение", 20, false, result!, output, 7, bot));
 
     private static ReviewDto BotReview(int id) =>
@@ -55,7 +55,7 @@ public class SubmissionServiceTests
         await service.SubmitAsync("course-1", "slide-1");
 
         await api.Received(1).SubmitAsync("course-1", "slide-1", "код из Program.cs", Arg.Any<CancellationToken>());
-        files.DidNotReceiveWithAnyArgs().ReadSolutionFileByPath(default!);
+        files.DidNotReceiveWithAnyArgs().ReadSolutionFileByPath(null!);
     }
 
     [Test]
@@ -66,7 +66,7 @@ public class SubmissionServiceTests
         await service.SubmitAsync("course-1", "slide-1", @"Robot\Solution.cs");
 
         await api.Received(1).SubmitAsync("course-1", "slide-1", "выбранный вручную", Arg.Any<CancellationToken>());
-        files.DidNotReceiveWithAnyArgs().ReadSolutionFile(default!);
+        files.DidNotReceiveWithAnyArgs().ReadSolutionFile(null!);
     }
 
     [Test]
@@ -74,7 +74,7 @@ public class SubmissionServiceTests
     {
         await service.SubmitAsync("course-1", "SLIDE-1");
 
-        await api.ReceivedWithAnyArgs(1).SubmitAsync(default!, default!, default!, default);
+        await api.ReceivedWithAnyArgs(1).SubmitAsync(null!, null!, null!, CancellationToken.None);
     }
 
     [Test]
@@ -92,7 +92,7 @@ public class SubmissionServiceTests
         var ex = Assert.ThrowsAsync<UlearnException>(() => service.SubmitAsync(courseId, slideId));
 
         Assert.That(ex!.Message, Does.Contain("изменилась"));
-        api.DidNotReceiveWithAnyArgs().SubmitAsync(default!, default!, default!, default);
+        api.DidNotReceiveWithAnyArgs().SubmitAsync(null!, null!, null!, CancellationToken.None);
     }
 
     [Test]
@@ -177,7 +177,7 @@ public class SubmissionServiceTests
     public async Task SecondSubmitWhileFirstIsRunning_Throws()
     {
         var serverAnswer = new TaskCompletionSource<SubmissionDto>();
-        api.SubmitAsync(default!, default!, default!, default).ReturnsForAnyArgs(serverAnswer.Task);
+        api.SubmitAsync(null!, null!, null!, CancellationToken.None).ReturnsForAnyArgs(serverAnswer.Task);
 
         var first = service.SubmitAsync("course-1", "slide-1");
         var ex = Assert.ThrowsAsync<UlearnException>(() => service.SubmitAsync("course-1", "slide-1"));
