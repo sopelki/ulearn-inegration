@@ -6,6 +6,10 @@ import com.intellij.openapi.wm.ToolWindowFactory
 import com.intellij.openapi.wm.impl.content.ToolWindowContentUi
 import com.intellij.ui.content.ContentFactory
 import com.jetbrains.rider.plugins.ulearnintegration.ui.*
+import com.jetbrains.rider.plugins.ulearnintegration.ui.comments.CommentsTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.course.CoursesTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.review.ReviewTab
 
 class UlearnToolWindowFactory : ToolWindowFactory {
     override fun createToolWindowContent(project: Project, toolWindow: ToolWindow) {

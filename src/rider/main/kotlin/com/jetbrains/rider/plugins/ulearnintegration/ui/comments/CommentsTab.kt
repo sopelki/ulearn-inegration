@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.comments
 
 import com.intellij.openapi.project.Project
 import com.intellij.ui.JBColor
@@ -10,6 +10,10 @@ import com.jetbrains.rd.ide.model.SlideCommentInfo
 import com.jetbrains.rd.ide.model.SlideCommentsResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.ui.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.review.verticalStack
 import java.awt.BorderLayout
 import java.awt.FlowLayout
 import java.awt.event.HierarchyEvent

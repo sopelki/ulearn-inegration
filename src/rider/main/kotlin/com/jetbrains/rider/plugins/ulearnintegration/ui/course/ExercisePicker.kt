@@ -1,5 +1,6 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.course
 
+import com.intellij.icons.AllIcons
 import com.intellij.openapi.components.service
 import com.intellij.openapi.ui.ComboBox
 import com.intellij.ui.CollectionComboBoxModel
@@ -69,7 +70,7 @@ class ExercisePicker {
                 when (val item = (value as? DefaultMutableTreeNode)?.userObject) {
                     is CourseUnit -> append(item.title, SimpleTextAttributes.REGULAR_BOLD_ATTRIBUTES)
                     is Exercise -> {
-                        if (isBound(item)) icon = com.intellij.icons.AllIcons.General.InspectionsOK
+                        if (isBound(item)) icon = AllIcons.General.InspectionsOK
                         append(item.title)
                         append("  ${item.maxScore}", SimpleTextAttributes.GRAYED_ATTRIBUTES)
                     }

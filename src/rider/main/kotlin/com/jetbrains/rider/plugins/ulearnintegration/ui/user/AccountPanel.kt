@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.user
 
 import com.intellij.openapi.Disposable
 import com.intellij.openapi.project.Project

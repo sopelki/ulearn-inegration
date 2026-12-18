@@ -1,8 +1,9 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.practice
 
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
+import com.jetbrains.rider.plugins.ulearnintegration.ui.review.CSharpHighlighter
 import java.awt.Color
 
 object PracticeHtml {

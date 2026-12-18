@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.course
 
 import com.intellij.icons.AllIcons
 import com.intellij.ide.HelpTooltip
@@ -14,6 +14,7 @@ import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
 import com.jetbrains.rider.plugins.ulearnintegration.domain.ProjectBinding
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.UlearnProjectFile
+import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
 import java.nio.file.Path

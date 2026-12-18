@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.practice
 
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.DialogWrapper

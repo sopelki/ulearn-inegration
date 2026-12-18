@@ -1,10 +1,11 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
 import com.intellij.ui.ColorUtil
 import com.intellij.ui.JBColor
 import com.intellij.util.ui.ExtendableHTMLViewFactory
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeHtml
 import java.awt.Graphics
 import java.awt.Graphics2D
 import java.awt.RenderingHints

@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
 import com.intellij.icons.AllIcons
 import com.intellij.openapi.Disposable
@@ -41,6 +41,7 @@ import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings.ReviewPosition
+import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
 import java.awt.Color
 import java.awt.Cursor
 import java.awt.Dimension

@@ -4,6 +4,7 @@ import com.intellij.ui.components.JBTextArea
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import com.jetbrains.rider.plugins.ulearnintegration.ui.review.verticalStack
 import java.awt.BorderLayout
 import java.awt.CardLayout
 import java.awt.FlowLayout

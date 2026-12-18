@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.user
 
 import com.intellij.ui.scale.JBUIScale
 import com.intellij.util.ui.ExtendableHTMLViewFactory

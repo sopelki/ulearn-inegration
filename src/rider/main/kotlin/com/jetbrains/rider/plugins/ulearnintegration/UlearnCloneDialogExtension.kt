@@ -21,7 +21,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.ProjectDownloader
-import com.jetbrains.rider.plugins.ulearnintegration.ui.ExercisePicker
+import com.jetbrains.rider.plugins.ulearnintegration.ui.course.ExercisePicker
 import java.awt.BorderLayout
 import java.io.IOException
 import java.nio.file.Files

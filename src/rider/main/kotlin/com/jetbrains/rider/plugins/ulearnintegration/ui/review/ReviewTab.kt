@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
@@ -12,6 +12,10 @@ import com.jetbrains.rd.ide.model.SubmissionVersion
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnSettings
+import com.jetbrains.rider.plugins.ulearnintegration.ui.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.comments.keepScroll
 import java.awt.BorderLayout
 import java.awt.event.HierarchyEvent
 import javax.swing.JButton

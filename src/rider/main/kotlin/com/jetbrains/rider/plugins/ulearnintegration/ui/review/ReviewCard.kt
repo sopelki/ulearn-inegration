@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
 import com.intellij.openapi.util.text.StringUtil
 import com.intellij.ui.JBColor
@@ -7,6 +7,8 @@ import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
 import com.jetbrains.rd.ide.model.ReviewComment
+import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeHtml
+import com.jetbrains.rider.plugins.ulearnintegration.ui.user.AvatarView
 import java.awt.BorderLayout
 import java.awt.Dimension
 import java.awt.GridBagLayout

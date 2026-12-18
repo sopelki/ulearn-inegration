@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.ui.ColorUtil
@@ -9,6 +9,8 @@ import com.intellij.util.ui.HTMLEditorKitBuilder
 import com.intellij.util.ui.JBFont
 import com.intellij.util.ui.JBUI
 import com.intellij.util.ui.UIUtil
+import com.jetbrains.rider.plugins.ulearnintegration.ui.user.FitImagesExtension
+import com.jetbrains.rider.plugins.ulearnintegration.ui.practice.PracticeHtml
 import java.awt.*
 import java.net.URI
 import javax.swing.*

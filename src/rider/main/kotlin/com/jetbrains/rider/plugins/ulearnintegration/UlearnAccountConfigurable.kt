@@ -4,7 +4,7 @@ import com.intellij.openapi.Disposable
 import com.intellij.openapi.options.Configurable
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.util.Disposer
-import com.jetbrains.rider.plugins.ulearnintegration.ui.AccountPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.user.AccountPanel
 import javax.swing.JComponent
 import javax.swing.JPanel
 

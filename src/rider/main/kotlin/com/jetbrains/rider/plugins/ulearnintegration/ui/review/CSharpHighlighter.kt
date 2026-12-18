@@ -1,7 +1,8 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
 import com.intellij.ui.JBColor
 import java.awt.Color
+import kotlin.text.get
 
 internal object CSharpHighlighter {
 

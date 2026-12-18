@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.user
 
 import com.intellij.icons.AllIcons
 import com.intellij.notification.NotificationGroupManager

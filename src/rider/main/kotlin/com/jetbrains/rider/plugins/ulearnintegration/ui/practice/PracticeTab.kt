@@ -1,4 +1,4 @@
-package com.jetbrains.rider.plugins.ulearnintegration.ui
+package com.jetbrains.rider.plugins.ulearnintegration.ui.practice
 
 import com.intellij.ide.BrowserUtil
 import com.intellij.openapi.application.ApplicationManager
@@ -14,6 +14,12 @@ import com.jetbrains.rd.ide.model.PracticeInfo
 import com.jetbrains.rd.ide.model.PracticeResponse
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnEvents
 import com.jetbrains.rider.plugins.ulearnintegration.UlearnPracticeService
+import com.jetbrains.rider.plugins.ulearnintegration.ui.TabContent
+import com.jetbrains.rider.plugins.ulearnintegration.ui.UlearnTab
+import com.jetbrains.rider.plugins.ulearnintegration.ui.WidthLimitedPanel
+import com.jetbrains.rider.plugins.ulearnintegration.ui.review.CodeExtension
+import com.jetbrains.rider.plugins.ulearnintegration.ui.user.FitImageView
+import com.jetbrains.rider.plugins.ulearnintegration.ui.user.FitImagesExtension
 import java.awt.*
 import java.awt.event.HierarchyEvent
 import java.awt.event.MouseAdapter
