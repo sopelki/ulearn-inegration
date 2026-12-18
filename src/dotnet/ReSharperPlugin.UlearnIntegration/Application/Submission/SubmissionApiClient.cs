@@ -26,49 +26,38 @@ public class SubmissionApiClient(UlearnApiProvider api) : ISubmissionApiClient
         CancellationToken ct = default)
     {
         if (!Guid.TryParse(slideId, out var slideGuid))
-            throw new UlearnException($"Идентификатор слайда '{slideId}' не является GUID.");
+            throw new UlearnException(
+                UlearnErrorCode.InvalidContext,
+                $"Идентификатор слайда '{slideId}' не является GUID.");
+
+        
+        var requestInfo = apiClient.Slides[courseId][slideGuid].Exercise.Submit
+            .ToPostRequestInformation(new RunSolutionParameters { Solution = solution },
+                requestConfiguration => { requestConfiguration.QueryParameters.Language = 1; });
+
+        using var stream = await ApiErrors.TranslateAsync(() =>
+            requestAdapter.SendPrimitiveAsync<Stream>(
+                requestInfo,
+                cancellationToken: ct));
+        
+        if (stream == null)
+            throw new UlearnException(
+                UlearnErrorCode.InvalidApiResponse,
+                "Сервер Ulearn не вернул результат проверки.");
 
         try
         {
-            // Ответ читаем как сырой JSON: в модели Kiota поле automaticChecking.reviews пустое,
-            // и замечания бота, которые приходят сразу после отправки, иначе теряются
-            var requestInfo = apiClient.Slides[courseId][slideGuid].Exercise.Submit
-                .ToPostRequestInformation(new RunSolutionParameters { Solution = solution },
-                    requestConfiguration => { requestConfiguration.QueryParameters.Language = 1; });
-
-            using var stream = await requestAdapter.SendPrimitiveAsync<Stream>(requestInfo, cancellationToken: ct);
-            if (stream == null)
-                throw new UlearnException("Сервер Ulearn не вернул результат проверки.");
-
             using var doc = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
             return Parse(doc.RootElement);
-        }
-        catch (ApiException ex) when (ex.ResponseStatusCode == 401)
-        {
-            throw new UlearnException("Требуется вход в аккаунт Ulearn.", ex);
-        }
-        catch (ApiException ex) when (ex.ResponseStatusCode == 400)
-        {
-            throw new UlearnException("Ulearn отклонил решение: неверные параметры запроса (400).", ex);
-        }
-        catch (ApiException ex)
-        {
-            throw new UlearnException($"Сервер Ulearn вернул ошибку {ex.ResponseStatusCode}.", ex);
-        }
-        catch (HttpRequestException ex)
-        {
-            throw new UlearnException("Не удалось связаться с сервером Ulearn. Решение не отправлено.", ex);
-        }
-        catch (TaskCanceledException ex) when (ex.InnerException is TimeoutException)
-        {
-            throw new UlearnException(
-                "Сервер Ulearn не ответил вовремя. Проверьте на сайте, дошло ли решение.", ex);
         }
         catch (JsonException ex)
         {
             throw new UlearnException(
-                "Не удалось разобрать ответ Ulearn. Проверьте результат на сайте.", ex);
+                UlearnErrorCode.InvalidApiResponse,
+                "Не удалось разобрать ответ Ulearn. Проверьте результат на сайте.",
+                ex);
         }
+        
     }
 
     internal static SubmissionDto Parse(JsonElement response)

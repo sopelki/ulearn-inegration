@@ -78,7 +78,7 @@ internal static class OperationErrorMapper
                 exception.Message,
 
             _ =>
-                "Не удалось выполнить операцию. Подробности записаны в лог."
+                "Не удалось выполнить операцию."
         };
     }
 }

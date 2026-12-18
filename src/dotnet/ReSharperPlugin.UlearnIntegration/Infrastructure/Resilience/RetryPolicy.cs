@@ -44,7 +44,7 @@ public static class RetryPolicy
     
     private static bool IsTransient(Exception ex) => ex switch
     {
-        ApiException api => api.ResponseStatusCode is >= 500 or 408 or 429 or 403,
+        ApiException api => api.ResponseStatusCode is >= 500 or 408 or 429 or 403 or 401,
         HttpRequestException => true,
         TaskCanceledException { InnerException: TimeoutException } => true,
         _ => false
