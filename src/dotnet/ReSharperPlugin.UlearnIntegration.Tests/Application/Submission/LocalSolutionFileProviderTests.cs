@@ -1,6 +1,6 @@
-using System;
 using System.IO;
 using NUnit.Framework;
+using ReSharperPlugin.UlearnIntegration.Application.Exceptions;
 using ReSharperPlugin.UlearnIntegration.Application.Submission;
 using ReSharperPlugin.UlearnIntegration.Tests.TestSupport;
 
@@ -25,7 +25,7 @@ public class LocalSolutionFileProviderTests
     [Test]
     public void Find_FileInSubfolder_ReturnsFullPath()
     {
-        var expected = dir.CreateFile(@"Robot\Program.cs", "код");
+        var expected = dir.CreateFile(Path.Combine("Robot", "Program.cs"), "код");
 
         Assert.That(provider.FindSolutionFile("Program.cs"), Is.EqualTo(expected).IgnoreCase);
     }
@@ -37,8 +37,8 @@ public class LocalSolutionFileProviderTests
     [TestCase(".vs")]
     public void Find_IgnoresServiceFolders(string folder)
     {
-        var expected = dir.CreateFile(@"Robot\Program.cs", "код");
-        dir.CreateFile($@"Robot\{folder}\Debug\Program.cs", "копия при сборке");
+        var expected = dir.CreateFile(Path.Combine("Robot", "Program.cs"), "код");
+        dir.CreateFile(Path.Combine("Robot", folder, "Debug", "Program.cs"), "копия при сборке");
 
         Assert.That(provider.FindSolutionFile("Program.cs"), Is.EqualTo(expected).IgnoreCase);
     }
@@ -46,7 +46,7 @@ public class LocalSolutionFileProviderTests
     [Test]
     public void Find_NoFile_Throws()
     {
-        var ex = Assert.Throws<InvalidOperationException>(() => provider.FindSolutionFile("Program.cs"));
+        var ex = Assert.Throws<SolutionFileException>(() => provider.FindSolutionFile("Program.cs"));
 
         Assert.That(ex!.Message, Does.Contain("не найден"));
     }
@@ -54,12 +54,14 @@ public class LocalSolutionFileProviderTests
     [Test]
     public void Find_TwoFiles_ThrowsAndNamesBoth()
     {
-        dir.CreateFile(@"A\Program.cs", "1");
-        dir.CreateFile(@"B\Program.cs", "2");
+        var fileA = Path.Combine("A", "Program.cs");
+        var fileB = Path.Combine("B", "Program.cs");
+        dir.CreateFile(fileA, "1");
+        dir.CreateFile(fileB, "2");
 
-        var ex = Assert.Throws<InvalidOperationException>(() => provider.FindSolutionFile("Program.cs"));
+        var ex = Assert.Throws<SolutionFileException>(() => provider.FindSolutionFile("Program.cs"));
 
-        Assert.That(ex!.Message, Does.Contain(@"A\Program.cs").And.Contain(@"B\Program.cs"));
+        Assert.That(ex!.Message, Does.Contain(fileA).And.Contain(fileB));
     }
 
     [Test]
@@ -75,16 +77,17 @@ public class LocalSolutionFileProviderTests
     {
         dir.CreateFile("Program.cs", "   \n ");
 
-        var ex = Assert.Throws<InvalidOperationException>(() => provider.ReadSolutionFile("Program.cs"));
+        var ex = Assert.Throws<SolutionFileException>(() => provider.ReadSolutionFile("Program.cs"));
         Assert.That(ex!.Message, Does.Contain("пустой"));
     }
 
     [Test]
     public void ReadByPath_FileInsideSolution_ReturnsContent()
     {
-        dir.CreateFile(@"Robot\Solution.cs", "код решения");
+        var relativePath = Path.Combine("Robot", "Solution.cs");
+        dir.CreateFile(relativePath, "код решения");
 
-        Assert.That(provider.ReadSolutionFileByPath(@"Robot\Solution.cs"), Is.EqualTo("код решения"));
+        Assert.That(provider.ReadSolutionFileByPath(relativePath), Is.EqualTo("код решения"));
     }
 
     [Test]
@@ -95,14 +98,14 @@ public class LocalSolutionFileProviderTests
         var relative = Path.Combine("..", Path.GetFileName(other.Path), "secret.txt");
 
         Assert.That(File.Exists(outside));
-        var ex = Assert.Throws<InvalidOperationException>(() => provider.ReadSolutionFileByPath(relative));
+        var ex = Assert.Throws<SolutionFileException>(() => provider.ReadSolutionFileByPath(relative));
         Assert.That(ex!.Message, Does.Contain("внутри solution"));
     }
 
     [Test]
     public void ReadByPath_MissingFile_Throws()
     {
-        Assert.Throws<InvalidOperationException>(() => provider.ReadSolutionFileByPath("Нет.cs"));
+        Assert.Throws<SolutionFileException>(() => provider.ReadSolutionFileByPath("Нет.cs"));
     }
 
     [Test]
@@ -110,6 +113,6 @@ public class LocalSolutionFileProviderTests
     {
         dir.CreateFile("Solution.cs", "");
 
-        Assert.Throws<InvalidOperationException>(() => provider.ReadSolutionFileByPath("Solution.cs"));
+        Assert.Throws<SolutionFileException>(() => provider.ReadSolutionFileByPath("Solution.cs"));
     }
 }

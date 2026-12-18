@@ -47,7 +47,7 @@ public class AuthServiceTests
     {
         api.LoginAsync(null!, null!, CancellationToken.None).ReturnsForAnyArgs<string>(_ => throw new UlearnUnauthorizedException("нет"));
 
-        Assert.ThrowsAsync<UlearnUnauthorizedException>(() => service.LoginAsync("a", "b", CancellationToken.None));
+        Assert.ThrowsAsync<UlearnException>(() => service.LoginAsync("a", "b", CancellationToken.None));
         storage.DidNotReceiveWithAnyArgs().SaveTokenAsync(null!, CancellationToken.None);
     }
 
