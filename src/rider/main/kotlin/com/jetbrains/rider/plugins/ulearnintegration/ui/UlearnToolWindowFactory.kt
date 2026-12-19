@@ -23,8 +23,8 @@ class UlearnToolWindowFactory : ToolWindowFactory {
             PracticeTab(project),
             SubmitTab(project),
             CommentsTab(project),
-            ReviewTab(project),
-            CoursesTab(project)
+            ReviewTab(project, toolWindow.disposable),
+            CoursesTab(project, toolWindow.disposable)
         )
         val contentFactory = ContentFactory.getInstance()
         for (tab in tabs) {

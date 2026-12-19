@@ -70,7 +70,7 @@ class SubmitTab(private val project: Project) : UlearnTab {
         isFocusable = true
         lineWrap = true
         wrapStyleWord = true
-        font = Font(Font.MONOSPACED, Font.PLAIN, UIUtil.getLabelFont().size)
+        font = monoFont(UIUtil.getLabelFont().size)
         isOpaque = false
         border = JBUI.Borders.empty(8)
     }
@@ -93,10 +93,19 @@ class SubmitTab(private val project: Project) : UlearnTab {
         isVisible = false
     }
 
-    private val resultContainer: JComponent = JPanel(BorderLayout()).apply {
+    // Блок результата прижат к верху и не шире колонки текста задания во вкладке «Задание».
+    private val resultContainer: JComponent = object : JPanel(null) {
+        override fun doLayout() {
+            val insets = insets
+            val width = minOf(width - insets.left - insets.right, JBUI.scale(MAX_RESULT_WIDTH)).coerceAtLeast(0)
+            resultBox.setSize(width, resultBox.height)
+            val height = minOf(resultBox.preferredSize.height, height - insets.top - insets.bottom).coerceAtLeast(0)
+            resultBox.setBounds(insets.left, insets.top, width, height)
+        }
+    }.apply {
         isOpaque = false
         border = JBUI.Borders.empty(0, SIDE_PADDING, 8, SIDE_PADDING)
-        add(resultBox, BorderLayout.NORTH)
+        add(resultBox)
     }
 
     private val header: JComponent = panel {
@@ -358,7 +367,13 @@ class SubmitTab(private val project: Project) : UlearnTab {
 
     private companion object {
         const val SIDE_PADDING = 16
+        const val MAX_RESULT_WIDTH = 620
+        const val MONO_FONT = "JetBrains Mono"
 
         val SUCCESS_COLOR = JBColor(Color(0x2E7D32), Color(0x6AAB73))
+
+        /** JetBrains Mono входит в поставку IDE; если шрифта вдруг нет, Java вернёт Dialog, и берём обычный моноширинный. */
+        fun monoFont(size: Int): Font =
+            Font(MONO_FONT, Font.PLAIN, size).takeIf { it.family == MONO_FONT } ?: Font(Font.MONOSPACED, Font.PLAIN, size)
     }
 }

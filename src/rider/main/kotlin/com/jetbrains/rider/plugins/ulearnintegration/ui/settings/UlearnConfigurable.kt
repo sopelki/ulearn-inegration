@@ -32,7 +32,7 @@ class UlearnConfigurable : Configurable {
         }
         return JPanel(BorderLayout(0, 6)).apply {
             add(
-                JBLabel("Во вкладке выбора практики будут показываться только выбранные курсы. Для применения изменений перезагрузите среду разработки"),
+                JBLabel("Во вкладке выбора практики будут показываться только выбранные курсы."),
                 BorderLayout.NORTH
             )
             add(JBScrollPane(list), BorderLayout.CENTER)
@@ -44,20 +44,18 @@ class UlearnConfigurable : Configurable {
         courses = all
         val enabled = settings.state.enabledCourseIds
         list.setItems(all) { it.title }
-        all.forEach { list.setItemSelected(it, enabled.isEmpty() || it.id in enabled) }
+        all.forEach { list.setItemSelected(it, it.id in enabled) }
         loaded = true
         statusLabel.text = ""
     }
 
-    private fun selectedIds(): List<String> {
-        val selected = courses.filter { list.isItemSelected(it) }.map { it.id }
-        return if (selected.size == courses.size) emptyList() else selected
-    }
+    private fun selectedIds(): List<String> = courses.filter { list.isItemSelected(it) }.map { it.id }
 
     override fun isModified() = loaded && selectedIds() != settings.state.enabledCourseIds
 
     override fun apply() {
         if (!loaded) return
         settings.state.enabledCourseIds = selectedIds().toMutableList()
+        settings.notifyChanged()
     }
 }

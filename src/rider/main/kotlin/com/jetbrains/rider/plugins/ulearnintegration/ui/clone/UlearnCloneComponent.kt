@@ -17,6 +17,7 @@ import com.intellij.ui.components.JBLabel
 import com.intellij.util.ui.JBUI
 import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnCatalogService
 import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnEvents
+import com.jetbrains.rider.plugins.ulearnintegration.application.UlearnSettings
 import com.jetbrains.rider.plugins.ulearnintegration.domain.Exercise
 import com.jetbrains.rider.plugins.ulearnintegration.infrastructure.ProjectDownloader
 import com.jetbrains.rider.plugins.ulearnintegration.ui.course.ExercisePicker
@@ -33,7 +34,7 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
     private val catalogService = service<UlearnCatalogService>()
     private val picker = ExercisePicker()
 
-    private val defaultBaseDir = Path.of(System.getProperty("user.home"), "UlearnProjects")
+    private val defaultBaseDir = service<UlearnSettings>().cloneDirPath
     private var suggestedName = ""
 
     private val dirField = TextFieldWithBrowseButton().apply {
@@ -53,6 +54,11 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
     }
 
     init {
+        pendingExercise?.let {
+            picker.preferredCourseId = it.courseId
+            picker.preferredExerciseId = it.id
+        }
+        pendingExercise = null
         picker.onSelectionChanged = { suggestPath(it); updateOkState() }
         dirField.textField.document.addDocumentListener(object : DocumentAdapter() {
             override fun textChanged(e: DocumentEvent) = updateOkState()
@@ -148,10 +154,17 @@ class UlearnCloneComponent : VcsCloneDialogExtensionComponent() {
     }
 
     private fun folderName(exercise: Exercise) =
-        exercise.title.replace(Regex("[\\\\/:*?\"<>|«»]"), "").trim().ifEmpty { exercise.id }
+        exercise.title.replace(Regex("[\\\\/:*?\"<>|«»]"), "").trim()
+            .replace(Regex("\\s+"), "_")
+            .ifEmpty { exercise.id }
 
     private fun showError(message: String) {
         NotificationGroupManager.getInstance().getNotificationGroup("Ulearn Notifications")
             .createNotification("Не удалось скачать проект", message, NotificationType.ERROR).notify(null)
+    }
+
+    companion object {
+        /** Практика, которую нужно выделить в следующем открытом диалоге (кнопка во вкладке «Практики»). */
+        var pendingExercise: Exercise? = null
     }
 }

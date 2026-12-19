@@ -43,6 +43,7 @@ class ExercisePicker {
     var onSelectionChanged: (Exercise?) -> Unit = {}
     var isBound: (Exercise) -> Boolean = { false }
     var preferredCourseId: String? = null
+    var preferredExerciseId: String? = null
 
     val component: JComponent by lazy { build() }
 
@@ -134,7 +135,7 @@ class ExercisePicker {
                 if (count == 0) tree.emptyText.text = "Нет практик"
                 statusLabel.text = if (count == 0) "«${course.title}»: нет практик"
                 else "«${course.title}»: практик $count, тем ${units.size}"
-                selectBound()
+                selectInitial()
             }.onFailure {
                 showRetry("Проблема с сетью — подождите и попробуйте снова") { loadUnits(course) }
                 statusLabel.text = "Ошибка загрузки: ${it.message}"
@@ -164,13 +165,15 @@ class ExercisePicker {
         TreeUtil.expandAll(tree)
     }
 
-    private fun selectBound() {
-        val root = treeModel.root as DefaultMutableTreeNode
-        val node = TreeUtil.findNode(root) {
-            (it.userObject as? Exercise)?.let(isBound) == true
-        } ?: return
+    private fun selectInitial() {
+        val node = findExercise { it.id == preferredExerciseId } ?: findExercise(isBound) ?: return
         TreeUtil.selectNode(tree, node)
     }
+
+    private fun findExercise(predicate: (Exercise) -> Boolean): DefaultMutableTreeNode? =
+        TreeUtil.findNode(treeModel.root as DefaultMutableTreeNode) {
+            (it.userObject as? Exercise)?.let(predicate) == true
+        }
 
     fun repaintTree() = tree.repaint()
 }

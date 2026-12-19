@@ -1,5 +1,6 @@
 package com.jetbrains.rider.plugins.ulearnintegration.ui.review
 
+import com.intellij.openapi.Disposable
 import com.intellij.openapi.components.service
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.ComboBox
@@ -24,7 +25,7 @@ import javax.swing.JButton
 import javax.swing.JComponent
 import javax.swing.JPanel
 
-class ReviewTab(private val project: Project) : UlearnTab {
+class ReviewTab(private val project: Project, parent: Disposable) : UlearnTab {
 
     override val title: String = "Ревью"
 
@@ -84,6 +85,10 @@ class ReviewTab(private val project: Project) : UlearnTab {
             }
         }
         setVersions(emptyList())
+
+        service<UlearnSettings>().onChanged(parent) {
+            if (selectedVersion != null) showCards(selectedVersion, resetScroll = false)
+        }
 
         codeViewer.onReviewsLoaded = { response ->
             ++requestId

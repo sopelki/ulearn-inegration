@@ -55,6 +55,7 @@ class UlearnReviewConfigurable : Configurable {
         settings.state.showReviewCode = showCodeCheckBox.isSelected
         settings.state.reviewSideBySide = sideBySideCheckBox.isSelected
         settings.state.reviewPosition = selectedPosition()
+        settings.notifyChanged()
     }
 
     private fun selectedPosition() = positionCombo.selectedItem as? ReviewPosition ?: ReviewPosition.RIGHT
